@@ -1,31 +1,49 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Afanasy · 图像作业</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afanasy Image Lab · 实验工作台</title>
 <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/console.css">
 <script defer src="/assets/common.js"></script><script defer src="/assets/tasks.js"></script>
 <script defer src="/assets/timeline.js"></script>
 <script defer src="/assets/worker_panel.js"></script>
 <script defer src="/assets/console.js"></script></head>
-<body><header><strong>Afanasy</strong><span>图像作业</span><span id="identity"></span><button id="logout" hidden>退出登录</button></header>
+<body data-view="workbench"><header class="mast"><div class="mast-inner">
+<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>Afanasy <b>Image Lab</b></span></div>
+<nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">实验工作台</button><button id="reportNav" type="button" hidden>验收详情</button></nav>
+<span id="projectionLabel" hidden>投影视图</span><span id="identity"></span><button id="logout" hidden>退出登录</button>
+</div></header>
 <main><form id="login"><h1>登录管理台</h1><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
+<form id="initialSetup" hidden><h2>首次设置</h2><p class="muted">从本机终端取得一次性设置码，为两个初始账号分别设置密码。</p><label>本机设置码<input name="code" required></label><label>manager 的新密码<input type="password" name="manager" autocomplete="new-password" required></label><label>user 的新密码<input type="password" name="user" autocomplete="new-password" required></label><button>保存并返回登录</button></form>
+<details id="registration" hidden><summary>注册账号</summary><form id="register"><label>用户名<input name="name" required maxlength="64" autocomplete="username"></label><label>密码<input type="password" name="password" autocomplete="new-password" required></label><label>权限<select name="role"><option value="user">普通用户</option><option value="admin">管理员</option></select></label><label id="inviteField" hidden>管理员邀请码<input name="code"></label><button>注册</button></form></details>
 <p id="notice" role="status"></p>
 <div id="console" hidden>
-<details id="presetPanel" class="preset-panel" hidden>
-<summary>一键验收测试</summary>
-<p class="muted">每张卡片说明测试步骤和通过条件。运行时会启动独立的本机测试集群和磁盘镜像，普通作业可以继续。</p>
-<div id="presetCards" class="preset-grid"></div>
-<section id="presetResult" class="preset-result" hidden aria-labelledby="presetResultTitle">
-<div class="heading"><h2 id="presetResultTitle">测试结果</h2><span id="presetStatus" role="status"></span></div>
-<div class="result-tools"><label>测试记录<select id="presetHistory" aria-label="测试记录"></select></label><button id="presetJobs" type="button">查看本轮作业</button></div>
+<div id="workbenchHead" class="page-head">
+<h1>实验工作台</h1>
+<dl class="metrics" aria-label="常规作业统计"><div><dt>常规作业</dt><dd id="jobCount">—</dd></div><div><dt>运行中</dt><dd id="activeCount">—</dd></div><div><dt>已完成</dt><dd id="completeCount">—</dd></div></dl>
+</div>
+<section id="demoActions" aria-label="手动故障演示" hidden>
+<div class="demo-image" aria-hidden="true"><img id="demoSample" alt=""></div>
+<div class="demo-copy"><h2>手动故障演示</h2><p>用鹦鹉样图启动作业，终止一个忙碌 PID，观察图块重派。</p></div>
+<button id="manualDemo" type="button" hidden>启动样图演示</button></section>
+<section id="presetPanel" aria-labelledby="reportHeading" hidden>
+<div class="page-head"><h1 id="reportHeading" tabindex="-1">验收详情</h1><button id="returnWorkbench" type="button">返回工作台</button></div>
+<div class="report-layout">
+<div class="catalog"><h2>一键验收测试</h2><p class="muted">每项测试使用独立的本机集群与磁盘镜像。</p><div id="presetCards" class="preset-grid"></div></div>
+<div class="record-sheet">
+<div id="reportEmpty"><h2>验收记录</h2><p>选择一项测试，运行后可在这里核对结果与执行记录。</p></div>
+<section id="presetResult" hidden aria-labelledby="presetResultTitle">
+<div class="result-tools"><label>测试记录<select id="presetHistory" aria-label="测试记录"></select></label></div>
+<div class="heading report-title"><h2 id="presetResultTitle">测试结果</h2><span id="presetStatus" role="status"></span></div>
+<p id="reportUpdated" class="muted"></p>
+<dl class="report-criteria"><dt>测试情形</dt><dd id="reportScenario"></dd><dt>通过条件</dt><dd id="reportExpected"></dd></dl>
 <div id="presetEvidence" class="evidence-table" hidden></div>
+<button id="presetJobs" type="button">查看本轮作业</button>
 <details id="presetLogDetails"><summary>完整执行记录</summary><pre id="presetLog" tabindex="0" aria-label="测试执行记录"></pre></details>
 <div id="presetFiles"></div>
-</section>
-</details>
-<aside><h2>提交图片</h2><form id="upload"><label>图片<input type="file" name="image" accept="image/png,image/jpeg" required></label>
+</section></div></div></section>
+<button id="toolsToggle" type="button" aria-controls="jobTools" aria-expanded="false">作业列表与提交</button>
+<aside id="jobTools"><section class="upload-pane"><h2>提交图片</h2><form id="upload"><label>图片<input type="file" name="image" accept="image/png,image/jpeg" required></label>
 <label>处理操作<select name="operation"><option value="gray">灰度化</option><option value="invert">反色</option></select></label>
-<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">高</option></select></label><button>提交作业</button></form>
-<button id="manualDemo" class="manual-demo" type="button" hidden>用样图开始手动演示</button>
+<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">高</option></select></label><button>提交作业</button></form></section>
 <section id="queuePanel" hidden><h2>就绪队列</h2>
 <label id="queueScopeLabel" hidden>队列来源<select id="queueScope"><option value="test">当前测试</option><option value="regular">全局作业</option></select></label>
 <p id="queueSummary" class="muted"></p>
@@ -33,24 +51,27 @@
 <label>筛选作业<select id="queueFilter"></select></label><ol id="queue"></ol>
 <div class="queue-pager"><button id="queuePrev" type="button">上一页</button><span id="queueRange"></span><button id="queueNext" type="button">下一页</button></div>
 </details></section>
-<h2 id="jobsTitle">我的作业</h2><label id="jobFilterLabel" hidden>筛选作业<select id="jobFilter"><option value="">全部</option><option value="regular">普通作业</option><option value="preset">一键测试</option><option value="run" id="jobRunFilter" hidden>选中的测试轮次</option></select></label>
-<nav id="jobs"></nav></aside>
-<article><p id="empty">请选择或提交一项作业。</p>
-<section id="workspace" hidden><div class="heading"><div><h1 id="title"></h1><p id="summary"></p></div>
-<div class="job-actions"><button id="jobTestResult" type="button" hidden>本轮测试结果</button><a id="download" hidden>下载 PNG</a></div></div>
+<section class="jobs-pane"><h2 id="jobsTitle">我的作业</h2><label id="jobFilterLabel" hidden>筛选作业<select id="jobFilter"><option value="">全部</option><option value="regular">普通作业</option><option value="preset">一键测试</option><option value="run" id="jobRunFilter" hidden>选中的测试轮次</option></select></label>
+<nav id="jobs" aria-label="作业列表"></nav></section><details id="invitePanel" hidden><summary>邀请管理员</summary><button id="createInvite" type="button">生成一小时内有效的单次邀请码</button><output id="inviteCode"></output></details></aside>
+<article id="jobArticle"><div id="empty"><h2>作业详情</h2><p>提交图片或从作业列表选择一项，查看图块和执行进度。</p></div>
+<section id="workspace" hidden><div class="heading workspace-head"><div><h2 id="title"></h2><p id="summary"></p></div>
+<div class="job-actions"><button id="projectView" type="button" aria-pressed="false">投影视图</button><button id="jobTestResult" type="button" hidden>本轮测试结果</button><a id="download" hidden>下载 PNG</a></div></div>
 <div class="execution-workspace">
 <div class="canvas-pane">
 <div class="heading canvas-heading"><h2>图块画布</h2><label id="equalTilesLabel" hidden><input id="equalTiles" type="checkbox"> 等格查看窄边</label></div>
-<p id="progress"></p><p id="tileDimensions" class="muted"></p><div id="canvas" role="group" aria-label="图块画布"></div>
+<p id="progress"></p><progress id="tileProgress" aria-label="图块提交进度" value="0" max="1"></progress><p id="tileDimensions" class="muted"></p><div id="canvas" role="group" aria-label="图块画布"></div>
 <div id="largeCanvas" hidden><canvas id="tileMap" aria-label="大图图块状态总览"></canvas>
 <div class="tile-inspector"><label>定位图块<input id="tileNumber" type="number" min="0" step="1"></label>
 <img id="tileInspectImage" alt="所选图块的处理结果" hidden></div></div>
+<section id="recoveryPanel" class="recovery-panel" aria-labelledby="recoveryHeading" hidden>
+<h3 id="recoveryHeading">故障恢复</h3><p id="terminateStatus" role="status"></p>
+<ol id="recoverySteps" aria-label="已记录的恢复事件"></ol></section>
 </div>
 <section class="worker-panel" aria-labelledby="workerHeading">
 <div class="heading worker-heading"><h2 id="workerHeading">执行端监控</h2><span id="workerScope"></span></div>
 <p id="workerHint" class="muted">同色边框对应同一个执行端。</p>
+<p id="workerSync" class="muted" hidden></p>
 <div id="workerCards" class="worker-cards"></div>
-<p id="terminateStatus" role="status" hidden></p>
 </section>
 </div>
 <div class="heading timeline-heading"><h2>进程时间线</h2>

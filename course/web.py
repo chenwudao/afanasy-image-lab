@@ -42,14 +42,32 @@ def connect():
     return db
 
 
-def initialize():
+def initialize(bootstrap=False):
     Path(os.environ["IMAGE_LAB_ROOT"]).mkdir(parents=True,exist_ok=True,mode=0o700)
     with closing(connect()) as db, db:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, password TEXT NOT NULL,
                 role TEXT NOT NULL CHECK(role IN ('user','admin')));
             CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT NOT NULL, expires INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS setup(id INTEGER PRIMARY KEY, token TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
         """)
+        db.execute("BEGIN IMMEDIATE")
+        if bootstrap and not db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
+            prepare_setup(db)
+
+
+def prepare_setup(db):
+    token = secrets.token_urlsafe(24)
+    path = Path(os.environ["IMAGE_LAB_ROOT"]) / "setup-code"
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
+        f.write(token + "\n")
+    os.replace(f.name, path)
+    db.execute("INSERT OR REPLACE INTO setup VALUES(1,?)", (digest(token),))
+    for name, role in (("manager", "admin"), ("user", "user")):
+        db.execute("INSERT OR REPLACE INTO users VALUES(?,?,?)", (name, "", role))
+    db.execute("DELETE FROM sessions WHERE name IN ('manager','user')")
+    db.execute("DELETE FROM invites")
 
 
 def account(name, password, role):
@@ -90,7 +108,7 @@ def encoded_image(rgb):
 
 
 def create_app():
-    initialize()
+    initialize(bootstrap=True)
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
     run_lock = Lock()
@@ -162,7 +180,7 @@ def create_app():
         if request.method == "POST":
             if request.headers.get("X-Image-Lab") != "1" or request.headers.get("Origin",request.host_url.rstrip("/")) != request.host_url.rstrip("/"):
                 abort(403)
-        if request.path.startswith("/api/") and request.path != "/api/login":
+        if request.path.startswith("/api/") and request.path not in ("/api/login", "/api/setup", "/api/register"):
             token = request.cookies.get(COOKIE,"")
             with closing(connect()) as db:
                 g.user = db.execute("""SELECT users.name,role FROM users JOIN sessions USING(name)
@@ -189,12 +207,63 @@ def create_app():
             return send_from_directory(STATIC, name)
         abort(404)
 
+    @app.route("/api/setup", methods=["GET", "POST"])
+    def setup_accounts():
+        with closing(connect()) as db, db:
+            if request.method == "GET":
+                return jsonify(pending=bool(db.execute("SELECT 1 FROM setup").fetchone()))
+            body = request.get_json()
+            if not isinstance(body, dict) or not all(isinstance(body.get(k), str) and body[k]
+                    for k in ("code", "manager", "user")):
+                abort(400)
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("DELETE FROM setup WHERE token=?", (digest(body["code"]),)).rowcount:
+                abort(403)
+            for name in ("manager", "user"):
+                db.execute("UPDATE users SET password=? WHERE name=?",
+                           (generate_password_hash(body[name], method="pbkdf2:sha256:600000"), name))
+                db.execute("DELETE FROM sessions WHERE name=?", (name,))
+        return jsonify(ok=True)
+
+    @app.post("/api/invite")
+    def invite():
+        if g.user["role"] != "admin":
+            abort(403)
+        token = secrets.token_urlsafe(24)
+        with closing(connect()) as db, db:
+            db.execute("DELETE FROM invites WHERE expires<=?", (int(time.time()),))
+            db.execute("INSERT INTO invites VALUES(?,?)", (digest(token), int(time.time()) + 3600))
+        return jsonify(code=token)
+
+    @app.post("/api/register")
+    def register():
+        body = request.get_json()
+        if not isinstance(body, dict):
+            abort(400)
+        name, password, role = (body.get(k) for k in ("name", "password", "role"))
+        if not isinstance(name, str) or not re.fullmatch(r"[\w.-]{1,64}", name) or not isinstance(password, str) or not password or role not in ("admin", "user"):
+            abort(400)
+        with closing(connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM setup").fetchone():
+                abort(409)
+            if role == "admin":
+                code = body.get("code")
+                if not isinstance(code, str) or not db.execute("DELETE FROM invites WHERE token=? AND expires>?",
+                        (digest(code), int(time.time()))).rowcount:
+                    abort(403)
+            try:
+                db.execute("INSERT INTO users VALUES(?,?,?)", (name, generate_password_hash(password, method="pbkdf2:sha256:600000"), role))
+            except sqlite3.IntegrityError:
+                abort(409)
+        return jsonify(ok=True), 201
+
     @app.post("/api/login")
     def login():
         form = request.get_json()
         with closing(connect()) as db, db:
             row = db.execute("SELECT * FROM users WHERE name=?", (form.get("name"),)).fetchone()
-            if row is None or not check_password_hash(row["password"], form.get("password","")):
+            if row is None or not row["password"] or not check_password_hash(row["password"], form.get("password","")):
                 abort(401)
             token = secrets.token_urlsafe(32)
             db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",

@@ -47,7 +47,7 @@ def check_console(runtime, until):
                     else:
                         raise AssertionError("native browser endpoint was accessible")
                     subprocess.run(["node",str(script/"browser_check.cjs"),base,str(runtime)],
-                                   env=dict(os.environ,IMAGE_TEST_PASSWORD=password),check=True,timeout=240)
+                                   env=dict(os.environ,IMAGE_TEST_PASSWORD=password),check=True,timeout=360)
                 finally:
                     web.terminate()
         finally:

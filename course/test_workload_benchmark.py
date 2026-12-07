@@ -75,6 +75,19 @@ class WorkloadEvidenceTest(unittest.TestCase):
         self.assertEqual(normal["undispatched_at_cutoff"], 1)
         self.assertEqual(normal["max_elapsed_without_first_dispatch_ms"], 25)
 
+    def test_tiles_still_wait_after_the_job_starts(self):
+        records = [event(2, "queued", tile=t, attempt=0) for t in range(3)]
+        records.extend([event(3, "dispatched", sequence=1),
+                        event(35, "dispatched", tile=1, sequence=2)])
+        _, _, _, _, summary = evidence([Job(192, 64)], [records], ["timeout"],
+                                       [None], 1000, 30, 64)
+        group = summary["by_priority"]["normal"]
+        self.assertEqual(group["undispatched_at_cutoff"], 0)
+        self.assertEqual(group["tiles_still_waiting_at_cutoff"], 2)
+        self.assertEqual(group["oldest_waiting_tile_ms_at_cutoff"], 28)
+        self.assertEqual(group["tile_first_dispatch_wait_ms"]["max"], 33)
+        self.assertEqual(group["tile_first_dispatch_wait_ms"]["n"], 2)
+
     def test_capacity_and_percentile(self):
         with tempfile.TemporaryDirectory() as temp:
             png = Path(temp) / "input.png"

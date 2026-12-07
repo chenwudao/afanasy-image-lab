@@ -108,6 +108,9 @@ def summarize(jobs, queue, cutoff_ms):
 def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, side):
     rows, deltas, dispatch_order = [], [], []
     fifo_violations = 0
+    tile_waits = {"normal": [], "high": []}
+    waiting_at_cutoff = {"normal": [], "high": []}
+    cutoff = epoch_ms + cutoff_ms
     for index, (job, records, state, png_hash) in enumerate(zip(jobs, events_by_job, states, image_hashes)):
         queued = min((e["time_ms"] - epoch_ms for e in records if e["state"] == "queued"), default=None)
         first_dispatch = min((e for e in records if e["state"] == "dispatched"),
@@ -123,6 +126,17 @@ def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, sid
             if {e["tile"] for e in commits} != expect or len(commits) != len(expect) or not png_hash:
                 state = "invalid"
         ready = max((e["time_ms"] - epoch_ms for e in commits), default=None) if state == "done" else None
+        # Fault-free benchmark: measure each tile from its initial admission to its first dispatch.
+        # A later tile can still be waiting long after this job's first tile has started.
+        initial_queue = {e["tile"]: e["time_ms"] for e in records if e["state"] == "queued"}
+        first_dispatches = {e["tile"]: e["time_ms"] for e in records
+                            if e["state"] == "dispatched" and e["attempt"] == 1}
+        for tile, queued_at in initial_queue.items():
+            sent_at = first_dispatches.get(tile)
+            if sent_at is not None:
+                tile_waits[job.priority].append(sent_at - queued_at)
+            if queued_at <= cutoff and (sent_at is None or sent_at > cutoff):
+                waiting_at_cutoff[job.priority].append(cutoff - queued_at)
         for e in records:
             t = e["time_ms"] - epoch_ms
             if e["state"] in ("queued", "requeued", "dispatched"):
@@ -159,7 +173,12 @@ def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, sid
             if first_attempts[index] != tile:
                 fifo_violations += 1
             first_attempts[index] += 1
-    return rows, queue, ordered, fifo_violations, summarize(rows, queue, cutoff_ms)
+    summary = summarize(rows, queue, cutoff_ms)
+    for priority, group in summary["by_priority"].items():
+        group["tile_first_dispatch_wait_ms"] = latency_summary(tile_waits[priority])
+        group["tiles_still_waiting_at_cutoff"] = len(waiting_at_cutoff[priority])
+        group["oldest_waiting_tile_ms_at_cutoff"] = max(waiting_at_cutoff[priority], default=None)
+    return rows, queue, ordered, fifo_violations, summary
 
 
 def make_inputs(out, cases):
