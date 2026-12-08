@@ -9,21 +9,21 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Check workload metric definitions
-        run: python3 -m unittest discover -s course -p test_workload_benchmark.py
       - name: Build native server, render and tile worker
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3-dev python3-opencv python3-flask fonts-noto-cjk libzip-dev libpng-dev zlib1g-dev strace
+          sudo apt-get install -y python3-dev python3-opencv python3-flask fonts-noto-cjk libsqlite3-dev libssl-dev libzip-dev libpng-dev zlib1g-dev strace
           export AF_GUI=NO AF_POSTGRESQL=NO AF_OSTYPE=linux
           cmake -S afanasy/src/project.cmake -B "$RUNNER_TEMP/af/build/native" -DBUILD_TESTING=OFF
           cmake --build "$RUNNER_TEMP/af/build/native" --target afserver afrender af-image-worker af-image-fs -j4
           echo "$(dirname "$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name afserver -executable | head -1)")" >> "$GITHUB_PATH"
           echo "$(dirname "$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name af-image-worker -executable | head -1)")" >> "$GITHUB_PATH"
           echo "$(dirname "$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name af-image-fs -executable | head -1)")" >> "$GITHUB_PATH"
+      - name: Check native authentication, ownership and experiment metrics
+        run: /usr/bin/python3 -m unittest discover -s course -p 'test_*.py'
       - name: Verify the B commit contract
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror course/store_test.cpp afanasy/src/image_lab/tile_store.cpp afanasy/src/image_lab/inode_fs.cpp -lpng -lz -o "$RUNNER_TEMP/store-test"
@@ -47,6 +47,19 @@ jobs:
         run: /usr/bin/python3 -u course/integration.py
       - name: Smoke test paired workload benchmark on native renders
         run: /usr/bin/python3 -u course/workload_benchmark.py --case size-small --case mixed --timeout 90
+      - name: Verify fixed worker, tile and cache controls
+        run: |
+          /usr/bin/python3 -u course/workload_benchmark.py --study workers --study tiling --study cache \
+            --worker-counts 1 2 4 --case size-small --rounds 1 --storage-metrics --timeout 90
+      - name: Compare two real HTTP clients under FIFO and priority
+        run: /usr/bin/python3 -u course/http_benchmark.py --rounds 1
+      - name: Compare a killed worker against a complete image replay
+        run: /usr/bin/python3 -u course/fault_ablation.py --rounds 1
+      - name: Render verified experiment records
+        run: |
+          /usr/bin/python3 course/evaluation_report.py course-runtime/workload-*/workload-results.json \
+            course-runtime/http-*/results.json course-runtime/fault-ablation-*/fault-ablation.json \
+            --output course-runtime/evaluation.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:

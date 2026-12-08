@@ -208,11 +208,13 @@ void NetIF::getNetIFs( std::vector<NetIF*> & netIFs, bool verbose)
 
    // Obtain a list of dynamically allocated structures
    pIfListHead = if_nameindex();
+   if( !pIfListHead )
+      AFERRPE("if_nameindex:")
 
    if( verbose) printf("Searching for network interfaces:\n");
 
    // Walk thru the array returned and query for each interface's address
-   for( struct if_nameindex *pIfList = pIfListHead; *(char *)pIfList != 0; pIfList++ )
+   for( struct if_nameindex *pIfList = pIfListHead; pIfList && pIfList->if_index != 0; pIfList++ )
    {
       strncpy( sIfReq.ifr_name, pIfList->if_name, IF_NAMESIZE );
 
@@ -269,6 +271,7 @@ void NetIF::getNetIFs( std::vector<NetIF*> & netIFs, bool verbose)
       // Iterate through addresses:
       for( struct ifaddrs * ifa = ifAddrStruct; ifa != NULL; ifa = ifa->ifa_next)
       {
+         if( !ifa->ifa_addr ) continue;
          if( strncmp( ifa->ifa_name, pIfList->if_name, IF_NAMESIZE ) != 0 ) continue; // Skip to search this interface name
 
          struct sockaddr_storage * ss = (struct sockaddr_storage *)(ifa->ifa_addr);
@@ -309,8 +312,8 @@ void NetIF::getNetIFs( std::vector<NetIF*> & netIFs, bool verbose)
    }
 
    // Clean up
-   if_freenameindex( pIfListHead);
-   freeifaddrs( ifAddrStruct);
+   if( pIfListHead ) if_freenameindex( pIfListHead );
+   if( ifAddrStruct ) freeifaddrs( ifAddrStruct );
 
    close( sd );
 

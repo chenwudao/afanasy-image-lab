@@ -21,7 +21,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port",type=int,default=8080)
     parser.add_argument("--native-port",type=int,default=51000)
+    parser.add_argument("--workers", type=int, default=4,
+                        help="number of one-task render slots (default: 4 for the course demonstration)")
     args=parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be positive")
     if args.port==args.native_port:
         parser.error("web and native ports must differ")
     root=Path(__file__).resolve().parents[1]
@@ -65,7 +69,7 @@ def main():
         else:
             raise RuntimeError("afserver startup timed out")
         configure_pool(request)
-        for n in range(4):
+        for n in range(args.workers):
             launch(["afrender"],f"image-render-{n}")
         launch([sys.executable,str(root/"course/web.py"),"serve","--port",str(args.port)],"image-web")
         print(f"Afanasy Image Lab: http://127.0.0.1:{args.port}",flush=True)

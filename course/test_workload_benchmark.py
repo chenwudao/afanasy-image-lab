@@ -3,7 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from workload_benchmark import Job, capacity_estimate, evidence, latency_summary, scenarios, tiles
+from workload_benchmark import (Job, capacity_estimate, evidence, latency_summary,
+                                paired_comparison, planned_side, round_order, scenarios,
+                                storage_metrics, study_variants, tiles)
 
 
 def event(offset, state, tile=0, sequence=0, attempt=1):
@@ -97,6 +99,58 @@ class WorkloadEvidenceTest(unittest.TestCase):
             self.assertEqual(inodes, 17)
         self.assertIsNone(latency_summary(range(19))["p95"])
         self.assertEqual(latency_summary(range(20))["p95"], 18)
+
+    def test_studies_change_one_factor_and_rotate_every_position(self):
+        for study, varying in (("scheduling", "policy"), ("tiling", "tile_mode"),
+                               ("workers", "workers"), ("cache", "cache_blocks")):
+            options = study_variants(study, 4, 64, [2, 4], [4, 64])
+            for other in set(options[0]._fields) - {varying, "label"}:
+                self.assertEqual(len({getattr(option, other) for option in options}), 1)
+            self.assertEqual(len({o.label for o in options}), len(options))
+            orders = [round_order(options, i) for i in range(1, len(options) + 1)]
+            for i in range(len(options)):
+                self.assertEqual(set(order[i] for order in orders), set(options))
+        self.assertEqual(study_variants("workers", 4, 64, [2], [64])[0].workers, 1)
+        self.assertEqual(study_variants("cache", 4, 64, [2], [64])[0].cache_blocks, 0)
+
+    def test_threshold_and_manifest_geometry_drive_each_jobs_tile_counts(self):
+        threshold = scenarios("quick")["tile-threshold"][0]
+        self.assertEqual([tiles(threshold, planned_side(threshold, 64, mode))
+                          for mode in ("whole-image", "fixed", "adaptive")], [1, 143, 42])
+        with self.assertRaisesRegex(ValueError, "1024"):
+            planned_side(Job(1025, 20), 64, "whole-image")
+        jobs = [Job(1, 80), Job(65, 65)]
+        committed = [[event(3, "committed")]] * 2
+        rows, _, _, _, summary = evidence(jobs, committed, ["done"] * 2, ["verified"] * 2, 1000, 10,
+                                          64, mode="whole-image", manifest_sides=[80, 64])
+        self.assertEqual([r["tiles"] for r in rows], [1, 4])
+        self.assertEqual([r["status"] for r in rows], ["done", "invalid"])
+        self.assertEqual(summary["planned_pixels"], 80 + 65**2)
+
+    def test_cache_and_ablation_statistics_exclude_verification_and_failed_pairs(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "storage-metrics.tsv"
+            log.write_text("9\t3\twrite\t0\t204\t-\t0\t0\n"
+                           "10\t3\tread\t1\t20\t-\t0\t0\n"
+                           "11\t4\twrite\t5\t30\tjob\t8\t9\n"
+                           "19\t3\tread\t0\t100\t-\t0\t0\n")
+            result = storage_metrics(log, 10, 11)
+        self.assertEqual(result["transactions"], 2)
+        self.assertEqual(result["by_mode"]["read"]["total_hold_ns"], 20)
+        self.assertEqual(result["finalizations"][0]["persist_ns"], 9)
+        group = {"first_dispatch_wait_ms": {"median": 10}, "completion_ms": {"median": 20}}
+        before = dict(study="workers", case="size", round=2, label="workers-1", workers=1, ok=True,
+                      summary=dict(batch_makespan_ms=200, jobs_per_second=5, megapixels_per_second=0.1,
+                                   by_priority={"normal": group, "high": group}))
+        after = dict(before, label="workers-4", workers=4,
+                     summary=dict(before["summary"], batch_makespan_ms=100, jobs_per_second=10))
+        comparison = paired_comparison(before, after)
+        self.assertEqual(comparison["makespan_speedup"], 2)
+        self.assertEqual(comparison["worker_efficiency"], 0.5)
+        self.assertEqual(comparison["delta_makespan_ms"], -100)
+        self.assertIsNone(paired_comparison(before, dict(after, ok=False))["makespan_speedup"])
+        with self.assertRaisesRegex(ValueError, "same study"):
+            paired_comparison(before, dict(after, round=3))
 
 
 if __name__ == "__main__":

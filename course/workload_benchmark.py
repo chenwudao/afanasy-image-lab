@@ -1,6 +1,6 @@
 """Measure image-job workloads using isolated, native Afanasy clusters on Linux."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
@@ -8,12 +8,14 @@ import math
 import os
 from pathlib import Path
 import platform
-import statistics
 import subprocess
 import sys
 import tempfile
 import time
 from typing import NamedTuple
+from attempt_timing import attempt_timings, latency_summary
+from schedule_audit import audit_schedule
+from tile_layout import adaptive_side, tile_count
 
 BLOCK_PAYLOAD = 4092
 
@@ -25,6 +27,45 @@ class Job(NamedTuple):
     offset_ms: int = 0
 
 
+class Variant(NamedTuple):
+    label: str
+    policy: str
+    workers: int
+    tile_mode: str
+    cache_blocks: int
+
+
+def study_variants(study, workers, cache, worker_counts, cache_capacities):
+    base = Variant("baseline", "priority", workers, "fixed", cache)
+    if study == "scheduling":
+        return [base._replace(label=p, policy=p) for p in ("fifo", "priority")]
+    if study == "tiling":
+        return [base._replace(label=m, tile_mode=m) for m in ("whole-image", "fixed", "adaptive")]
+    if study == "workers":
+        return [base._replace(label=f"workers-{w}", workers=w) for w in dict.fromkeys([1, *worker_counts])]
+    if study == "cache":
+        return [base._replace(label=f"cache-{c}", cache_blocks=c) for c in dict.fromkeys([0, *cache_capacities])]
+    raise ValueError(f"unknown study: {study}")
+
+
+def round_order(variants, number):
+    shift = (number - 1) % len(variants)
+    return variants[shift:] + variants[:shift]
+
+
+def planned_side(job, side, mode):
+    if mode == "whole-image":
+        largest = max(job.width, job.height)
+        if largest > 1024:
+            raise ValueError("whole-image control requires both dimensions to fit the native 1024 tile limit")
+        return largest
+    if mode == "adaptive":
+        return adaptive_side(job.width, job.height, side)
+    if mode != "fixed":
+        raise ValueError(f"unknown tile mode: {mode}")
+    return side
+
+
 def scenarios(profile):
     quick = profile == "quick"
     small, medium, large = (130, 150), (257, 193), (513, 385)
@@ -32,6 +73,8 @@ def scenarios(profile):
         "size-small": [Job(*small)],
         "size-medium": [Job(*medium)],
         "size-large": [Job(*large)],
+        # With a starting side of 64, the production rule changes 143 tiles to 42.
+        "tile-threshold": [Job(769, 641)],
         "burst-medium": [Job(*small)] * (3 if quick else 8),
         "burst-high": [Job(*small)] * (6 if quick else 32),
         "granularity-one": [Job(512, 512)],
@@ -45,14 +88,14 @@ def scenarios(profile):
 
 
 def tiles(job, side):
-    return math.ceil(job.width / side) * math.ceil(job.height / side)
+    return tile_count(job.width, job.height, side)
 
 
-def capacity_estimate(jobs, inputs, side):
+def capacity_estimate(jobs, inputs, side, mode="fixed"):
     blocks = inodes = 0
     for job in jobs:
         pixels = job.width * job.height
-        count = tiles(job, side)
+        count = tiles(job, planned_side(job, side, mode))
         # Separate source, original, result and tile files round up independently.
         blocks += math.ceil(pixels * 3 / BLOCK_PAYLOAD)
         blocks += math.ceil(inputs[job.width, job.height][0].stat().st_size / BLOCK_PAYLOAD)
@@ -63,14 +106,44 @@ def capacity_estimate(jobs, inputs, side):
     return blocks, inodes + 1
 
 
-def latency_summary(values):
-    values = sorted(values)
-    return {
-        "n": len(values),
-        "median": statistics.median(values) if values else None,
-        "p95": values[math.ceil(0.95 * len(values)) - 1] if len(values) >= 20 else None,
-        "max": values[-1] if values else None,
-    }
+def storage_metrics(path, begin_ns, end_ns):
+    """Lock lifetimes released during the workload, before verification reads."""
+    intervals = defaultdict(list)
+    finalizations = []
+    counters = Counter()
+    capacities = set()
+    io_transactions = 0
+    if path.is_file():
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) not in (8, 13):
+                    raise ValueError(f"invalid storage metric record in {path}")
+                released, pid, mode, wait, hold, key, assemble, persist = fields[:8]
+                if begin_ns <= int(released) <= end_ns:
+                    intervals[mode].append((int(wait), int(hold)))
+                    if len(fields) == 13:
+                        capacity, accesses, hits, data, metadata = map(int, fields[8:])
+                        capacities.add(capacity)
+                        counters.update(cache_accesses=accesses, cache_hits=hits,
+                                        data_preads=data, metadata_preads=metadata)
+                        io_transactions += 1
+                    if key != "-":
+                        finalizations.append(dict(job_key=key, pid=int(pid),
+                                                  assemble_ns=int(assemble), persist_ns=int(persist)))
+    by_mode = {}
+    for mode, samples in intervals.items():
+        wait, hold = zip(*samples)
+        by_mode[mode] = dict(transactions=len(samples), wait_ns=latency_summary(wait),
+                             hold_ns=latency_summary(hold), total_wait_ns=sum(wait), total_hold_ns=sum(hold))
+    transactions = sum(len(values) for values in intervals.values())
+    io = None
+    if io_transactions and io_transactions == transactions:
+        accesses = counters["cache_accesses"]
+        io = dict(counters, capacities=sorted(capacities),
+                  cache_hit_rate=counters["cache_hits"] / accesses if accesses else None)
+    return dict(begin_monotonic_ns=begin_ns, end_monotonic_ns=end_ns, by_mode=by_mode,
+                finalizations=finalizations, transactions=transactions, io_transactions=io_transactions, io=io)
 
 
 def summarize(jobs, queue, cutoff_ms):
@@ -97,6 +170,9 @@ def summarize(jobs, queue, cutoff_ms):
     span = end - start if len(done) == len(jobs) and start is not None and end is not None else None
     return {
         "by_priority": outcomes, "batch_makespan_ms": span,
+        "planned_jobs": len(jobs), "planned_pixels": sum(j["pixels"] for j in jobs),
+        "observed_queued_tiles": sum(j["observed_queued_tiles"] for j in jobs),
+        "unique_committed_tiles": sum(j["unique_committed_tiles"] for j in jobs),
         "jobs_per_second": len(done) * 1000 / span if span else None,
         "megapixels_per_second": sum(job["pixels"] for job in done) / (span * 1000) if span else None,
         "peak_ready_tiles_upper_bound": max((point["peak_ready_tiles"] for point in queue), default=0),
@@ -105,13 +181,17 @@ def summarize(jobs, queue, cutoff_ms):
     }
 
 
-def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, side):
+def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, side,
+             *, mode="fixed", manifest_sides=None):
     rows, deltas, dispatch_order = [], [], []
     fifo_violations = 0
     tile_waits = {"normal": [], "high": []}
     waiting_at_cutoff = {"normal": [], "high": []}
     cutoff = epoch_ms + cutoff_ms
     for index, (job, records, state, png_hash) in enumerate(zip(jobs, events_by_job, states, image_hashes)):
+        expected_side = planned_side(job, side, mode)
+        stored_side = manifest_sides[index] if manifest_sides is not None else None
+        actual_side = stored_side if stored_side is not None else expected_side
         queued = min((e["time_ms"] - epoch_ms for e in records if e["state"] == "queued"), default=None)
         first_dispatch = min((e for e in records if e["state"] == "dispatched"),
                              key=lambda e: e["dispatch_sequence"], default=None)
@@ -122,8 +202,9 @@ def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, sid
         commits = [e for e in records if e["state"] == "committed"]
         if state == "done":
             # Performance trials are fault-free. A duplicate/missing commit is a failed trial.
-            expect = set(range(tiles(job, side)))
-            if {e["tile"] for e in commits} != expect or len(commits) != len(expect) or not png_hash:
+            expect = set(range(tiles(job, actual_side)))
+            if ({e["tile"] for e in commits} != expect or len(commits) != len(expect) or not png_hash
+                    or (manifest_sides is not None and stored_side != expected_side)):
                 state = "invalid"
         ready = max((e["time_ms"] - epoch_ms for e in commits), default=None) if state == "done" else None
         # Fault-free benchmark: measure each tile from its initial admission to its first dispatch.
@@ -145,7 +226,13 @@ def evidence(jobs, events_by_job, states, image_hashes, epoch_ms, cutoff_ms, sid
                 dispatch_order.append((e["dispatch_sequence"], index, e["tile"], e["attempt"], job.priority))
         rows.append({
             "job_index": index, "priority": job.priority, "width": job.width, "height": job.height,
-            "pixels": job.width * job.height, "tiles": tiles(job, side), "planned_ms": job.offset_ms,
+            "pixels": job.width * job.height, "tiles": tiles(job, actual_side), "planned_ms": job.offset_ms,
+            "planned_tile_side": expected_side, "manifest_tile_side": stored_side,
+            "planned_tiles": tiles(job, expected_side),
+            "actual_tiles": None if stored_side is None else tiles(job, stored_side),
+            "observed_queued_tiles": len(initial_queue), "unique_dispatched_tiles": len(first_dispatches),
+            "unique_started_tiles": len({e["tile"] for e in records if e["state"] == "started"}),
+            "unique_committed_tiles": len({e["tile"] for e in commits}),
             "status": state, "queued_ms": queued, "dispatched_ms": dispatched,
             "started_ms": started, "ready_ms": ready,
             "first_dispatch_wait_ms": dispatched - queued if dispatched is not None and queued is not None else None,
@@ -196,30 +283,43 @@ def make_inputs(out, cases):
     return inputs
 
 
-def run_trial(args, directory, jobs, inputs, policy):
+def run_trial(args, directory, jobs, inputs, policy, *, variant=None, study="scheduling"):
     import cv2
     import numpy as np
     from control import read_events
-    from image_job import submit_image
+    from image_job import submit_encoded
     from image_store import fs, read
-    from integration import start, shutdown
+    from integration import processes, start, shutdown
 
+    if variant is None:
+        variant = Variant(policy, policy, args.workers, "fixed", int(os.getenv("IMAGE_LAB_CACHE_BLOCKS", "64")))
+    collect_storage = study == "cache" or getattr(args, "storage_metrics", os.getenv("IMAGE_LAB_STORAGE_METRICS") == "1")
+    sampler = None
+    settings = {"IMAGE_LAB_SCHEDULER": variant.policy, "IMAGE_LAB_CACHE_BLOCKS": str(variant.cache_blocks),
+                "IMAGE_LAB_STORAGE_METRICS": "1" if collect_storage else "0"}
+    previous = {key: os.environ.get(key) for key in settings}
     submitted, starts = [], []
-    report = {"policy": policy, "directory": directory.name}
+    report = dict(variant._asdict(), configured_side=args.side, directory=directory.name)
     states = ["not_submitted"] * len(jobs)
     hashes = [None] * len(jobs)
+    manifest_sides = [None] * len(jobs)
     epoch = time.time_ns() // 1_000_000
     try:
-        os.environ["IMAGE_LAB_SCHEDULER"] = policy
-        start(directory, workers=args.workers, image_blocks=args.image_blocks)
+        os.environ.update(settings)
+        start(directory, workers=variant.workers, image_blocks=args.image_blocks)
         import af
-        need_blocks, need_inodes = capacity_estimate(jobs, inputs, args.side)
+        need_blocks, need_inodes = capacity_estimate(jobs, inputs, args.side, variant.tile_mode)
         free = int(fs("free"))
         report["image_preflight"] = dict(free_blocks=free, estimated_blocks=need_blocks,
                                          estimated_inodes=need_inodes)
         if need_blocks > free or need_inodes > max(32, args.image_blocks // 4):
             raise RuntimeError("workload may exceed the test image; increase --image-blocks or reduce load")
-        clock, epoch = time.monotonic(), time.time_ns() // 1_000_000
+        if collect_storage or study == "workers":
+            from native_resources import ResourceSampler
+            sampler = ResourceSampler([proc.pid for proc in processes])
+            sampler.start()
+        begin_ns, epoch = time.monotonic_ns(), time.time_ns() // 1_000_000
+        clock = begin_ns / 1_000_000_000
 
         def elapsed():
             return round((time.monotonic() - clock) * 1000)
@@ -227,8 +327,10 @@ def run_trial(args, directory, jobs, inputs, policy):
         for index, job in enumerate(jobs):
             time.sleep(max(0, clock + job.offset_ms / 1000 - time.monotonic()))
             started = elapsed()
-            submitted.append(submit_image(inputs[job.width, job.height][0], "invert",
-                                          job.priority, args.side))
+            side = args.side if variant.tile_mode == "adaptive" else planned_side(job, args.side, variant.tile_mode)
+            encoded = inputs[job.width, job.height][0].read_bytes()
+            submitted.append(submit_encoded(encoded, "invert", job.priority, side, delay_ms=0,
+                                            adaptive=variant.tile_mode == "adaptive"))
             starts.append((started, elapsed()))
             states[index] = "pending"
         pending = {native: index for index, (native, _) in enumerate(submitted)}
@@ -246,48 +348,154 @@ def run_trial(args, directory, jobs, inputs, policy):
                 time.sleep(0.1)
         for index in pending.values():
             states[index] = "timeout"
+        end_ns = time.monotonic_ns()
+        if sampler is not None:
+            report["resource_metrics"] = sampler.stop()
         for index, (_, path) in enumerate(submitted):
+            geometry = read(path, "manifest").splitlines()[0].split()
+            width, height, effective_side = map(int, geometry[:3])
+            job = jobs[index]
+            if (width, height) != (job.width, job.height):
+                states[index] = "invalid"
+            manifest_sides[index] = effective_side
             if states[index] != "done":
                 continue
-            job = jobs[index]
             encoded = read(path, "result.png")
             actual = cv2.imdecode(np.frombuffer(encoded, np.uint8), cv2.IMREAD_UNCHANGED)
             if actual is None or not np.array_equal(actual, inputs[job.width, job.height][1]):
                 states[index] = "invalid"
             else:
                 hashes[index] = hashlib.sha256(encoded).hexdigest()
+        if collect_storage:
+            storage = storage_metrics(directory / "storage-metrics.tsv", begin_ns, end_ns)
+            report["storage_metrics"] = storage
+            if not storage["transactions"]:
+                raise RuntimeError("storage metrics requested, but the native run emitted no measured transactions")
+            if study == "cache" and (not storage["io"] or storage["io"]["capacities"] != [variant.cache_blocks]):
+                raise RuntimeError("missing I/O counters or unexpected cache capacity in measured transactions")
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         report["error"] = str(exc)
     finally:
+        if sampler is not None and "resource_metrics" not in report:
+            try:
+                report["resource_metrics"] = sampler.stop()
+            except (OSError, RuntimeError, ValueError) as exc:
+                report.setdefault("error", str(exc))
         shutdown()
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
-    event_groups = [read_events(path.name)[1] for _, path in submitted]
+    event_groups = [read_events(path.name, root=directory)[1] for _, path in submitted]
     event_groups += [[] for _ in range(len(jobs) - len(submitted))]
     cutoff = jobs[-1].offset_ms + args.window_ms
-    rows, queue, order, violations, summary = evidence(jobs, event_groups, states, hashes, epoch, cutoff, args.side)
+    rows, queue, order, violations, summary = evidence(
+        jobs, event_groups, states, hashes, epoch, cutoff, args.side,
+        mode=variant.tile_mode, manifest_sides=manifest_sides)
     for row, (native, path), (started, returned) in zip(rows, submitted, starts):
         row.update(native_id=native, job_key=path.name, submit_started_ms=started, submit_returned_ms=returned)
     report.update(jobs=rows, ready_queue=queue, dispatch_order=order, per_job_fifo_violations=violations,
                   observation_cutoff_ms=cutoff, summary=summary)
     report["ok"] = "error" not in report and not violations and len(order) == sum(
         row["tiles"] for row in rows) and all(
-        row["status"] == "done" and not row["requeued_tiles"] and all(
+        row["status"] == "done" and not row["requeued_tiles"]
+        and all(row[key] == row["tiles"] for key in ("observed_queued_tiles", "unique_dispatched_tiles",
+                                                     "unique_started_tiles", "unique_committed_tiles")) and all(
             row[key] is not None and row[key] >= 0 for key in (
                 "first_dispatch_wait_ms", "first_launch_gap_ms", "completion_ms")) for row in rows)
+    report["schedule_audit"] = audit_schedule(variant.policy,
+        ((row["priority"], row["tiles"], records) for row, records in zip(rows, event_groups)))
+    report["ok"] = report["ok"] and report["schedule_audit"]["ok"] is not False
+    report["attempt_timing"] = attempt_timings(event_groups, variant.workers, report["ok"])
     return report
+
+
+def paired_comparison(baseline, trial):
+    """Compare only complete, pixel-verified measurements from the same case and round."""
+    group = ("study", "case", "round")
+    if any(baseline[key] != trial[key] for key in group):
+        raise ValueError("paired runs must have the same study, case and round")
+    result = {key: trial[key] for key in group}
+    valid = baseline["ok"] and trial["ok"]
+    result.update(baseline=baseline["label"], variant=trial["label"], paired_ok=valid,
+                  makespan_speedup=None, worker_efficiency=None, delta_makespan_ms=None,
+                  delta_jobs_per_second=None, delta_megapixels_per_second=None, by_priority={})
+    if not valid:
+        return result
+    before, after = baseline["summary"], trial["summary"]
+    if before["batch_makespan_ms"] and after["batch_makespan_ms"]:
+        speedup = before["batch_makespan_ms"] / after["batch_makespan_ms"]
+        result["makespan_speedup"] = speedup
+        if trial["study"] == "workers":
+            result["worker_efficiency"] = speedup / (trial["workers"] / baseline["workers"])
+    for output, metric in (("delta_makespan_ms", "batch_makespan_ms"),
+                           ("delta_jobs_per_second", "jobs_per_second"),
+                           ("delta_megapixels_per_second", "megapixels_per_second")):
+        if before[metric] is not None and after[metric] is not None:
+            result[output] = after[metric] - before[metric]
+    for priority in ("normal", "high"):
+        result["by_priority"][priority] = {}
+        for metric in ("first_dispatch_wait_ms", "completion_ms"):
+            a = before["by_priority"][priority][metric]["median"]
+            b = after["by_priority"][priority][metric]["median"]
+            result["by_priority"][priority]["delta_median_" + metric] = b - a if None not in (a, b) else None
+    return result
+
+
+def default_cases(study, profile):
+    if study == "tiling":
+        return ["size-small", "tile-threshold"]
+    if study == "workers":
+        return ["size-large", "burst-medium"]
+    if study == "cache":
+        return ["size-medium", "size-large"]
+    cases = ["size-small", "size-medium", "size-large", "burst-medium", "burst-high", "mixed", "sustained"]
+    if profile == "full":
+        cases += ["granularity-one", "granularity-four", "granularity-sixteen"]
+    return cases
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    studies = ("scheduling", "tiling", "workers", "cache")
+    parser.add_argument("--study", action="append", choices=(*studies, "all"),
+                        help="compare one factor at a time; repeat for multiple studies (default: scheduling)")
     parser.add_argument("--profile", choices=("quick", "full"), default="quick")
     parser.add_argument("--case", action="append", choices=scenarios("quick"), help="repeat to select cases")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--side", type=int, default=64)
-    parser.add_argument("--rounds", type=int, default=1)
+    parser.add_argument("--worker-counts", type=int, nargs="+", default=[1, 2, 4],
+                        help="worker study capacities, always paired to a one-worker baseline")
+    parser.add_argument("--cache-capacities", type=int, nargs="+",
+                        help="cache study capacities in blocks, always paired to a zero-capacity baseline")
+    parser.add_argument("--storage-metrics", action="store_true", default=os.getenv("IMAGE_LAB_STORAGE_METRICS") == "1",
+                        help="collect lock and final assembly/persistence measurements in all variants")
+    parser.add_argument("--rounds", type=int, help="paired rounds (default: 1 for scheduling only, else 3)")
     parser.add_argument("--image-blocks", type=int, default=16384)
     parser.add_argument("--timeout", type=int, default=300, help="seconds to drain after the final submission")
     parser.add_argument("--window-ms", type=int, default=5000, help="observation window after last planned arrival")
     args = parser.parse_args()
+    selected = list(dict.fromkeys(args.study or ["scheduling"]))
+    if "all" in selected:
+        selected = list(studies)
+    if args.rounds is None:
+        args.rounds = 1 if selected == ["scheduling"] else 3
+    try:
+        cache = int(os.getenv("IMAGE_LAB_CACHE_BLOCKS", "64"))
+    except ValueError:
+        parser.error("IMAGE_LAB_CACHE_BLOCKS must be an integer")
+    if args.cache_capacities is None:
+        args.cache_capacities = [0, cache or 64]
+    if not all(0 <= cap <= 262144 for cap in [cache, *args.cache_capacities]):
+        parser.error("cache capacities must be 0..262144")
+    if min(args.worker_counts) < 1:
+        parser.error("each worker count must be positive")
+    if "cache" in selected and not any(args.cache_capacities):
+        parser.error("the cache study needs a positive capacity to compare to zero")
+    if "workers" in selected and not any(w > 1 for w in args.worker_counts):
+        parser.error("the worker study needs a capacity greater than one to compare to one")
     if min(args.workers, args.rounds, args.timeout, args.window_ms) < 1 or not 1 <= args.side <= 1024:
         parser.error("workers, rounds, timeout and window must be positive; side must be 1..1024")
     if not 16 <= args.image_blocks <= 262144:
@@ -299,27 +507,42 @@ def main():
     output = Path(tempfile.mkdtemp(prefix="workload-", dir=OUT))
     print(f"Benchmark evidence: {output}", flush=True)
     all_cases = scenarios(args.profile)
-    names = args.case or (["size-small", "size-medium", "size-large", "burst-medium",
-                           "burst-high", "mixed", "sustained"] if args.profile == "quick" else all_cases)
-    cases = {name: all_cases[name] for name in names}
-    inputs = make_inputs(output, cases)
-    reports = []
-    settings = dict(vars(args), demo_delay_ms=0, cache_blocks=os.getenv("IMAGE_LAB_CACHE_BLOCKS", "64"),
+    case_names = {study: list(dict.fromkeys(args.case or default_cases(study, args.profile))) for study in selected}
+    inputs = make_inputs(output, {name: all_cases[name] for names in case_names.values() for name in names})
+    reports, comparisons = [], []
+    fingerprints = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path, _ in inputs.values()}
+    settings = dict(vars(args), studies=selected, cases=case_names, input_sha256=fingerprints, demo_delay_ms=0, cache_blocks=cache,
                     platform=platform.platform(), visible_cpu_count=len(os.sched_getaffinity(0)))
-    for name, jobs in cases.items():
-        for round_number in range(1, args.rounds + 1):
-            policies = ("fifo", "priority") if round_number % 2 else ("priority", "fifo")
-            for policy in policies:
-                directory = output / f"{name}-{round_number}-{policy}"
-                directory.mkdir()
-                report = run_trial(args, directory, jobs, inputs, policy)
-                report.update(case=name, round=round_number)
-                reports.append(report)
-                (output / "workload-results.json").write_text(
-                    json.dumps(dict(settings=settings, trials=reports), indent=2) + "\n", encoding="utf-8")
-                print(f"{name} round={round_number} policy={policy} {'PASS' if report['ok'] else 'FAIL'}"
-                      f" {report.get('error', '')}", flush=True)
-    rows = [dict(case=r["case"], round=r["round"], policy=r["policy"], **job)
+    result_path = output / "workload-results.json"
+    def save():
+        temporary = result_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(dict(settings=settings, trials=reports, comparisons=comparisons),
+                                        indent=2) + "\n", encoding="utf-8")
+        temporary.replace(result_path)
+
+    for study in selected:
+        variants = study_variants(study, args.workers, cache, args.worker_counts, args.cache_capacities)
+        for number in range(1, args.rounds + 1):
+            for case_position, name in enumerate(round_order(case_names[study], number), start=1):
+                paired = {}
+                for position, variant in enumerate(round_order(variants, number), start=1):
+                    directory = output / f"{study}-{name}-{number}-{variant.label}"
+                    directory.mkdir()
+                    report = run_trial(args, directory, all_cases[name], inputs, variant.policy,
+                                       variant=variant, study=study)
+                    report.update(study=study, case=name, round=number, position=position, case_position=case_position)
+                    reports.append(report)
+                    paired[variant.label] = report
+                    save()
+                    print(f"{study}/{name} round={number} {variant.label} {'PASS' if report['ok'] else 'FAIL'}"
+                          f" {report.get('error', '')}", flush=True)
+                base = paired[variants[0].label]
+                comparisons.extend(paired_comparison(base, paired[v.label]) for v in variants[1:])
+                if study == "tiling":
+                    comparisons.append(paired_comparison(paired["fixed"], paired["adaptive"]))
+                save()
+    rows = [dict(study=r["study"], case=r["case"], round=r["round"], policy=r["policy"], workers=r["workers"],
+                 variant=r["label"], tile_mode=r["tile_mode"], cache_blocks=r["cache_blocks"], **job)
             for r in reports for job in r["jobs"]]
     fields = list(dict.fromkeys(key for row in rows for key in row))
     with (output / "workload-jobs.csv").open("w", newline="", encoding="utf-8") as stream:

@@ -21,12 +21,13 @@ os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(16 * 1024 * 1024))
 import cv2
 import numpy as np
 from flask import Flask, Response, abort, g, jsonify, request, send_from_directory
-from werkzeug.exceptions import NotFound
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.exceptions import NotFound, default_exceptions
+from werkzeug.security import generate_password_hash
 
 from control import directory, read_events, terminate_attempt
 from image_job import submit_encoded
-from image_store import fs, names, read
+from image_store import names, read
+from web_native import AccessError, native_request
 from preset_checks import DATASET, PRESETS, PRESET_SAMPLES, SAMPLES, sample
 from preset_archive import read_record, runs
 
@@ -87,13 +88,12 @@ def digest(value):
 def manifest(key):
     if not re.fullmatch("[0-9a-f]{32}", key):
         abort(404)
-    path = directory(key)
     try:
-        lines = read(path, "manifest").decode().splitlines()
-    except subprocess.CalledProcessError:
-        abort(404)
+        lines = native_request("manifest", request.cookies.get(COOKIE, ""), key=key).decode().split("\n", 1)
+    except AccessError as error:
+        abort(error.status)
     fields = lines[0].split()
-    identity = json.loads(lines[1]) if len(lines) > 1 else {}
+    identity = json.loads(lines[1]) if len(lines) > 1 and lines[1].strip() else {}
     width, height, side = map(int, fields[:3])
     return dict(key=key, owner=identity.get("owner"), filename=identity.get("filename") or key,
                 width=width, height=height, side=side, operation=fields[3],
@@ -168,10 +168,7 @@ def create_app():
         if test:
             record, runtime = test
             return public_test_job(record), runtime
-        job = manifest(key)
-        if g.user["role"] != "admin" and job["owner"] != g.user["name"]:
-            abort(404)
-        return job, None
+        return manifest(key), None
 
     @app.before_request
     def authorize():
@@ -182,11 +179,14 @@ def create_app():
                 abort(403)
         if request.path.startswith("/api/") and request.path not in ("/api/login", "/api/setup", "/api/register"):
             token = request.cookies.get(COOKIE,"")
-            with closing(connect()) as db:
-                g.user = db.execute("""SELECT users.name,role FROM users JOIN sessions USING(name)
-                    WHERE token=? AND expires>?""",(digest(token),int(time.time()))).fetchone()
-            if g.user is None:
-                abort(401)
+            admin_endpoints = {"invite", "presets", "preset_sample", "start_preset", "latest_preset",
+                               "preset_file", "workers", "queue", "manual_demo", "terminate"}
+            operation = "admin" if request.endpoint in admin_endpoints else "session"
+            g.user = json.loads(native_request(operation, token))
+
+    @app.errorhandler(AccessError)
+    def native_error(error):
+        return default_exceptions[error.status]()
 
     @app.after_request
     def headers(response):
@@ -227,8 +227,6 @@ def create_app():
 
     @app.post("/api/invite")
     def invite():
-        if g.user["role"] != "admin":
-            abort(403)
         token = secrets.token_urlsafe(24)
         with closing(connect()) as db, db:
             db.execute("DELETE FROM invites WHERE expires<=?", (int(time.time()),))
@@ -261,15 +259,12 @@ def create_app():
     @app.post("/api/login")
     def login():
         form = request.get_json()
-        with closing(connect()) as db, db:
-            row = db.execute("SELECT * FROM users WHERE name=?", (form.get("name"),)).fetchone()
-            if row is None or not row["password"] or not check_password_hash(row["password"], form.get("password","")):
-                abort(401)
-            token = secrets.token_urlsafe(32)
-            db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",
-                       (int(time.time()),digest(request.cookies.get(COOKIE,""))))
-            db.execute("INSERT INTO sessions VALUES(?,?,?)",(digest(token),row["name"],int(time.time())+28800))
-        response = jsonify(name=row["name"], role=row["role"])
+        if not isinstance(form, dict) or not isinstance(form.get("name"), str) or not isinstance(form.get("password"), str):
+            abort(401)
+        principal = json.loads(native_request("login", request.cookies.get(COOKIE, ""),
+                                              name=form["name"], password=form["password"]))
+        token = principal.pop("token")
+        response = jsonify(principal)
         response.set_cookie(COOKIE,token,max_age=28800,httponly=True,samesite="Strict")
         return response
 
@@ -279,16 +274,13 @@ def create_app():
 
     @app.post("/api/logout")
     def logout():
-        with closing(connect()) as db, db:
-            db.execute("DELETE FROM sessions WHERE token=?",(digest(request.cookies[COOKIE]),))
+        native_request("logout", request.cookies[COOKIE])
         response = jsonify(ok=True)
         response.delete_cookie(COOKIE)
         return response
 
     @app.get("/api/presets")
     def presets():
-        if g.user["role"] != "admin":
-            abort(403)
         cards = [dict(id=key, title=title, category=category, scenario=scenario, expected=expected,
                       samples=[dict(id=index, label=SAMPLES[index][0]) for index in PRESET_SAMPLES.get(key, ())])
                  for key, (title, category, scenario, expected) in PRESETS.items()]
@@ -296,8 +288,6 @@ def create_app():
 
     @app.get("/api/presets/samples/<int:index>")
     def preset_sample(index):
-        if g.user["role"] != "admin":
-            abort(403)
         if index >= len(SAMPLES):
             abort(404)
         return send_from_directory(DATASET, SAMPLES[index][1])
@@ -305,8 +295,6 @@ def create_app():
     @app.post("/api/presets/<preset>")
     def start_preset(preset):
         nonlocal current_run
-        if g.user["role"] != "admin":
-            abort(403)
         if preset not in PRESETS:
             abort(404)
         with run_lock:
@@ -324,15 +312,11 @@ def create_app():
 
     @app.get("/api/presets/run")
     def latest_preset():
-        if g.user["role"] != "admin":
-            abort(403)
         with run_lock:
             return jsonify(preset_status(request.args.get("id")))
 
     @app.get("/api/presets/run/<run_id>/<name>")
     def preset_file(run_id, name):
-        if g.user["role"] != "admin":
-            abort(403)
         with run_lock:
             run = preset_status(run_id)
             if run is None or name not in run["files"]:
@@ -367,14 +351,11 @@ def create_app():
                 item = manifest(match[1])
             except NotFound:
                 continue
-            if g.user["role"] == "admin" or item["owner"] == g.user["name"]:
-                result.append(dict(item, state=native.get("state",""), id=native["id"]))
+            result.append(dict(item, state=native.get("state",""), id=native["id"]))
         return sorted(result,key=lambda j:j["id"],reverse=True)
 
     @app.get("/api/workers")
     def workers():
-        if g.user["role"] != "admin":
-            abort(403)
         import afnetwork
 
         ok, reply = afnetwork.sendServer(json.dumps({"get": {"type": "renders"}}))
@@ -424,8 +405,6 @@ def create_app():
 
     @app.get("/api/queue")
     def queue():
-        if g.user["role"] != "admin":
-            abort(403)
         ready = []
         scope = request.args.get("scope")
         runtime = None
@@ -475,7 +454,7 @@ def create_app():
         if op not in ("gray","invert") or priority not in ("normal","high"):
             abort(400)
         try:
-            job,d = submit_encoded(upload.read(),op,priority,owner=g.user["name"], adaptive=True,
+            job,d = submit_encoded(upload.read(),op,priority,session_token=request.cookies[COOKIE], adaptive=True,
                                    filename=Path(upload.filename).name[:160],
                                    delay_ms=int(os.getenv("IMAGE_LAB_DEMO_DELAY_MS","0")))
         except (ValueError,cv2.error):
@@ -484,9 +463,7 @@ def create_app():
 
     @app.post("/api/jobs/demo")
     def manual_demo():
-        if g.user["role"] != "admin":
-            abort(403)
-        job, path = submit_encoded(sample(0, 192, 192), "gray", owner=g.user["name"],
+        job, path = submit_encoded(sample(0, 192, 192), "gray", session_token=request.cookies[COOKIE],
                                    filename="手动演示 · 鹦鹉.png", delay_ms=6500)
         return jsonify(id=job, key=path.name), 201
 
@@ -536,8 +513,6 @@ def create_app():
 
     @app.post("/api/jobs/<key>/terminate")
     def terminate(key):
-        if g.user["role"] != "admin":
-            abort(403)
         _, root = job_for_session(key)
         if root is not None:
             abort(409)

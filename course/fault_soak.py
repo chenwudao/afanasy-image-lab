@@ -20,6 +20,7 @@ from control import read_events, terminate_attempt
 from image_acceptance import serial_reference
 from image_store import fs, names, read
 from integration import OUT, processes, shutdown, start, until
+from native_resources import process_snapshot
 from preset_archive import write_record
 from preset_checks import session_clients
 from web import create_app
@@ -63,46 +64,7 @@ def kill_attempt(key, attempt):
 
 
 def resources(phase, elapsed):
-    # Include the five native daemons and their descendants, even if a child
-    # changes its process group. A daemon's private session also catches orphans.
-    roots = {p.pid for p in processes}
-    table = {}
-    for path in Path("/proc").glob("[0-9]*/stat"):
-        try:
-            fields = path.read_text().rsplit(")", 1)[1].split()
-        except (FileNotFoundError, ProcessLookupError):
-            continue
-        table[int(path.parent.name)] = (int(fields[1]), int(fields[3]), fields[0])
-    members = roots | {pid for pid, (_, session, _) in table.items() if session in roots}
-    while True:
-        children = {pid for pid, (parent, _, _) in table.items() if parent in members}
-        if children <= members:
-            break
-        members |= children
-
-    rows = []
-    for pid in sorted(members):
-        node = Path("/proc") / str(pid)
-        try:
-            status = dict(line.split(":", 1) for line in (node / "status").read_text().splitlines())
-            try:
-                fds = len(list((node / "fd").iterdir()))
-            except PermissionError:
-                # Linux can revoke /proc/PID/fd access while a child exits.
-                if pid in roots:
-                    raise
-                fds = None
-            rows.append(dict(pid=pid, ppid=int(status["PPid"]), name=status["Name"].strip(), zombie=status["State"].strip().startswith("Z"),
-                             fds=fds, rss_kib=int(status.get("VmRSS", "0").split()[0])))
-        except (FileNotFoundError, ProcessLookupError):
-            continue
-    check(roots <= {r["pid"] for r in rows if not r["zombie"]}, "a persistent native daemon exited")
-    return dict(phase=phase, elapsed_s=round(elapsed, 2), processes=len(rows),
-                workers=sum(r["name"] == "af-image-worker" for r in rows),
-                zombies=sum(r["zombie"] for r in rows), fds=sum(r["fds"] for r in rows if r["fds"] is not None),
-                unreadable_fd_counts=sum(r["fds"] is None for r in rows),
-                rss_kib=sum(r["rss_kib"] for r in rows), daemons=[r for r in rows if r["pid"] in roots],
-                descendants=[r for r in rows if r["pid"] not in roots])
+    return dict(process_snapshot({p.pid for p in processes}), phase=phase, elapsed_s=round(elapsed, 2))
 
 
 def verify_output(job, result_png, root):

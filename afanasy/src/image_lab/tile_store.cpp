@@ -144,6 +144,27 @@ static Bytes assemble(Disk &disk,const std::string &base,const Bytes &manifest,u
     return png;
 }
 
+static void publishImage(Disk &disk, const std::string &base, const Bytes &manifest,
+                         unsigned count, int lastTile = -1, int attempt = 0) {
+    const uint64_t started = disk.metricTimeNs();
+    uint64_t assembled;
+    try {
+        auto png = assemble(disk, base, manifest, count);
+        assembled = disk.metricTimeNs();
+        disk.put(base + "/result.png", png);
+    } catch (const std::system_error &e) {
+        if (lastTile < 0 || e.code().value() != ENOSPC) throw;
+        // Leave a full-disk commit staged and retryable before releasing the writer lock.
+        disk.discardChanges();
+        const auto stem = prefix(base, lastTile);
+        disk.rename(stem + ".rgb", stem + ".attempt-" + std::to_string(attempt));
+        disk.save();
+        throw;
+    }
+    disk.save();
+    disk.recordFinalImage(base, started, assembled);
+}
+
 void migrateCompleted(const std::string &key) {
     const std::string legacy=jobDirectory(key), base="/"+key;
     Disk disk(true,true);
@@ -173,8 +194,7 @@ void migrateCompleted(const std::string &key) {
         check(rgb.size()==describe(manifest,i).bytes(),"incomplete legacy tile");
         disk.put(base+"/"+name,rgb);
     }
-    disk.put(base+"/result.png",assemble(disk,base,manifest,count));
-    disk.save();
+    publishImage(disk,base,manifest,count);
 }
 
 static unsigned countTiles(const Bytes &manifest) {
@@ -215,8 +235,7 @@ void finishImage(const std::string &dir) {
     auto base=imageDir(dir);
     if (disk.exists(base+"/result.png")) return;
     auto manifest=disk.read(base+"/manifest");
-    disk.put(base+"/result.png",assemble(disk,base,manifest,countTiles(manifest)));
-    disk.save();
+    publishImage(disk,base,manifest,countTiles(manifest));
 }
 
 void commit(const std::string &dir, int tile, int attempt) {
@@ -245,18 +264,7 @@ void commit(const std::string &dir, int tile, int attempt) {
     if (committed!=total) return;
 
     crashCheckpoint("before-stitch");
-    try {
-        disk.put(base+"/result.png",assemble(disk,base,manifest,total));
-    } catch (const std::system_error &e) {
-        if (e.code().value()!=ENOSPC) throw;
-        // A full disk leaves the current attempt staged, as before. The lock
-        // excludes readers until the rollback checkpoint has been published.
-        disk.discardChanges();
-        disk.rename(final,staged);
-        disk.save();
-        throw;
-    }
-    disk.save();
+    publishImage(disk,base,manifest,total,tile,attempt);
 }
 void event(const std::string &dir, int tile, int attempt, const std::string &state, int pid, uint64_t dispatchSequence, const std::string &worker) {
     auto now = std::chrono::system_clock::now().time_since_epoch();
