@@ -14,7 +14,10 @@ const pendingStops = new Set();
 const labels = {queued:"进入队列",dispatched:"派发", started:"开始", killed:"已终止", failed:"失败", requeued:"重新入队",
                 committed:"提交完成", recovered:"已恢复提交", commit_failed:"提交失败"};
 const fmt = ms => new Date(ms).toLocaleTimeString("zh-CN", {hour12:false, fractionalSecondDigits:3,hour:"2-digit",minute:"2-digit",second:"2-digit"});
-function message(error) { el("notice").textContent = error.message || String(error); }
+function message(error) {
+    el("notice").textContent = error.message || String(error);
+    el("notice").dataset.kind = "error";
+}
 async function api(path, options={}) {
     const r = await fetch("/api/"+path, options);
     if (!r.ok) {
@@ -54,7 +57,8 @@ el("initialSetup").onsubmit=async e=>{
         await post("setup",Object.fromEntries(new FormData(e.target)));
         e.target.reset();
         await refreshSetup();
-        message("密码已设置，可以登录。");
+        el("notice").textContent="密码已设置，请登录。";
+        el("notice").dataset.kind="success";
     } catch(err){message(err.status===403?"设置码无效或已使用":err);}
 };
 el("register").elements.role.onchange=e=>{el("inviteField").hidden=e.target.value!=="admin";};
@@ -67,7 +71,8 @@ el("register").onsubmit=async e=>{
         el("inviteField").hidden=true;
         el("registration").open=false;
         el("login").elements.name.value=data.name;
-        message("注册成功，请登录。");
+        el("notice").textContent="账号已注册，请登录。";
+        el("notice").dataset.kind="success";
     } catch(err){message(err.status===403?"邀请码无效或已过期":err.status===409?"用户名已被使用或首次设置尚未完成":err);}
 };
 el("createInvite").onclick=async()=>{
@@ -80,6 +85,16 @@ el("login").onsubmit=async e=>{
     catch(err){message(err);}
 };
 el("logout").onclick=async()=>{try{await post("logout",{});location.reload();}catch(e){message(e);}};
+const uploadForm = el("upload");
+uploadForm.elements.image.addEventListener("change", () => {
+    const name = uploadForm.elements.image.files[0]?.name || "PNG / JPEG";
+    el("fileName").textContent = name;
+    el("fileName").title = name;
+});
+uploadForm.addEventListener("reset", () => {
+    el("fileName").textContent = "PNG / JPEG";
+    el("fileName").removeAttribute("title");
+});
 el("upload").onsubmit=async e=>{
     e.preventDefault(); const button=e.target.querySelector("button"); button.disabled=true;
     try {const result=await post("jobs",new FormData(e.target));e.target.reset();el("jobFilter").value="";choose(result.key);el("notice").textContent="";}
@@ -148,7 +163,7 @@ function showPresetRun(run) {
     const card=presetList.cards.find(item=>item.id===run.preset);
     el("reportScenario").textContent=card?.scenario || "该记录未提供测试情形";
     el("reportExpected").textContent=card?.expected || "该记录未提供通过条件";
-    el("reportUpdated").textContent="记录更新于 "+new Date(run.updated_ms).toLocaleString("zh-CN",{hour12:false});
+    el("reportUpdated").textContent="更新时间　"+new Date(run.updated_ms).toLocaleString("zh-CN",{hour12:false});
     el("presetStatus").textContent=statusLabels[run.status];
     el("presetStatus").dataset.status=run.status;
     const history=el("presetHistory");
@@ -249,7 +264,7 @@ async function refreshPresets() {
                     }));
                     detail.append(gallery);
                 }
-                const button=create("button","运行测试");
+                const button=create("button","运行");
                 button.setAttribute("aria-label","运行"+card.title);
                 button.onclick=()=>runPreset(card.id);
                 item.append(button,detail);
@@ -369,7 +384,16 @@ function renderJobs() {
             ? "测试 · "+({load:item.trial,images:"图片校验",priority:"优先级",recovery:"故障重派",storage:"镜像",sessions:"双客户端"})[item.preset]
                 +({running:" · 本轮进行中",passed:" · 本轮通过",failed:" · 本轮未通过"}[item.run_status]||"")
             : ({DON:"完成",ERR:"错误",RUN:"运行中",RDY:"就绪"}[state]||item.state);
-        const button=create("button",title+" · "+detail+(user.role==="admin"&&item.owner?" · "+item.owner:""));
+        const owner=user.role==="admin" && item.owner ? item.owner : "";
+        const button=create("button");
+        const filename=create("span",title);
+        filename.className="job-name";
+        filename.title=title;
+        const metadata=create("span",owner ? detail+" · "+owner : detail);
+        metadata.className="job-meta";
+        button.append(filename,metadata);
+        button.dataset.state=state||"";
+        button.setAttribute("aria-label",title+" · "+metadata.textContent);
         button.setAttribute("aria-current",String(item.key===key));
         button.onclick=()=>{choose(item.key);};
         return button;
@@ -382,15 +406,17 @@ function renderQueue(result) {
     const signature=JSON.stringify(result);
     if (queueSignature===signature) return;
     queueSignature=signature;
-    el("queueSummary").textContent=(result.scope==="test"?"当前测试":"全局作业")+" · "+
-        (result.total ? "待派发 "+result.total+" 块 · 高优 "+result.high+" 块" : "队列为空");
+    const scope=result.scope==="test"?"本轮":"全局";
+    el("queueSummary").textContent=result.total
+        ? scope+"待派发 "+result.total+" 块，其中高优 "+result.high+" 块。"
+        : scope+"暂无待派发图块。";
     el("queueDetails").hidden=!result.total;
     const filter=el("queueFilter"), previous=filter.value;
     filter.replaceChildren(new Option("全部作业",""),...result.groups.map(
         group=>new Option(group.filename+"（"+group.count+" 块）",group.key)));
     if (result.groups.some(group=>group.key===previous)) filter.value=previous;
     const head=result.offset===0 && !filter.value && result.rows[0];
-    if (head) el("queueSummary").textContent+=" · 当前队首："+head.filename+"，图块 "+head.tile;
+    if (head) el("queueSummary").append(create("span","队首　"+head.filename+" / 图块 "+head.tile));
     const list=el("queue");
     list.start=result.offset+1;
     list.replaceChildren(...result.rows.map(row=>{
@@ -554,9 +580,13 @@ function render(){
         tileEvents.get(e.tile).push(e);
     }
     el("title").textContent=job.filename;
-    el("summary").textContent=width+" × "+height+" · "+(job.operation==="gray"?"灰度":"反色")
-        +" · "+(job.priority==="high"?"高":"普通")+"优先级 · "+side+" 像素切块";
-    el("progress").textContent=done.size+" / "+total+" 块已提交 · "+cols+" 列 × "+rows+" 行";
+    el("summary").replaceChildren(...[
+        width+" × "+height+" px", job.operation==="gray"?"灰度化":"反色",
+        (job.priority==="high"?"高":"普通")+"优先级", "块边长 "+side+" px",
+    ].map(value=>create("span",value)));
+    el("progress").textContent="已提交 "+done.size+" / "+total+" 块";
+    el("canvasLayout").textContent=cols+" 列 × "+rows+" 行";
+    el("tileProgress").setAttribute("aria-valuetext",el("progress").textContent);
     el("workspace").style.setProperty("--image-aspect",String(width/height));
     el("tileProgress").max=total;
     el("tileProgress").value=done.size;
@@ -598,9 +628,8 @@ function render(){
     if(monitorSignature!==workerPanelSignature){
         workerPanelSignature=monitorSignature;
         el("workerScope").textContent=test?"自动测试":globalWorkers?"主集群":"当前作业";
-        el("workerHint").textContent=test ? "同色边框对应执行端。手动终止请使用普通作业。"
-            : canStop ? "同色边框对应执行端。终止计算后，图块会自动重派。"
-            : "同色边框对应处理此作业的执行端。";
+        el("workerHint").textContent=test ? "此处显示本轮测试的执行记录。"
+            : canStop ? "终止进程后，未提交的图块将重新排队。" : "";
         renderWorkerCards(el("workerCards"),workers,{key,canStop,pick,
             pending:(id,event)=>pendingStops.has(stopIdentity(id,event)),stop:stopCalculation,
             name:id=>jobItems.find(item=>item.key===id)?.filename||"其他作业"});
@@ -621,9 +650,12 @@ function render(){
     el("nativeTask").replaceChildren(native.element);
     el("history").replaceChildren(...history.map(e=>{
         const state=labels[e.state]||e.state.replace(/^signal-/,"信号退出 ").replace(/^exit-/,"退出码 ");
-        return create("li",fmt(e.time_ms)+(e.attempt?" · 第 "+e.attempt+" 次":"")+" · "+state+
+        const row=create("li"), time=create("time",fmt(e.time_ms));
+        time.dateTime=new Date(e.time_ms).toISOString();
+        row.append(time,create("span",(e.attempt?"第 "+e.attempt+" 次 · ":"")+state+
             (e.worker?" · "+e.worker:"")+(e.pid?" · PID "+e.pid:"")+
-            (e.state==="dispatched"?" · 派发序号 "+e.dispatch_sequence:""));
+            (e.state==="dispatched"?" · 派发序号 "+e.dispatch_sequence:"")));
+        return row;
     }));
 }
 
