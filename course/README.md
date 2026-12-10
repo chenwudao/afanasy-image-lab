@@ -2,11 +2,11 @@
 
 主路径为 Afanasy 的 afserver → 四个 afrender → C++ af-image-worker。每张图是一个原生 Job，只有一个 image_tile Block，每块是一条 Task。任务在原管理台可查询。Linux 验收脚本启动真实服务与执行端，再通过 Afanasy 原生客户端提交作业。
 
-四个执行端是默认演示和集成验收配置，单个执行端同一时刻只跑一个块。课程原文、团队验收与实现参数的边界见[项目约束与后续验收](PROJECT_CONSTRAINTS.md)。单独的负载试验可调整执行端数量，不改变正式验收配置。
+四个执行端是默认演示和集成验收配置，单个执行端同一时刻只跑一个块。课程原文、团队验收与实现参数的边界见[项目约束与后续验收](PROJECT_CONSTRAINTS.md)。演示启动器支持 `--workers N`。成对调整执行端、分块、缓存、真实 HTTP 流量或故障策略的命令见[实验说明](EVALUATION.md)。
 
 ## 在 Linux 重现
 
-依赖 C++ 编译器、CMake、Python 3.9+ 与开发头文件、libzip-dev、libpng-dev、zlib1g-dev、python3-opencv。进程终止接口使用 Linux pidfd。以下命令从仓库根目录执行。
+依赖 C++ 编译器、CMake 3.14+、Python 3.9+ 与开发头文件、libsqlite3-dev、libssl-dev、libzip-dev、libpng-dev、zlib1g-dev、python3-opencv。进程终止接口使用 Linux pidfd。以下命令从仓库根目录执行。
 
 ```bash
 export AF_GUI=NO AF_POSTGRESQL=NO AF_OSTYPE=linux
@@ -74,7 +74,7 @@ IMAGE_LAB_DEMO_DELAY_MS=5000 /usr/bin/python3 course/console_cluster.py
 
 浏览器打开 http://127.0.0.1:8080。在普通窗口上传 PNG/JPEG，选择操作与优先级。在独立浏览器会话登录管理员，查看全部图像作业和按优先级、真实入队序号排列的就绪队列。打开作业，画布旁的「执行端监控」会显示执行端编号、实际计算 PID、图块与尝试次数。计算中的图块有同色边框，已提交的图块保留执行端标记。点击卡片里的图块编号可以定位，在忙碌的卡片上可以手动「终止 PID」。执行历史会显示退出、重新入队、新 PID 接手和正式提交。下载返回镜像中的最终 PNG。性能实验使用默认延时 0。
 
-管理页使用 Afanasy Browser 的原生 TaskItem、状态渲染和样式，图片作业继续使用原有 afserver/afrender 协议。角色和密码哈希、过期及可撤销的会话保存在私有 web.sqlite 中；上传时由服务端把登录身份写入镜像中的作业描述。普通用户只能经服务端读取自己的作业、增量事件、图块和结果，管理员可查看全局并终止核验过的计算尝试。旧作业及 CLI 提交的无所有者作业仅对管理员可见。课程模式下原生控制端口仅绑定本机 IPv4 并拒绝浏览器 HTTP，浏览器统一使用认证入口；同机能运行原生客户端或读取运行目录的 OS 账号属于受信任运行环境。退出登录或重置密码会撤销对应会话。
+管理页使用 Afanasy Browser 的原生 TaskItem、状态渲染和样式，图片作业继续使用原有 afserver/afrender 协议。角色、密码哈希和会话保存在私有 web.sqlite 中。Flask 接收 HTTP 请求，原生 af-image-fs 校验登录、会话与权限，并在创建镜像作业时写入经验证的所有者。普通用户只能经服务端读取自己的作业、增量事件、图块和结果，管理员可查看全局并终止核验过的计算尝试。旧作业及 CLI 提交的无所有者作业仅对管理员可见。课程模式下原生控制端口仅绑定本机 IPv4 并拒绝浏览器 HTTP，浏览器统一使用认证入口；同机能运行原生客户端或读取运行目录的 OS 账号属于受信任运行环境。退出登录或重置密码会撤销对应会话。
 
 CI 在真实四执行端集群中启用 IMAGE_LAB_BROWSER_TEST=1，使用两个隔离 Chromium context 检查两个普通账号的作业隔离，再在其中一个会话改用管理员登录。测试点击终止按钮，核对页面上的旧、新 PID 与尝试号，并检查下载的 PNG 和已验证的参考输出完全一致。截图随 image-lab-evidence 测试产物保存。
 

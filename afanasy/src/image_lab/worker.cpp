@@ -37,6 +37,21 @@ int main() {
                 }
             }
         }
+        // Private integration-test gate: the victim has computed every pixel
+        // but has not written any staged or committed output for this attempt.
+        const char *gateTile = std::getenv("IMAGE_LAB_TEST_GATE_TILE");
+        if (gateTile && attempt == 1 && std::to_string(tile) == gateTile) {
+            const char *marker = std::getenv("IMAGE_LAB_TEST_GATE_MARKER");
+            if (marker && access(marker, F_OK) == 0) {
+                image_lab::event(dir,tile,attempt,"test-before-stage",getpid());
+                const auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+                while (access(marker, F_OK) == 0) {
+                    if (std::chrono::steady_clock::now() >= limit)
+                        throw std::runtime_error("fault ablation gate timed out");
+                    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                }
+            }
+        }
         image_lab::stage(dir,tile,attempt,result);
         return 0;
     } catch (const std::exception &e) {

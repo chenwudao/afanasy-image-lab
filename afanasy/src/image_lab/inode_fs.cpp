@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <cinttypes>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
@@ -14,6 +16,7 @@
 #include <system_error>
 #include <sys/file.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <zlib.h>
 
@@ -32,6 +35,12 @@ static_assert(sizeof(Inode) == 96, "inode disk layout changed");
 uint32_t ceiling(uint64_t n, uint32_t d) { return uint32_t((n + d - 1) / d); }
 void ioError(const char *what) { throw std::system_error(errno, std::generic_category(), what); }
 void require(bool ok, const char *msg) { if (!ok) throw std::runtime_error(msg); }
+
+uint64_t monotonicNs() {
+    struct timespec time{};
+    clock_gettime(CLOCK_MONOTONIC, &time);
+    return uint64_t(time.tv_sec) * 1000000000 + time.tv_nsec;
+}
 
 void transfer(int fd, bool writing, void *data, size_t len, off_t offset, uint64_t *preads = nullptr) {
     auto buf = static_cast<unsigned char *>(data);
@@ -71,6 +80,9 @@ struct Disk::Impl {
     int active = 1;
     uint64_t generation = 0;
     uint32_t hint = 0;
+    std::string metricsPath;
+    uint64_t lockRequest = 0, lockAcquired = 0, assembleNs = 0, persistNs = 0;
+    char finalJob[sizeof(Inode::name)] = "-";
 
     uint32_t dataStart() const { return 1 + 2*s.bankBlocks; }
     off_t bank(int slot) const { return off_t(1 + slot*s.bankBlocks)*blockSize; }
@@ -92,7 +104,14 @@ struct Disk::Impl {
         require(stats.capacity <= 262144, "IMAGE_LAB_CACHE_BLOCKS exceeds maximum disk size");
         fd.value = open(file.c_str(), (write ? O_RDWR : O_RDONLY) | O_CLOEXEC | (create ? O_CREAT : 0), 0600);
         if (fd.value < 0) ioError("open disk.img");
+        const char *metrics = std::getenv("IMAGE_LAB_STORAGE_METRICS");
+        const char *root = std::getenv("IMAGE_LAB_ROOT");
+        if (metrics && std::strcmp(metrics, "1") == 0 && root && root[0] == '/') {
+            metricsPath = std::string(root) + "/storage-metrics.tsv";
+            lockRequest = monotonicNs();
+        }
         while (flock(fd.value, write ? LOCK_EX : LOCK_SH)) if (errno != EINTR) ioError("flock");
+        if (!metricsPath.empty()) lockAcquired = monotonicNs();
         struct stat st{};
         if (fstat(fd.value, &st)) ioError("stat disk.img");
         bool fresh = st.st_size == 0 && create && write;
@@ -123,6 +142,28 @@ struct Disk::Impl {
         }
         reserved = bitmap;
         hint = dataStart();
+    }
+
+    ~Impl() {
+        close(fd.value); // Release the image before writing any diagnostic data.
+        fd.value = -1;
+        if (metricsPath.empty()) return;
+        const auto released = monotonicNs();
+        char row[512];
+        const int len = std::snprintf(row, sizeof(row),
+            "%" PRIu64 "\t%ld\t%s\t%" PRIu64 "\t%" PRIu64 "\t%s\t%" PRIu64 "\t%" PRIu64
+            "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\n",
+            released, static_cast<long>(getpid()), writer ? "write" : "read", lockAcquired - lockRequest,
+            released - lockAcquired, finalJob, assembleNs, persistNs, stats.capacity, stats.accesses,
+            stats.hits, stats.dataPreads, stats.metadataPreads);
+        if (len <= 0 || size_t(len) >= sizeof(row)) return;
+        Fd log;
+        log.value = open(metricsPath.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
+        if (log.value < 0) return;
+        struct stat st{};
+        if (fstat(log.value, &st) != 0 || !S_ISREG(st.st_mode)) return;
+        // A single append keeps records from concurrent processes together.
+        while (write(log.value, row, size_t(len)) < 0 && errno == EINTR) {}
     }
 
     void copyTo(const std::string &destination) const {
@@ -309,6 +350,16 @@ Bytes Disk::readRows(const std::string &path,uint64_t offset,size_t stride,size_
     return result;
 }
 CacheStats Disk::cacheStats() const { return p->stats; }
+uint64_t Disk::metricTimeNs() const { return p->metricsPath.empty() ? 0 : monotonicNs(); }
+void Disk::recordFinalImage(const std::string &jobPath, uint64_t start, uint64_t assembled) {
+    if (!start) return;
+    const uint64_t saved = monotonicNs();
+    if (jobPath.empty() || jobPath.front() != '/' || jobPath.size() > sizeof(p->finalJob)
+        || jobPath.find_first_of("\t\r\n") != std::string::npos) return;
+    std::memcpy(p->finalJob, jobPath.c_str() + 1, jobPath.size()); // Includes the terminator.
+    p->assembleNs = assembled - start;
+    p->persistNs = saved - assembled;
+}
 uint32_t Disk::freeBlocks() const {
     uint32_t count=0;
     for (uint32_t i=p->dataStart();i<p->s.blocks;++i) if (!marked(p->bitmap,i)) ++count;
@@ -370,7 +421,7 @@ void Disk::save() { p->publish(); }
 void Disk::discardChanges() {
     require(p->writer,"read-only transaction");
     Header h{};
-    transfer(p->fd.value,false,&h,sizeof(h),p->bank(p->active));
+    transfer(p->fd.value,false,&h,sizeof(h),p->bank(p->active),&p->stats.metadataPreads);
     require(p->load(p->active,h),"cannot reload active checkpoint");
     p->reserved=p->bitmap;
     p->hint=p->dataStart();

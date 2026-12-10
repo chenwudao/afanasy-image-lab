@@ -4,9 +4,62 @@
 #include <iostream>
 #include <stdexcept>
 #include <system_error>
+#include <sys/stat.h>
 using image_lab::Bytes;
 using image_lab::Disk;
 static void expect(bool ok) { if (!ok) throw std::runtime_error("store assertion failed"); }
+
+static void checkInodePressure(const std::string &root, const std::string &resultPath) {
+    const auto originalNames = Disk().list("/");
+    const auto originalPng = Disk().read(resultPath);
+    const uint32_t freeBlocks = Disk().freeBlocks();
+    expect(freeBlocks > 0);
+    { Disk d(true); d.mkdir("/pressure"); d.save(); }
+
+    std::vector<std::string> emptyFiles;
+    for (unsigned i = 0; i < 32; ++i) { // This image has 32 inodes including root.
+        const auto path = "/pressure/" + std::to_string(i);
+        try {
+            Disk d(true);
+            d.put(path, {});
+            d.save();
+            emptyFiles.push_back(path);
+        } catch (const std::system_error &e) {
+            expect(e.code().value() == ENOSPC);
+            expect(!Disk().exists(path));
+            break;
+        }
+    }
+    expect(!emptyFiles.empty() && emptyFiles.size() < 32);
+    expect(Disk().list("/pressure").size() == emptyFiles.size());
+    expect(Disk().freeBlocks() == freeBlocks && Disk().read(resultPath) == originalPng);
+    const auto backup = root + "/full-inodes.img";
+    Disk::backup(backup);
+
+    { Disk d(true); d.erase(emptyFiles.back()); d.save(); }
+    { Disk d(true); d.put("/pressure/retry", {7}); d.save(); }
+    expect(Disk().read("/pressure/retry") == Bytes{7});
+    expect(Disk().freeBlocks() == freeBlocks - 1);
+    {
+        Disk d(true);
+        d.erase("/pressure/retry");
+        for (size_t i = 0; i + 1 < emptyFiles.size(); ++i) d.erase(emptyFiles[i]);
+        d.erase("/pressure");
+        d.save();
+    }
+    expect(Disk().freeBlocks() == freeBlocks && Disk().list("/") == originalNames);
+    expect(Disk().read(resultPath) == originalPng);
+
+    const auto restored = root + "/restored";
+    expect(mkdir(restored.c_str(), 0700) == 0);
+    Disk::restore(backup, restored);
+    expect(setenv("IMAGE_LAB_ROOT", restored.c_str(), 1) == 0);
+    expect(Disk().exists(emptyFiles.back()) && !Disk().exists("/pressure/retry"));
+    expect(Disk().list("/pressure").size() == emptyFiles.size());
+    expect(Disk().freeBlocks() == freeBlocks && Disk().read(resultPath) == originalPng);
+    expect(setenv("IMAGE_LAB_ROOT", root.c_str(), 1) == 0);
+}
+
 int main(int argc, char **argv) {
     if (argc!=2) return 2;
     setenv("IMAGE_LAB_ROOT",argv[1],1);
@@ -31,6 +84,13 @@ int main(int argc, char **argv) {
     expect(Disk().read(base+"/tile-1.rgb")==pixels);
     image_lab::stage(base,0,1,Bytes(12,42));
     { Disk d(true); d.put("/fill",Bytes(size_t(d.freeBlocks())*4092,0)); d.save(); }
+    { // At zero free data blocks there is still a free inode for an empty file.
+        Disk d(true);
+        expect(d.freeBlocks()==0);
+        d.put("/empty",{}); d.save();
+        expect(d.exists("/empty") && d.freeBlocks()==0);
+        d.erase("/empty"); d.save();
+    }
     try { image_lab::commit(base,0,1); return 1; }
     catch (const std::system_error &e) { expect(e.code().value()==ENOSPC); }
     {
@@ -63,5 +123,7 @@ int main(int argc, char **argv) {
         expect(d.read("/new")==Bytes({33,34,35}));
         expect(d.readRows("/new",1,3,2,1)==Bytes({34,35}));
     }
-    std::cout << "PASS inode reopen, nested paths, block reclamation, partial write, ENOSPC rollback and duplicate commit\n";
+    checkInodePressure(argv[1],base+"/result.png");
+    std::cout << "PASS inode reopen, nested paths, reclamation, partial write, independent data/inode ENOSPC, "
+                 "retry, preserved backup and duplicate commit\n";
 }

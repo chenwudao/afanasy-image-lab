@@ -1,5 +1,6 @@
 #include "inode_fs.h"
 #include "tile_store.h"
+#include "web_access.h"
 #include <cstdlib>
 #include <iostream>
 #include <iterator>
@@ -12,6 +13,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) throw std::runtime_error("expected init, prepare, read, list, mkdir, put, rm, backup or restore");
         std::string op=argv[1];
+        if (op=="web" && argc==3) return image_lab::webRequest(argv[2]);
         if (op=="backup" && argc==3) { Disk::backup(argv[2]); return 0; }
         if (op=="restore" && argc==4) { Disk::restore(argv[2],argv[3]); return 0; }
         if (op=="import-completed" && argc==3) { image_lab::migrateCompleted(argv[2]); return 0; }

@@ -28,6 +28,9 @@ public:
     Bytes readRows(const std::string &path,uint64_t offset,size_t stride,size_t rowBytes,unsigned rows) const;
     uint32_t freeBlocks() const;
     CacheStats cacheStats() const;
+    // Optional storage instrumentation. Zero means timing is disabled.
+    uint64_t metricTimeNs() const;
+    void recordFinalImage(const std::string &jobPath, uint64_t start, uint64_t assembled);
     std::vector<std::string> list(const std::string &path) const;
     void mkdir(const std::string &path);
     void put(const std::string &path, const Bytes &data);

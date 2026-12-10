@@ -6,10 +6,11 @@ import os
 from pathlib import Path
 import uuid
 from image_store import fs
+from web_native import native_request
 from preset_archive import register_job
 
 
-def submit(pixels, width, height, operation, priority="normal", side=64, delay_ms=0, *, original=None, owner=None, filename=None):
+def submit(pixels, width, height, operation, priority="normal", side=64, delay_ms=0, *, original=None, owner=None, filename=None, max_retries=3, session_token=None):
     import af
     if not (0 < width <= 65535 and 0 < height <= 65535 and 0 < side <= 1024):
         raise ValueError("invalid RGB8 dimensions")
@@ -19,6 +20,8 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
     level = priorities[priority]
     if not 0 <= delay_ms <= 60000:
         raise ValueError("demo delay must be 0..60000 ms")
+    if not isinstance(max_retries, int) or not 0 <= max_retries <= 127:
+        raise ValueError("native retry count must be 0..127")
     key = uuid.uuid4().hex
     directory = Path(os.environ["IMAGE_LAB_ROOT"]) / key
     if original is not None and original[0] not in {"jpg", "png"}:
@@ -26,23 +29,30 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
     directory.mkdir(mode=0o700)
     suffix, encoded = original or ("-", b"")
     try:
-        manifest = f"{width} {height} {side} {operation} {priority}\n"
-        if owner is not None:
-            manifest += json.dumps({"owner": owner, "filename": filename}, ensure_ascii=True)
-        fs("prepare", "/" + key, manifest, len(pixels),
-           suffix, data=pixels + encoded)
+        if session_token is not None:
+            admission = json.loads(native_request("admit", session_token, key=key, width=width,
+                height=height, side=side, operation=operation, priority=priority, suffix=suffix,
+                filename=filename or "", rgb_size=len(pixels), encoded_size=len(encoded), payload=pixels + encoded))
+            num_tiles, level, owner = admission["tiles"], admission["priority"], admission["owner"]
+        else:
+            # Trusted local submissions can be ownerless, as with older image manifests.
+            manifest = f"{width} {height} {side} {operation} {priority}\n"
+            if owner is not None:
+                manifest += json.dumps({"owner": owner, "filename": filename}, ensure_ascii=True)
+            fs("prepare", "/" + key, manifest, len(pixels), suffix, data=pixels + encoded)
+            num_tiles = math.ceil(width / side) * math.ceil(height / side)
     except Exception:
         directory.rmdir()
         raise
     job = af.Job("Image " + key)
     job.setPriority(level)
     block = af.Block("tiles", "image_tile")
-    block.setNumeric(0, math.ceil(width/side)*math.ceil(height/side)-1, 1)
+    block.setNumeric(0, num_tiles - 1, 1)
     block.setEnv("IMAGE_JOB_KEY", key, False)
     block.setEnv("IMAGE_DEMO_DELAY_MS", str(delay_ms), False)
     block.setCapacity(1)
     block.setMaxRunTasksPerHost(1)
-    block.setErrorsRetries(3)
+    block.setErrorsRetries(max_retries)
     block.setCommand("exec af-image-worker", False, False)
     job.blocks.append(block)
     ok, reply = job.send()

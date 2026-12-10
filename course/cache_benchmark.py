@@ -5,7 +5,10 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import zlib
+
+from workload_benchmark import storage_metrics
 
 
 def benchmark(root):
@@ -21,14 +24,20 @@ def benchmark(root):
         trace = root / f"pread-{capacity}.log"
         args = ["strace", "-qq", "-e", "trace=pread64", "-P", str(root/"disk.img"),
                 "-o", str(trace), "af-image-fs", "trace", *["/"+c for c in sequence]]
-        run = subprocess.run(args, env=dict(env, IMAGE_LAB_CACHE_BLOCKS=str(capacity)),
+        begin_ns = time.monotonic_ns()
+        run = subprocess.run(args, env=dict(env, IMAGE_LAB_CACHE_BLOCKS=str(capacity), IMAGE_LAB_STORAGE_METRICS="1"),
                              stdout=subprocess.PIPE, check=True)
+        measured = storage_metrics(root / "storage-metrics.tsv", begin_ns, time.monotonic_ns())
         row = json.loads(run.stdout)
         observed = sum(line.startswith("pread64(") for line in trace.read_text().splitlines())
         assert row["capacity"] == capacity and row["accesses"] == len(sequence)
         assert row["hits"] == expected_hits and row["data_preads"] == len(sequence)-expected_hits, row
         assert row["crc32"] == zlib.crc32(sequence.encode())
         assert observed == row["metadata_preads"] + row["data_preads"], (observed, row)
+        io = measured["io"]
+        assert measured["transactions"] == 1 and io["capacities"] == [capacity]
+        assert (io["cache_accesses"], io["cache_hits"], io["data_preads"], io["metadata_preads"]) == (
+            row["accesses"], row["hits"], row["data_preads"], row["metadata_preads"])
         row["image_preads_strace"] = observed
         row["hit_percent"] = 100 * row["hits"] / row["accesses"]
         results.append(row)
