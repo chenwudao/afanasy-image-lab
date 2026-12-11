@@ -49,6 +49,9 @@ def initialize(bootstrap=False):
         db.executescript("""
             CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, password TEXT NOT NULL,
                 role TEXT NOT NULL CHECK(role IN ('user','admin')));
+            CREATE TABLE IF NOT EXISTS urgent_requests(owner TEXT NOT NULL, received INTEGER NOT NULL);
+            CREATE INDEX IF NOT EXISTS urgent_requests_time ON urgent_requests(received);
+            CREATE TABLE IF NOT EXISTS download_audit(admin TEXT NOT NULL, job_key TEXT NOT NULL, accessed INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT NOT NULL, expires INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS setup(id INTEGER PRIMARY KEY, token TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
@@ -107,7 +110,21 @@ def encoded_image(rgb):
     return Response(buf.tobytes(), mimetype="image/png")
 
 
-def create_app():
+def reserve_urgent(owner, limit, now):
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DELETE FROM urgent_requests WHERE received <= ?", (now - 60,))
+        count = db.execute("SELECT count(*) FROM urgent_requests WHERE owner=?", (owner,)).fetchone()[0]
+        if count >= limit:
+            return False
+        db.execute("INSERT INTO urgent_requests VALUES (?, ?)", (owner, now))
+        return True
+
+
+def create_app(*, urgent_limit=4):
+    tile_side = int(os.getenv("IMAGE_LAB_TILE_SIDE", "64"))
+    if not 1 <= tile_side <= 1024:
+        raise ValueError("IMAGE_LAB_TILE_SIDE must be in 1..1024")
     initialize(bootstrap=True)
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
@@ -451,10 +468,14 @@ def create_app():
         if upload is None or not upload.filename:
             abort(400)
         op,priority = request.form.get("operation","gray"), request.form.get("priority","normal")
-        if op not in ("gray","invert") or priority not in ("normal","high"):
+        if op not in ("gray","invert","gaussian","sobel") or priority not in ("normal","high"):
             abort(400)
+        if priority == "high" and urgent_limit is not None:
+            if not reserve_urgent(g.user["name"], urgent_limit, int(time.time())):
+                return jsonify(error="urgent_limit"), 429
         try:
             job,d = submit_encoded(upload.read(),op,priority,session_token=request.cookies[COOKIE], adaptive=True,
+                                   side=tile_side,
                                    filename=Path(upload.filename).name[:160],
                                    delay_ms=int(os.getenv("IMAGE_LAB_DEMO_DELAY_MS","0")))
         except (ValueError,cv2.error):
@@ -503,11 +524,14 @@ def create_app():
 
     @app.get("/api/jobs/<key>/download")
     def download(key):
-        _, root = job_for_session(key)
+        job, root = job_for_session(key)
         try:
             data = read(directory(key),"result.png",root=root)
         except subprocess.CalledProcessError:
             abort(409)
+        if g.user["role"] == "admin" and job.get("owner") != g.user["name"]:
+            with closing(connect()) as db, db:
+                db.execute("INSERT INTO download_audit VALUES(?,?,?)", (g.user["name"], key, int(time.time())))
         return Response(data,mimetype="image/png",
                         headers={"Content-Disposition":f'attachment; filename="{key}.png"'})
 

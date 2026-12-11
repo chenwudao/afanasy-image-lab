@@ -190,3 +190,59 @@ sha256sum restored.png
 运行目录中的 `summary.json` 给出汇总，`report.json` 含逐作业校验与采样。运行中可读 `admissions.jsonl`、`outcomes.jsonl` 及 `resources.jsonl`；目标作业目录的 `events.tsv` 可重放两次故障。快速检查入口为 `--jobs 6 --minutes 0`。
 
 若需从同一次运行独立复查，可运行 `/usr/bin/python3 course/fault_soak.py --recheck course-runtime/fault-soak-实际目录名`。命令读取已保留的镜像与原生事件，将重读 PNG 与串行结果及原用户下载的 SHA-256 比较，输出 `audit.json` 和更新的 `summary.json`。运行时资源与下载行为仍引用原 `report.json` 的观测。
+
+### 用户终端
+
+在仓库根目录用 Python 3.9+ 运行 `course/image_cli.py`（依赖 `requests`，可用 `python -m pip install requests` 安装）。服务默认地址为本机 8080。先在网页完成首次设密，再用相同账号登录终端。登录时交互输入密码，登录后的会话保存在当前系统用户的 `~/.image-lab/` 下，按端口与 profile 分开。浏览器与终端各自登录。
+
+```sh
+python course/image_cli.py login user
+python course/image_cli.py me
+python course/image_cli.py submit dataset/kodim05.png --operation gray --priority high
+python course/image_cli.py history
+python course/image_cli.py watch JOB_KEY
+python course/image_cli.py download JOB_KEY result.png
+python course/image_cli.py logout
+```
+
+用提交返回的 32 位 `key` 替换 `JOB_KEY`。watch 输出逐块事件、尝试号、PID 和已提交块数；`--once` 只取一次，Ctrl+C 结束观察。下载成功会替换指定的目标文件。HTTP 429 表示服务端的急件额度已满。
+
+```sh
+python course/image_cli.py --profile admin login manager
+python course/image_cli.py --profile admin queue
+python course/image_cli.py --profile admin workers
+python course/image_cli.py --profile admin terminate JOB_KEY TILE ATTEMPT PID
+python course/image_cli.py --profile admin logout
+```
+
+终止参数取自 workers 当前运行行；后端验证管理员权限与计算尝试，旧 PID 或尝试返回 409。需要不同服务端口时，将 `--port PORT` 写在子命令前。终端通过网页的 HTTP 接口查询与提交，无需访问运行目录或安装原生二进制。
+
+### 高斯模糊、Sobel 和计算后端
+
+网页上传表单和用户终端均支持 `gaussian` 和 `sobel`。例如：
+
+```sh
+python course/image_cli.py submit dataset/kodim05.png --operation gaussian
+python course/image_cli.py submit dataset/kodim05.png --operation sobel
+```
+
+高斯模糊逐通道使用 5×5 整数核（两个方向权重均为 1、4、6、4、1），除以 256 后四舍五入。Sobel 先按 RGB 权重 77、150、29 转灰度，再计算 3×3 水平和垂直梯度，将两者绝对值之和截到 255。输入矩形分别多读两圈和一圈相邻像素，只在整张图的外边缘复制边界。提交和重派的单位仍是原图块。
+
+常规 CMake 构建默认只生成 CPU 实现。在装有 NVIDIA 驱动、CUDA 头文件和 nvcc 的 Linux 机器上，可在原构建命令中添加 `-DIMAGE_LAB_CUDA=ON`，然后重新构建 afserver、afrender、af-image-worker 和 af-image-fs。CUDA 构建将 `image-filter.ptx` 放在 Worker 同一目录，部署时要一起复制。WSL 可指定 `CUDA_DRIVER_INCLUDE` 和 `CUDA_DRIVER_LIB`，也可用 `-DIMAGE_LAB_FILTER_PTX=/absolute/path/image-filter.ptx` 使用提前编译的内核。本次使用 CUDA 12.8 的 `nvcc --ptx -arch=compute_89 neighborhood.cu -o image-filter.ptx` 为 RTX 4060 生成 PTX。
+
+管理员在启动服务时设置 `IMAGE_LAB_BACKEND=cpu`（默认）或 `cuda`。CUDA 设置只对新增的两个算子生效；CUDA 计算成功的图块会记录 `cuda-computed`。CUDA 初始化或执行失败会走原有失败处理。上传的初始块长可用 `IMAGE_LAB_TILE_SIDE`（1–1024，默认 64）配置，自适应分块继续生效。
+
+资源对照脚本需要 Linux cgroup v2、用户 systemd、NVIDIA SMI、Python requests 和可从 PATH 找到的四个原生程序。它启动独立端口上的临时集群，并为每组新建磁盘镜像。默认各做两轮，第二轮交换 CPU/CUDA 顺序：
+
+```sh
+python3 course/filter_benchmark.py --output course-runtime/filter-study-4060.json
+python3 course/filter_benchmark.py --large-single --side 1024 --output course-runtime/filter-study-large-4060.json
+```
+
+同一 2048² 输入的块长对照、候选收益点复测以及 384 MiB 下的单执行端 CUDA 补测使用以下命令。表格与逐轮数据见[实测报告](FILTER_RESULTS.md)。
+
+```sh
+python3 course/filter_benchmark.py --large-single --side 512 --output course-runtime/filter-study-large-side512.json
+python3 course/filter_benchmark.py --large-single --side 1024 --operation gaussian --rounds 5 --resume --output course-runtime/filter-study-large-4060.json
+python3 course/filter_benchmark.py --low-only --workers 1 --backend cuda --rounds 1 --output course-runtime/filter-study-low-1worker.json
+```

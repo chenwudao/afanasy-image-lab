@@ -57,7 +57,7 @@ static Tile describe(const Bytes &manifest, int tile) {
     std::istringstream in(std::string(manifest.begin(),manifest.end()));
     check(bool(in >> t.width >> t.height >> side >> t.operation), "invalid manifest");
     check(t.width && t.height && t.width <= 65535 && t.height <= 65535 && side && side <= 1024, "invalid dimensions");
-    check(t.operation == "invert" || t.operation == "gray", "invalid operation");
+    check(t.operation == "invert" || t.operation == "gray" || t.operation == "gaussian" || t.operation == "sobel", "invalid operation");
     unsigned cols = (t.width + side - 1) / side;
     check(tile >= 0 && unsigned(tile) / cols < (t.height + side - 1) / side, "tile outside image");
     t.x = (unsigned(tile) % cols) * side;

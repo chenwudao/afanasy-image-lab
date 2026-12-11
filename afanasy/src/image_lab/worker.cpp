@@ -1,4 +1,8 @@
 #include "tile_store.h"
+#include "neighborhood.h"
+#ifdef IMAGE_LAB_CUDA
+void cudaTile(const unsigned char *, unsigned char *, int, int, int, int, int, int, int);
+#endif
 
 #include <cstdlib>
 #include <chrono>
@@ -25,15 +29,46 @@ int main() {
             if (ms < 0 || ms > 60000) throw std::runtime_error("invalid demo delay");
             std::this_thread::sleep_for(std::chrono::milliseconds(ms));
         }
-        auto result = image_lab::source(dir,t);
-        for (unsigned row=0; row<t.h; ++row) {
-            auto dst = result.data() + size_t(row)*t.w*3;
-            for (unsigned x=0; x<t.w; ++x, dst+=3) {
-                if (t.operation == "invert") {
-                    for (int c=0; c<3; ++c) dst[c] = 255-dst[c];
-                } else {
-                    unsigned gray = (77u*dst[0]+150u*dst[1]+29u*dst[2]+128u)/256u;
-                    dst[0]=dst[1]=dst[2]=static_cast<unsigned char>(gray);
+        std::vector<unsigned char> result;
+        if (t.operation == "gaussian" || t.operation == "sobel") {
+            bool sobel = t.operation == "sobel";
+            unsigned r = sobel ? 1 : 2;
+            auto region = t;
+            region.x -= std::min(r,t.x);
+            region.y -= std::min(r,t.y);
+            region.w = std::min(t.width,t.x+t.w+r)-region.x;
+            region.h = std::min(t.height,t.y+t.h+r)-region.y;
+            auto input = image_lab::source(dir,region);
+            result.resize(t.bytes());
+            int dx = t.x-region.x, dy = t.y-region.y;
+            const char *setting = std::getenv("IMAGE_LAB_BACKEND");
+            std::string backend = setting ? setting : "cpu";
+            if (backend == "cpu") {
+                for (unsigned y=0; y<t.h; ++y)
+                    for (unsigned x=0; x<t.w; ++x)
+                        image_lab::neighborhoodPixel(input.data(),result.data()+3*(y*t.w+x),
+                                                     region.w,region.h,x+dx,y+dy,sobel);
+            } else if (backend == "cuda") {
+#ifdef IMAGE_LAB_CUDA
+                cudaTile(input.data(),result.data(),region.w,region.h,dx,dy,t.w,t.h,sobel);
+                image_lab::event(dir,tile,attempt,"cuda-computed",getpid());
+#else
+                throw std::runtime_error("worker built without CUDA support");
+#endif
+            } else {
+                throw std::runtime_error("unknown image backend: " + backend);
+            }
+        } else {
+            result = image_lab::source(dir,t);
+            for (unsigned row=0; row<t.h; ++row) {
+                auto dst = result.data() + size_t(row)*t.w*3;
+                for (unsigned x=0; x<t.w; ++x, dst+=3) {
+                    if (t.operation == "invert") {
+                        for (int c=0; c<3; ++c) dst[c] = 255-dst[c];
+                    } else {
+                        unsigned gray = (77u*dst[0]+150u*dst[1]+29u*dst[2]+128u)/256u;
+                        dst[0]=dst[1]=dst[2]=static_cast<unsigned char>(gray);
+                    }
                 }
             }
         }

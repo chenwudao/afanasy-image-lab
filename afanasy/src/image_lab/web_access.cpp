@@ -231,7 +231,7 @@ void admit(const Principal &user, const Value &req) {
     const auto side=number(req,"side",1,1024);
     const auto operation=field(req,"operation"), priority=field(req,"priority");
     const auto suffix=field(req,"suffix"), filename=field(req,"filename");
-    if ((operation!="gray" && operation!="invert") || (priority!="high" && priority!="normal") ||
+    if ((operation!="gray" && operation!="invert" && operation!="gaussian" && operation!="sobel") || (priority!="high" && priority!="normal") ||
         (suffix!="png" && suffix!="jpg")) throw RequestError{40};
     // The caller supplies the actual decoded byte length, independently checked against the geometry.
     uint64_t pixels=uint64_t(width)*height;

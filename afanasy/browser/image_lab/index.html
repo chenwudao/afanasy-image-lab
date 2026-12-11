@@ -39,8 +39,8 @@
 </section></div></div></section>
 <button id="toolsToggle" type="button" aria-controls="jobTools" aria-expanded="false">作业列表与提交</button>
 <aside id="jobTools"><section class="upload-pane"><h2>新建作业</h2><form id="upload"><label class="file-label"><span>图片</span><span class="file-control"><input type="file" aria-label="图片" aria-describedby="fileTypes" name="image" accept="image/png,image/jpeg" required><span id="fileName" aria-hidden="true">PNG / JPEG</span></span><span id="fileTypes" class="visually-hidden">支持 PNG 和 JPEG 格式</span></label>
-<label>处理方式<select name="operation"><option value="gray">灰度化</option><option value="invert">反色</option></select></label>
-<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">高</option></select></label><button>提交作业</button></form></section>
+<label>处理方式<select name="operation"><option value="gray">灰度化</option><option value="invert">反色</option><option value="gaussian">高斯模糊（5×5）</option><option value="sobel">Sobel 边缘检测</option></select></label>
+<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">急件（每账号每分钟最多 4 次）</option></select></label><button>提交作业</button></form><details><summary>作业权限与故障恢复</summary><p>提交后无法撤回。计算进程退出时，系统会重试尚未提交的图块。最终失败的作业可重新上传。</p><p>你可以查看和下载自己的图片。管理员可查看图块以排障，下载他人成品会留下记录。</p></details></section>
 <section id="queuePanel" hidden><h2>就绪队列</h2>
 <label id="queueScopeLabel" hidden>队列来源<select id="queueScope"><option value="test">当前测试</option><option value="regular">全局作业</option></select></label>
 <p id="queueSummary" class="muted"></p>

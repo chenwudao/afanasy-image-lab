@@ -9,8 +9,18 @@ from image_job import export_png, submit_image
 def serial_reference(decoded, operation):
     if operation == "invert":
         return 255 - decoded
+    if operation == "gaussian":
+        k = np.array([1, 4, 6, 4, 1], np.float64)
+        sums = cv2.sepFilter2D(decoded, cv2.CV_64F, k, k, borderType=cv2.BORDER_REPLICATE)
+        return ((sums + 128) // 256).astype(np.uint8)
     b, g, r = decoded.astype(np.uint32).transpose(2, 0, 1)
     gray = ((77*r + 150*g + 29*b + 128)//256).astype(np.uint8)
+    if operation == "sobel":
+        gx = cv2.Sobel(gray, cv2.CV_16S, 1, 0, borderType=cv2.BORDER_REPLICATE)
+        gy = cv2.Sobel(gray, cv2.CV_16S, 0, 1, borderType=cv2.BORDER_REPLICATE)
+        gray = np.minimum(255, np.abs(gx)+np.abs(gy)).astype(np.uint8)
+    elif operation != "gray":
+        raise ValueError(f"unsupported reference operation: {operation}")
     return np.repeat(gray[:, :, None], 3, axis=2)
 
 

@@ -141,7 +141,7 @@ def recovery_evidence(jobs):
 def exercise(root, args, report):
     import af
 
-    clients = session_clients(create_app(), ("alice", "user"), ("bob", "user"), ("manager", "admin"))
+    clients = session_clients(create_app(urgent_limit=None), ("alice", "user"), ("bob", "user"), ("manager", "admin"))
     jobs = report["jobs"]
     pending = {}
     owners = ("alice", "bob")

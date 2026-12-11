@@ -11,8 +11,8 @@ let focusAttempt = false, lastJobDetail = 0, completedAt = 0, timelineRevision =
 let workerSnapshot = null, workerPanelSignature;
 let lastTermination, lastWorkerSync;
 const pendingStops = new Set();
-const labels = {queued:"进入队列",dispatched:"派发", started:"开始", killed:"已终止", failed:"失败", requeued:"重新入队",
-                committed:"提交完成", recovered:"已恢复提交", commit_failed:"提交失败"};
+const labels = {queued:"进入队列",dispatched:"派发", started:"开始", killed:"已终止", failed:"失败", requeued:"重新入队，等待自动重试",
+                "cuda-computed":"CUDA 计算完成", committed:"提交完成", recovered:"已恢复提交", commit_failed:"提交失败"};
 const fmt = ms => new Date(ms).toLocaleTimeString("zh-CN", {hour12:false, fractionalSecondDigits:3,hour:"2-digit",minute:"2-digit",second:"2-digit"});
 function message(error) {
     el("notice").textContent = error.message || String(error);
@@ -21,7 +21,7 @@ function message(error) {
 async function api(path, options={}) {
     const r = await fetch("/api/"+path, options);
     if (!r.ok) {
-        const error=new Error(({400:"输入或图片格式无效",401:"请登录或检查账号密码",403:"权限不足",404:"作业或图块不可用",409:"当前尝试已结束或结果尚未完成",413:"图片超过上传大小限制"})[r.status] || "服务暂时不可用");
+        const error=new Error(({400:"输入或图片格式无效",401:"请登录或检查账号密码",403:"权限不足",404:"作业或图块不可用",409:"当前尝试已结束或结果尚未完成",413:"图片超过上传大小限制",429:"本分钟急件额度已用完。可改为普通优先级，或稍后再提交。"})[r.status] || "服务暂时不可用");
         error.status=r.status;
         throw error;
     }
@@ -581,7 +581,7 @@ function render(){
     }
     el("title").textContent=job.filename;
     el("summary").replaceChildren(...[
-        width+" × "+height+" px", job.operation==="gray"?"灰度化":"反色",
+        width+" × "+height+" px", ({gray:"灰度化",invert:"反色",gaussian:"高斯模糊",sobel:"Sobel 边缘检测"})[job.operation],
         (job.priority==="high"?"高":"普通")+"优先级", "块边长 "+side+" px",
     ].map(value=>create("span",value)));
     el("progress").textContent="已提交 "+done.size+" / "+total+" 块";

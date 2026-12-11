@@ -14,7 +14,7 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
     import af
     if not (0 < width <= 65535 and 0 < height <= 65535 and 0 < side <= 1024):
         raise ValueError("invalid RGB8 dimensions")
-    if len(pixels) != width * height * 3 or operation not in {"gray", "invert"}:
+    if len(pixels) != width * height * 3 or operation not in {"gray", "invert", "gaussian", "sobel"}:
         raise ValueError("invalid input or operation")
     priorities = {"normal": 50, "high": 100}
     level = priorities[priority]
@@ -48,6 +48,7 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
     job.setPriority(level)
     block = af.Block("tiles", "image_tile")
     block.setNumeric(0, num_tiles - 1, 1)
+    block.setEnv("IMAGE_LAB_BACKEND", os.getenv("IMAGE_LAB_BACKEND", "cpu"), False)
     block.setEnv("IMAGE_JOB_KEY", key, False)
     block.setEnv("IMAGE_DEMO_DELAY_MS", str(delay_ms), False)
     block.setCapacity(1)
@@ -68,7 +69,7 @@ if __name__ == "__main__":
     parser.add_argument("rgb", type=Path)
     parser.add_argument("width", type=int)
     parser.add_argument("height", type=int)
-    parser.add_argument("--operation", choices=["gray", "invert"], default="gray")
+    parser.add_argument("--operation", choices=["gray", "invert", "gaussian", "sobel"], default="gray")
     parser.add_argument("--priority", choices=["normal", "high"], default="normal")
     args = parser.parse_args()
     print(submit(args.rgb.read_bytes(), args.width, args.height, args.operation, args.priority))

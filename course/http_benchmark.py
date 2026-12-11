@@ -74,7 +74,7 @@ def serve():
     class QuietHandler(WSGIRequestHandler):
         def log_request(self, code="-", size="-"):
             pass
-    server = make_server("127.0.0.1", 0, create_app(), threaded=True, request_handler=QuietHandler)
+    server = make_server("127.0.0.1", 0, create_app(urgent_limit=None), threaded=True, request_handler=QuietHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:

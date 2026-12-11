@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--operation", choices=["gray", "invert"], default="gray")
+    parser.add_argument("--operation", choices=["gray", "invert", "gaussian", "sobel"], default="gray")
     parser.add_argument("--priority", choices=["normal", "high"], default="normal")
     parser.add_argument("--side", type=int, default=64)
     args = parser.parse_args()
