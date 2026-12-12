@@ -1,6 +1,6 @@
 "use strict";
 
-const workerPalette = ["#17659e", "#6942a6", "#177765", "#9b5a12"];
+const workerPalette = ["#17659e", "#6942a6", "#177765", "#9b5a12", "#96516f", "#41632c", "#74543c", "#405385"];
 const workerLabels = {
     idle:"空闲", offline:"离线", busy:"占用中", dispatched:"等待启动", running:"计算中",
     finishing:"等待提交", done:"已提交", failed:"异常退出", recorded:"已记录", unobserved:"未参与",
@@ -21,8 +21,8 @@ function attemptPhase(item, live) {
 }
 
 function observedWorkers(model, job, live) {
-    const trial = /^(\d+)-(fifo|priority)$/.exec(job.trial || "");
-    const count = trial ? Number(trial[1]) : 4;
+    const trial = /^(\d+)-(fifo|priority|weighted)$/.exec(job.trial || "");
+    const count = trial ? Number(trial[1]) : 0;
     const rows = new Map(Array.from({length:count}, (_, index)=>[
         "image-render-"+index, {worker:"image-render-"+index, state:"unobserved"},
     ]));
@@ -33,7 +33,7 @@ function observedWorkers(model, job, live) {
     if (model.attempts.length && model.attempts.every(item=>!workerStyle(item.worker).badge)) {
         for (const [name,row] of rows) if (row.state === "unobserved") rows.delete(name);
     }
-    return [...rows.values()];
+    return [...rows.values()].sort((a,b)=>a.worker.localeCompare(b.worker, "zh-CN", {numeric:true}));
 }
 
 function tileWorkers(attempts, snapshot, jobKey, done, live) {
@@ -57,7 +57,7 @@ function tileWorkers(attempts, snapshot, jobKey, done, live) {
 
 function renderWorkerCards(target, rows, options) {
     if (!rows.length) {
-        const message = create("p","等待执行端连接。");
+        const message = create("p", options.canStop ? "等待执行端连接。" : "等待图块执行记录。");
         message.className = "muted";
         target.replaceChildren(message);
         return;

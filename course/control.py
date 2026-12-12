@@ -6,10 +6,10 @@ import shutil
 import signal
 
 
-def directory(key):
+def directory(key, *, root=None):
     if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{32}", key):
         raise ValueError("invalid job key")
-    return Path(os.environ["IMAGE_LAB_ROOT"]) / key
+    return Path(root if root is not None else os.environ["IMAGE_LAB_ROOT"]) / key
 
 
 def read_events(key, cursor=0, *, root=None):
@@ -18,7 +18,7 @@ def read_events(key, cursor=0, *, root=None):
         raise ValueError("negative event cursor")
     events = []
     try:
-        location = directory(key) if root is None else Path(root) / directory(key).name
+        location = directory(key, root=root)
         stream = (location / "events.tsv").open("rb")
     except FileNotFoundError:
         return cursor, events

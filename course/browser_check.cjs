@@ -35,7 +35,10 @@ async function run(){
         assert(await a.locator("#reportNav").isHidden());
         assert(await a.locator("#presetPanel").isHidden());
         assert(await a.locator("#manualDemo").isHidden());
+        await b.locator('select[name="operation"]').selectOption("median");
         const foreign=await submit(b,"source.jpg");
+        const submitted=await operator.request.get(base+"/api/jobs/"+foreign);
+        assert.equal((await submitted.json()).operation,"median");
         for(const suffix of ["","/events","/tiles/0","/download"]){
             assert.equal((await ordinary.request.get(base+"/api/jobs/"+foreign+suffix)).status(),404);
         }

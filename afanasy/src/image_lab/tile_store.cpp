@@ -1,4 +1,5 @@
 #include "tile_store.h"
+#include "append_record.h"
 #include "inode_fs.h"
 #include <png.h>
 
@@ -34,16 +35,7 @@ public:
     File(const File &) = delete;
     int fd;
 };
-void writeAll(int fd, const void *buf, size_t count) {
-    const char *p = static_cast<const char *>(buf);
-    while (count) {
-        ssize_t n = write(fd, p, count);
-        if (n < 0 && errno == EINTR) continue;
-        check(n > 0, "write failed");
-        p += n;
-        count -= size_t(n);
-    }
-}
+
 }
 std::string jobDirectory(const std::string &key) {
     const char *root = std::getenv("IMAGE_LAB_ROOT");
@@ -57,7 +49,7 @@ static Tile describe(const Bytes &manifest, int tile) {
     std::istringstream in(std::string(manifest.begin(),manifest.end()));
     check(bool(in >> t.width >> t.height >> side >> t.operation), "invalid manifest");
     check(t.width && t.height && t.width <= 65535 && t.height <= 65535 && side && side <= 1024, "invalid dimensions");
-    check(t.operation == "invert" || t.operation == "gray" || t.operation == "gaussian" || t.operation == "sobel", "invalid operation");
+    check(validOperation(t.operation), "invalid operation");
     unsigned cols = (t.width + side - 1) / side;
     check(tile >= 0 && unsigned(tile) / cols < (t.height + side - 1) / side, "tile outside image");
     t.x = (unsigned(tile) % cols) * side;
@@ -279,7 +271,8 @@ void event(const std::string &dir, int tile, int attempt, const std::string &sta
     line << '\n';
     auto record = line.str();
     File log(open((dir+"/events.tsv").c_str(), O_WRONLY | O_CREAT | O_APPEND, 0600));
-    writeAll(log.fd,record.data(),record.size());
+    if (!appendRecord(log.fd,record.data(),record.size()))
+        throw std::system_error(errno, std::generic_category(), "append event log");
 }
 void observe(const std::string &key, int tile, int attempt, const std::string &state, uint64_t sequence, int pid, const std::string &worker) {
     try { event(jobDirectory(key),tile,attempt,state,pid,sequence,worker); }

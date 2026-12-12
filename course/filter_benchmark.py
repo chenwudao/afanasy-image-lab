@@ -58,25 +58,26 @@ def gpu_monitor(backend):
             proc.terminate()
 
 
-def trial(args, op, backend, width, height, batch, low):
+@contextmanager
+def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=False):
     unit = "image-filter-" + secrets.token_hex(5)
     url = f"http://127.0.0.1:{args.port}/api/"
-    images = [
-        np.random.default_rng(i).integers(0, 256, (height, width, 3), np.uint8) for i in range(batch)
-    ]
-    uploads = [cv2.imencode(".png", image)[1].tobytes() for image in images]
-    expected = [serial_reference(image, op) for image in images]
     with tempfile.TemporaryDirectory() as folder, requests.Session() as session:
         root = Path(folder)
+        session.trust_env = False
         settings = dict(
             IMAGE_LAB_ROOT=folder,
             IMAGE_LAB_BACKEND=backend,
             IMAGE_LAB_TILE_SIDE=str(args.side),
             IMAGE_LAB_DEMO_DELAY_MS="0",
+            IMAGE_LAB_STORAGE_METRICS="1" if storage_metrics else "0",
+            IMAGE_LAB_CACHE_BLOCKS="64",
+            IMAGE_LAB_SCHEDULER="priority",
             PYTHONDONTWRITEBYTECODE="1",
             PATH=os.environ["PATH"],
         )
-        limits = ["-p", "MemoryMax=384M", "-p", "MemorySwapMax=0"] if low else []
+        cap = memory_limit or ("384M" if low else None)
+        limits = ["-p", f"MemoryMax={cap}", "-p", "MemorySwapMax=0"] if cap else []
         cpus = sorted(os.sched_getaffinity(0))
         mask = ",".join(map(str, cpus[: 1 if low else 2]))
         subprocess.run(
@@ -118,6 +119,8 @@ def trial(args, op, backend, width, height, batch, low):
                     except requests.RequestException:
                         pass
                 time.sleep(0.1)
+            else:
+                raise RuntimeError(f"isolated service {unit} did not become ready on {args.port}")
             pw = secrets.token_urlsafe(20)
             session.headers["X-Image-Lab"] = "1"
             session.post(
@@ -131,6 +134,20 @@ def trial(args, op, backend, width, height, batch, low):
                 time.sleep(0.2)
             else:
                 raise RuntimeError("configured workers did not register")
+
+            yield root, session, cg, mask, url, unit
+        finally:
+            subprocess.run(["systemctl", "--user", "stop", unit], check=False)
+
+
+def trial(args, op, backend, width, height, batch, low):
+    images = [
+        np.random.default_rng(i).integers(0, 256, (height, width, 3), np.uint8) for i in range(batch)
+    ]
+    uploads = [cv2.imencode(".png", image)[1].tobytes() for image in images]
+    expected = [serial_reference(image, op) for image in images]
+    with benchmark_cluster(args, backend, low) as (root, session, cg, mask, url, unit):
+        try:
 
             def upload(i):
                 response = requests.post(
@@ -232,8 +249,6 @@ def trial(args, op, backend, width, height, batch, low):
                 error=str(exc),
                 **diagnostics,
             )
-        finally:
-            subprocess.run(["systemctl", "--user", "stop", unit], check=False)
 
 
 def main():

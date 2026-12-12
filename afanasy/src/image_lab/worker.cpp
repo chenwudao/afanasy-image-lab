@@ -17,6 +17,25 @@ static std::string setting(const char *key) {
     if (!value) throw std::runtime_error(std::string("missing ") + key);
     return value;
 }
+
+static void medianPixel(const unsigned char *input, unsigned char *out,
+                        int stride, int rows, int x, int y) {
+    unsigned char channels[3][9];
+    int index = 0;
+    for (int j = -1; j <= 1; ++j) {
+        for (int i = -1; i <= 1; ++i) {
+            int pixel = image_lab::bounded(y + j, rows) * stride + image_lab::bounded(x + i, stride);
+            for (int c = 0; c < 3; ++c)
+                channels[c][index] = input[3 * pixel + c];
+            ++index;
+        }
+    }
+    for (auto &values : channels) {
+        std::nth_element(values, values + 4, values + 9);
+        *out++ = values[4];
+    }
+}
+
 int main() {
     try {
         auto dir = image_lab::jobDirectory(setting("IMAGE_JOB_KEY"));
@@ -30,9 +49,10 @@ int main() {
             std::this_thread::sleep_for(std::chrono::milliseconds(ms));
         }
         std::vector<unsigned char> result;
-        if (t.operation == "gaussian" || t.operation == "sobel") {
-            bool sobel = t.operation == "sobel";
-            unsigned r = sobel ? 1 : 2;
+        if (t.operation == "gaussian" || t.operation == "sobel" || t.operation == "median") {
+            const bool sobel = t.operation == "sobel";
+            const bool median = t.operation == "median";
+            unsigned r = t.operation == "gaussian" ? 2 : 1;
             auto region = t;
             region.x -= std::min(r,t.x);
             region.y -= std::min(r,t.y);
@@ -43,11 +63,16 @@ int main() {
             int dx = t.x-region.x, dy = t.y-region.y;
             const char *setting = std::getenv("IMAGE_LAB_BACKEND");
             std::string backend = setting ? setting : "cpu";
-            if (backend == "cpu") {
-                for (unsigned y=0; y<t.h; ++y)
-                    for (unsigned x=0; x<t.w; ++x)
-                        image_lab::neighborhoodPixel(input.data(),result.data()+3*(y*t.w+x),
-                                                     region.w,region.h,x+dx,y+dy,sobel);
+            if (median || backend == "cpu") {
+                for (unsigned y = 0; y < t.h; ++y) {
+                    for (unsigned x = 0; x < t.w; ++x) {
+                        auto *out = result.data() + 3 * (y * t.w + x);
+                        if (median)
+                            medianPixel(input.data(), out, region.w, region.h, x + dx, y + dy);
+                        else
+                            image_lab::neighborhoodPixel(input.data(), out, region.w, region.h, x + dx, y + dy, sobel);
+                    }
+                }
             } else if (backend == "cuda") {
 #ifdef IMAGE_LAB_CUDA
                 cudaTile(input.data(),result.data(),region.w,region.h,dx,dy,t.w,t.h,sobel);

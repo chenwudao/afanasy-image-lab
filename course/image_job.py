@@ -8,7 +8,7 @@ import time
 import cv2
 import numpy as np
 
-from submit import submit
+from submit import OPERATIONS, submit
 from tile_layout import adaptive_side, tile_count
 from image_store import read, fs
 
@@ -17,7 +17,7 @@ def submit_image(path, operation, priority="normal", side=64):
     return submit_encoded(Path(path).read_bytes(), operation, priority, side)
 
 
-def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None, filename=None, delay_ms=0, adaptive=False, session_token=None):
+def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None, filename=None, delay_ms=0, adaptive=False, session_token=None, job_key=None):
     if encoded.startswith(b"\x89PNG\r\n\x1a\n"):
         suffix = "png"
     elif encoded.startswith(b"\xff\xd8\xff"):
@@ -37,7 +37,7 @@ def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None
         side = adaptive_side(width, height, side)
     return submit(rgb.tobytes(), width, height, operation, priority, side,
                   original=(suffix, encoded), owner=owner, filename=filename, delay_ms=delay_ms,
-                  session_token=session_token)
+                  session_token=session_token, job_key=job_key)
 
 
 def export_png(directory, output):
@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--operation", choices=["gray", "invert", "gaussian", "sobel"], default="gray")
+    parser.add_argument("--operation", choices=OPERATIONS, default="gray")
     parser.add_argument("--priority", choices=["normal", "high"], default="normal")
     parser.add_argument("--side", type=int, default=64)
     args = parser.parse_args()

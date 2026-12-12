@@ -1,4 +1,5 @@
 #include "inode_fs.h"
+#include "append_record.h"
 
 #include <algorithm>
 #include <array>
@@ -162,8 +163,8 @@ struct Disk::Impl {
         if (log.value < 0) return;
         struct stat st{};
         if (fstat(log.value, &st) != 0 || !S_ISREG(st.st_mode)) return;
-        // A single append keeps records from concurrent processes together.
-        while (write(log.value, row, size_t(len)) < 0 && errno == EINTR) {}
+        // Diagnostic failures must not invalidate a committed image transaction.
+        appendRecord(log.value, row, size_t(len));
     }
 
     void copyTo(const std::string &destination) const {

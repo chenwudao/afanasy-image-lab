@@ -31,6 +31,7 @@ public:
 	virtual ~JobAf();
 
 	bool isValidConstructed() const;
+	bool hasImageRequestKey() const;
 
 	void deleteNode( RenderContainer * renders, MonitorContainer * monitoring);        ///< Set job node to zombie.
 

@@ -118,6 +118,12 @@ def run():
         if state and "ERR" in state[0].get("state",""):
             raise RuntimeError("job error: " + str(state))
         return state and "DON" in state[0].get("state","")
+    if os.environ.get("IMAGE_LAB_IMAGE_TEST") == "1":
+        from image_acceptance import check_images
+        from submit import OPERATIONS
+        start()
+        check_images(runtime, until, done, sorted(OPERATIONS))
+        return
     if os.environ.get("IMAGE_LAB_SCHEDULER_TEST") == "1":
         from scheduling_benchmark import check_schedulers
         check_schedulers(runtime, start, shutdown, until, done)

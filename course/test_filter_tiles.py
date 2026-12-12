@@ -19,7 +19,7 @@ class FilterTest(unittest.TestCase):
             env = dict(os.environ, IMAGE_LAB_ROOT=root, IMAGE_LAB_BACKEND="cpu", IMAGE_ATTEMPT="1")
             for height, width in ((1, 1), (1, 11), (11, 1), (13, 17)):
                 rgb = np.random.default_rng(7).integers(0, 256, (height, width, 3), dtype=np.uint8)
-                for op in ("gaussian", "sobel"):
+                for op in ("gaussian", "sobel", "median"):
                     with self.subTest(shape=(height, width), op=op):
                         key = uuid.uuid4().hex
                         Path(root, key).mkdir()

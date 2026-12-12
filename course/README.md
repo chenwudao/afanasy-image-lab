@@ -21,7 +21,7 @@ python3 -u course/integration.py
 
 ## 接口约定
 
-- **提交与 C**：调用 submit(pixels, width, height, operation, priority, side)，返回原生作业 ID 和私有目录。pixels 为从左上逐行排列、无行填充的 RGB8，operation 可选 gray、invert，priority 可选 normal、high。job key 为服务端提交适配器生成的 32 位十六进制串。块号从 0 按行优先递增，descriptor() 返回输出矩形。Worker 首版支持 RGB8 灰度和反色算子，灰度结果复制到三个通道。C 后续接上图片编解码即可。
+- **提交与 C**：调用 submit(pixels, width, height, operation, priority, side)，返回原生作业 ID 和私有目录。pixels 为从左上逐行排列、无行填充的 RGB8，operation 可选 gray、invert、gaussian、sobel、median，priority 可选 normal、high。job key 为服务端提交适配器生成的 32 位十六进制串。块号从 0 按行优先递增，descriptor() 返回输出矩形。
 - **派发与恢复**：同级按就绪序号调度，高优先级先领取，正在运行的块可以继续。重派使用原优先级和新的入队顺序。每次原生任务启动时，服务端把新的 starts_count 注入 IMAGE_ATTEMPT，并通过任务上报的辅助编号校验本次尝试；旧尝试的状态不能完成当前任务。Linux 执行端负责回收计算子进程。示例提交允许失败后三次重试。
 - **B 的存储接口**：[tile_store.h](../afanasy/src/image_lab/tile_store.h) 的 stage 接收本次尝试的完整 RGB8 缓冲，commit 由 afserver 在收到对应成功上报后调用。成功返回包含首次确认及已提交重放；错误抛出异常并保留任务错误记录。过期上报在调用 commit 之前过滤。所有像素和作业数据通过自建 inode 镜像 disk.img 保存。afserver 先持久化每个正式图块。最后一个图块提交后生成无损 PNG，再发布作业完成状态。执行事件日志仍在宿主侧供管理台读取。
 - **D 的进程与事件接口**：[control.py](control.py) 提供 read_events(job_key, cursor)，返回下一字节游标和完整事件列表。时间是 Unix 毫秒，块号和尝试号关联同一次执行，服务端的 dispatch_sequence 表示实际派发次序。started 记录真实 PID，exit-N 或 signal-N 表示退出原因，killed/failed、requeued、committed、commit_failed 表示后续状态。调度序号仅在同一次服务器运行期间有效。画布只读取已提交结果。
@@ -133,9 +133,17 @@ sha256sum restored.png
 
 ## 调度策略对比
 
-启动集群前设置 IMAGE_LAB_SCHEDULER=priority 或 IMAGE_LAB_SCHEDULER=fifo，默认 priority。两种模式都按就绪块派发且不抢占。priority 先比较作业优先级，同级按图块就绪序号；fifo 直接按跨图像作业的就绪序号。重派块重新取得就绪序号。课程管理台的管理员就绪队列使用相同排序。
+启动时用 `python3 course/console_cluster.py --workers 4 --scheduler weighted` 选择策略。省略参数时读取 `IMAGE_LAB_SCHEDULER`，默认 `priority`。三种策略均以图块为单位，已运行的图块继续计算。重派保留作业优先级并取得新的就绪序号。
 
-以 IMAGE_LAB_SCHEDULER_TEST=1 /usr/bin/python3 -u course/integration.py 启动独立实验，使用新建的测试镜像。实验使用同样两张确定性 PNG，普通作业 194×194、高优先级作业 126×126，块尺寸 64×64，4 个执行端，均执行反色，演示延时设为 0。先提交普通作业，观察其前四块派发后再提交高优先级作业。每策略三轮，并交替先后次序。验收检查实际到达和派发顺序。
+| 参数 | 空闲执行端选择图块的规则 |
+|---|---|
+| `priority` | 课堂验收模式。先派高优块，同级按就绪序号先后派发。 |
+| `fifo` | 两级合并，按全局就绪序号派发。 |
+| `weighted` | 两级都有可派发块时，按高、高、高、普通轮转。每级内部按就绪序号派发。只有一级可用时直接派发该级并重置轮转计数。 |
+
+加权轮转由 afserver 跨执行端统计成功派发次数，服务重启后从头计数。3∶1 表示持续竞争时的图块派发份额，实际计算时间随图块大小和算子变化。管理台在加权模式下按优先级分组列出等待块，实际次序可查派发事件。内置验收预设使用各自的独立集群和指定策略。
+
+以 IMAGE_LAB_SCHEDULER_TEST=1 /usr/bin/python3 -u course/integration.py 启动独立实验，使用新建的测试镜像。实验使用同样两张确定性 PNG，普通作业 194×194、高优先级作业 190×190，块尺寸 64×64，4 个执行端，均执行反色，演示延时设为 0。先提交普通作业，观察其前四块派发后再提交高优先级作业。每策略三轮，并交替先后次序。验收检查实际到达和派发顺序。
 
 时间由服务端事件计算，以首块入队为到达，分别测至高优先级首块派发和普通作业最后一块提交完成。JSON 记录每轮的实际到达间隔、两项时间、派发次序、均值和中位数，同时保留输出 PNG 与哈希。每份输出解码后与对应串行结果和其他轮输出逐像素比较。实验报告保存在本轮 course-runtime 集成测试目录中的 scheduler-results.json。
 
@@ -217,20 +225,23 @@ python course/image_cli.py --profile admin logout
 
 终止参数取自 workers 当前运行行；后端验证管理员权限与计算尝试，旧 PID 或尝试返回 409。需要不同服务端口时，将 `--port PORT` 写在子命令前。终端通过网页的 HTTP 接口查询与提交，无需访问运行目录或安装原生二进制。
 
-### 高斯模糊、Sobel 和计算后端
+### 图像算子和计算后端
 
-网页上传表单和用户终端均支持 `gaussian` 和 `sobel`。例如：
+网页上传表单和用户终端均支持灰度化、反色及以下三种邻域算子。
 
 ```sh
 python course/image_cli.py submit dataset/kodim05.png --operation gaussian
 python course/image_cli.py submit dataset/kodim05.png --operation sobel
+python course/image_cli.py submit dataset/kodim05.png --operation median
 ```
 
 高斯模糊逐通道使用 5×5 整数核（两个方向权重均为 1、4、6、4、1），除以 256 后四舍五入。Sobel 先按 RGB 权重 77、150、29 转灰度，再计算 3×3 水平和垂直梯度，将两者绝对值之和截到 255。输入矩形分别多读两圈和一圈相邻像素，只在整张图的外边缘复制边界。提交和重派的单位仍是原图块。
 
+中值去噪适合处理孤立的亮点和暗点。CPU Worker 多读一圈相邻像素，对 RGB 三个通道分别取 3×3 窗口内的中位数。整图外沿复制边界，块间从原图读取。串行校验使用 OpenCV 的 `medianBlur(decoded, 3)`。
+
 常规 CMake 构建默认只生成 CPU 实现。在装有 NVIDIA 驱动、CUDA 头文件和 nvcc 的 Linux 机器上，可在原构建命令中添加 `-DIMAGE_LAB_CUDA=ON`，然后重新构建 afserver、afrender、af-image-worker 和 af-image-fs。CUDA 构建将 `image-filter.ptx` 放在 Worker 同一目录，部署时要一起复制。WSL 可指定 `CUDA_DRIVER_INCLUDE` 和 `CUDA_DRIVER_LIB`，也可用 `-DIMAGE_LAB_FILTER_PTX=/absolute/path/image-filter.ptx` 使用提前编译的内核。本次使用 CUDA 12.8 的 `nvcc --ptx -arch=compute_89 neighborhood.cu -o image-filter.ptx` 为 RTX 4060 生成 PTX。
 
-管理员在启动服务时设置 `IMAGE_LAB_BACKEND=cpu`（默认）或 `cuda`。CUDA 设置只对新增的两个算子生效；CUDA 计算成功的图块会记录 `cuda-computed`。CUDA 初始化或执行失败会走原有失败处理。上传的初始块长可用 `IMAGE_LAB_TILE_SIDE`（1–1024，默认 64）配置，自适应分块继续生效。
+管理员在启动服务时设置 `IMAGE_LAB_BACKEND=cpu`（默认）或 `cuda`。CUDA 设置只对高斯和 Sobel 生效，CUDA 计算成功的图块会记录 `cuda-computed`。CUDA 初始化或执行失败会走原有失败处理。上传的初始块长可用 `IMAGE_LAB_TILE_SIDE`（1–1024，默认 64）配置，自适应分块继续生效。
 
 资源对照脚本需要 Linux cgroup v2、用户 systemd、NVIDIA SMI、Python requests 和可从 PATH 找到的四个原生程序。它启动独立端口上的临时集群，并为每组新建磁盘镜像。默认各做两轮，第二轮交换 CPU/CUDA 顺序：
 
@@ -246,3 +257,28 @@ python3 course/filter_benchmark.py --large-single --side 512 --output course-run
 python3 course/filter_benchmark.py --large-single --side 1024 --operation gaussian --rounds 5 --resume --output course-runtime/filter-study-large-4060.json
 python3 course/filter_benchmark.py --low-only --workers 1 --backend cuda --rounds 1 --output course-runtime/filter-study-low-1worker.json
 ```
+
+### 执行端数量验收
+
+`console_cluster.py --workers N` 控制实际启动的执行端数量。一个执行端一次接一块，Linux 分配给服务的逻辑 CPU 数可独立限制。管理员面板显示已注册执行端；普通账号的作业面板按该作业的真实执行记录显示参与者。加权策略验收使用全新的集群，对 16 个普通块和 9 个高优块核对连续派发次序。
+
+以下命令在仓库根目录的 Linux 环境运行，当前工作区构建的四个原生程序需在 PATH 中。执行端扫描需要用户 systemd、cgroup v2、iproute2、requests 和 OpenCV。默认使用临时端口、独立账号和新镜像。每个配置限定两个逻辑 CPU（主机须提供至少两个以复现实测）、768 MiB 服务内存、禁用交换，四档按轮次轮换顺序。实验在运行目录保留逐作业结果和失败记录。
+
+```sh
+mkdir -p course-runtime
+python3 course/worker_scaling.py --worker-counts 1 2 4 8 --rounds 3 --output course-runtime/worker-scan.json
+IMAGE_LAB_IMAGE_TEST=1 python3 course/integration.py
+IMAGE_LAB_SCHEDULER_TEST=1 python3 course/integration.py
+python3 course/mixed_fault_check.py --workers 4 --background-jobs 16 --no-fault --output course-runtime/joint-control.json
+python3 course/mixed_fault_check.py --workers 4 --background-jobs 16 --output course-runtime/joint-fault.json
+python3 course/submission_boundary_probe.py --output course-runtime/admission-boundaries.json
+```
+
+中断后加 `--resume` 可跳过同一实验设置已通过的组合。提交边界探针在隔离实例中分别模拟原生登记前中断和登记后确认丢失，核对重试后的镜像、宿主目录、原生作业、用户列表与下载像素。[逐档结果和验收记录](WORKER_SCALING_RESULTS.md)
+
+
+### 上传确认丢失后的重试
+
+网页按账号、文件内容、文件名、算子与优先级在当前标签页保留待确认请求号。上传中断后，用相同设置重新提交；收到成功响应后，再次提交同一图片会创建新作业。终端提交会把请求号输出到标准错误，重试时用相同参数并追加 `--request-id 原请求号`。HTTP 客户端可在 `POST /api/jobs` 发送 `Idempotency-Key` 或表单字段 `request_id`，使用 1–128 个字母、数字、连字符或下划线。
+
+Web 数据库以账号和请求号绑定作业键及上传指纹。重复确认返回同一份 201 回执，参数冲突返回 409，原生登记未获确认时返回 503。镜像重试校验原始文件和元数据，调度器按相同作业键复用已有登记。旧客户端在服务端仍待确认期间可按相同输入重试。若成功回执只在 HTTP 传输途中丢失，客户端必须重用显式请求号。恢复需要沿用原 Web 数据库、镜像及调度目录。重试会接续原目录；尚未重试的挂起请求保留输入。

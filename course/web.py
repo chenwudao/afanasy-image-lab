@@ -26,6 +26,7 @@ from werkzeug.security import generate_password_hash
 
 from control import directory, read_events, terminate_attempt
 from image_job import submit_encoded
+from submit import OPERATIONS, RegistrationUnconfirmed
 from image_store import names, read
 from web_native import AccessError, native_request
 from preset_checks import DATASET, PRESETS, PRESET_SAMPLES, SAMPLES, sample
@@ -51,6 +52,10 @@ def initialize(bootstrap=False):
                 role TEXT NOT NULL CHECK(role IN ('user','admin')));
             CREATE TABLE IF NOT EXISTS urgent_requests(owner TEXT NOT NULL, received INTEGER NOT NULL);
             CREATE INDEX IF NOT EXISTS urgent_requests_time ON urgent_requests(received);
+            CREATE TABLE IF NOT EXISTS submissions(
+                owner TEXT NOT NULL, request_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+                job_key TEXT UNIQUE NOT NULL, side INTEGER NOT NULL, native_id INTEGER,
+                PRIMARY KEY(owner, request_id));
             CREATE TABLE IF NOT EXISTS download_audit(admin TEXT NOT NULL, job_key TEXT NOT NULL, accessed INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT NOT NULL, expires INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS setup(id INTEGER PRIMARY KEY, token TEXT NOT NULL);
@@ -113,12 +118,16 @@ def encoded_image(rgb):
 def reserve_urgent(owner, limit, now):
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute("DELETE FROM urgent_requests WHERE received <= ?", (now - 60,))
-        count = db.execute("SELECT count(*) FROM urgent_requests WHERE owner=?", (owner,)).fetchone()[0]
-        if count >= limit:
-            return False
-        db.execute("INSERT INTO urgent_requests VALUES (?, ?)", (owner, now))
-        return True
+        return charge_urgent(db, owner, limit, now)
+
+
+def charge_urgent(db, owner, limit, now):
+    db.execute("DELETE FROM urgent_requests WHERE received <= ?", (now - 60,))
+    count = db.execute("SELECT count(*) FROM urgent_requests WHERE owner=?", (owner,)).fetchone()[0]
+    if count >= limit:
+        return False
+    db.execute("INSERT INTO urgent_requests VALUES (?, ?)", (owner, now))
+    return True
 
 
 def create_app(*, urgent_limit=4):
@@ -449,14 +458,18 @@ def create_app(*, urgent_limit=4):
                     queue_cache[key] = cursor, pending
                 ready.extend(dict(key=key, filename=job["filename"], priority=job["priority"], tile=tile, sequence=seq)
                              for tile, seq in pending.items())
-        fifo = runtime.name.endswith("-fifo") if runtime else os.getenv("IMAGE_LAB_SCHEDULER") == "fifo"
-        ready.sort(key=lambda e: (not fifo and e["priority"] != "high", e["sequence"]))
+        policy = os.getenv("IMAGE_LAB_SCHEDULER", "priority")
+        if runtime:
+            policy = "fifo" if runtime.name.endswith("-fifo") else "priority"
+        # Weighted mode lists each class in FIFO order. Only afserver knows
+        # which tasks are eligible for the next render and its current quota.
+        ready.sort(key=lambda e: (policy != "fifo" and e["priority"] != "high", e["sequence"]))
         groups = Counter(item["key"] for item in ready)
         requested = request.args.get("job")
         rows = [item for item in ready if not requested or item["key"] == requested]
         limit = 16
         offset = min(max(request.args.get("offset", 0, type=int), 0), max(0, (len(rows)-1)//limit*limit))
-        return jsonify(scope="test" if runtime else "regular", total=len(ready),
+        return jsonify(scope="test" if runtime else "regular", policy=policy, total=len(ready),
                        high=sum(item["priority"] == "high" for item in ready),
                        groups=[dict(key=key, filename=active[key]["filename"], count=count)
                                for key, count in groups.items()],
@@ -468,18 +481,49 @@ def create_app(*, urgent_limit=4):
         if upload is None or not upload.filename:
             abort(400)
         op,priority = request.form.get("operation","gray"), request.form.get("priority","normal")
-        if op not in ("gray","invert","gaussian","sobel") or priority not in ("normal","high"):
+        if op not in OPERATIONS or priority not in ("normal","high"):
             abort(400)
-        if priority == "high" and urgent_limit is not None:
-            if not reserve_urgent(g.user["name"], urgent_limit, int(time.time())):
-                return jsonify(error="urgent_limit"), 429
+        encoded = upload.read()
+        filename = Path(upload.filename).name[:160]
+        fields = json.dumps([op, priority, filename, hashlib.sha256(encoded).hexdigest()])
+        fingerprint = digest(fields)
+        supplied = request.headers.get("Idempotency-Key", request.form.get("request_id"))
+        if supplied is not None and not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", supplied):
+            abort(400)
+        # Older clients can retry an unconfirmed send; explicit keys also cover lost HTTP replies.
+        rid = supplied if supplied is not None else "pending:" + fingerprint
+        owner = g.user["name"]
+        with closing(connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM submissions WHERE owner=? AND request_id=?", (owner,rid)).fetchone()
+            if row:
+                if row["fingerprint"] != fingerprint:
+                    return jsonify(error="request_id_conflict"), 409
+                if row["native_id"] is not None:
+                    return jsonify(id=row["native_id"], key=row["job_key"]), 201
+                key, side = row["job_key"], row["side"]
+            else:
+                if priority == "high" and urgent_limit is not None:
+                    if not charge_urgent(db, owner, urgent_limit, int(time.time())):
+                        return jsonify(error="urgent_limit"), 429
+                key, side = secrets.token_hex(16), tile_side
+                db.execute("INSERT INTO submissions VALUES(?,?,?,?,?,NULL)",(owner,rid,fingerprint,key,side))
         try:
-            job,d = submit_encoded(upload.read(),op,priority,session_token=request.cookies[COOKIE], adaptive=True,
-                                   side=tile_side,
-                                   filename=Path(upload.filename).name[:160],
+            job,d = submit_encoded(encoded,op,priority,session_token=request.cookies[COOKIE], adaptive=True,
+                                   side=side, filename=filename, job_key=key,
                                    delay_ms=int(os.getenv("IMAGE_LAB_DEMO_DELAY_MS","0")))
         except (ValueError,cv2.error):
+            # Decode failures occur before the mirror or scheduler are touched.
+            with closing(connect()) as db, db:
+                db.execute("DELETE FROM submissions WHERE job_key=? AND native_id IS NULL",(key,))
             abort(400)
+        except RegistrationUnconfirmed:
+            return jsonify(error="registration_unconfirmed", key=key), 503
+        with closing(connect()) as db, db:
+            if supplied is None:
+                db.execute("DELETE FROM submissions WHERE job_key=?", (key,))
+            else:
+                db.execute("UPDATE submissions SET native_id=? WHERE job_key=?", (job,key))
         return jsonify(id=job,key=d.name),201
 
     @app.post("/api/jobs/demo")

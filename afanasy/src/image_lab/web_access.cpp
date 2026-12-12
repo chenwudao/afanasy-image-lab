@@ -1,5 +1,6 @@
 #include "web_access.h"
 #include "inode_fs.h"
+#include "tile_store.h"
 #include "../libafanasy/rapidjson/document.h"
 #include "../libafanasy/rapidjson/stringbuffer.h"
 #include "../libafanasy/rapidjson/writer.h"
@@ -225,13 +226,13 @@ uint64_t pixelLimit() {
     return n*multiplier;
 }
 
-void admit(const Principal &user, const Value &req) {
+void admit(const Principal &user, const Value &req, bool replayable) {
     const auto dir=jobPath(req);
     const auto width=number(req,"width",1,65535), height=number(req,"height",1,65535);
     const auto side=number(req,"side",1,1024);
     const auto operation=field(req,"operation"), priority=field(req,"priority");
     const auto suffix=field(req,"suffix"), filename=field(req,"filename");
-    if ((operation!="gray" && operation!="invert" && operation!="gaussian" && operation!="sobel") || (priority!="high" && priority!="normal") ||
+    if (!validOperation(operation) || (priority!="high" && priority!="normal") ||
         (suffix!="png" && suffix!="jpg")) throw RequestError{40};
     // The caller supplies the actual decoded byte length, independently checked against the geometry.
     uint64_t pixels=uint64_t(width)*height;
@@ -258,12 +259,18 @@ void admit(const Principal &user, const Value &req) {
     spec << width << ' ' << height << ' ' << side << ' ' << operation << ' ' << priority << '\n' << out.GetString();
     const std::string description=spec.str();
     Disk disk(true,true);
-    if (disk.exists(dir)) throw RequestError{46};
-    disk.mkdir(dir);
-    disk.put(dir+"/manifest",Bytes(description.begin(),description.end()));
-    disk.put(dir+"/source.rgb",rgb);
-    disk.put(dir+"/original."+suffix,original);
-    disk.save();
+    const Bytes metadata(description.begin(),description.end());
+    if (disk.exists(dir)) {
+        if (!replayable || disk.read(dir+"/manifest") != metadata ||
+            !disk.exists(dir+"/original."+suffix) || disk.read(dir+"/original."+suffix) != original)
+            throw RequestError{46};
+    } else {
+        disk.mkdir(dir);
+        disk.put(dir+"/manifest",metadata);
+        disk.put(dir+"/source.rgb",rgb);
+        disk.put(dir+"/original."+suffix,original);
+        disk.save();
+    }
     rapidjson::StringBuffer admitted;
     Writer result(admitted);
     result.StartObject();
@@ -288,7 +295,8 @@ int webRequest(const std::string &operation) {
             if (operation=="admin" && user.role!="admin") throw RequestError{43};
             user.output();
         } else if (operation=="manifest") manifest(user,request);
-        else if (operation=="admit") admit(user,request);
+        else if (operation=="admit" || operation=="admit-replayable")
+            admit(user,request,operation=="admit-replayable");
         else if (operation=="logout")
             Query(db.get(),"DELETE FROM sessions WHERE token=?", {digestToken(field(request,"token"))}).row();
         else throw RequestError{40};

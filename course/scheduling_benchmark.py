@@ -14,7 +14,7 @@ from image_job import export_png, submit_image
 def check_schedulers(runtime, start, shutdown, until, done):
     side = 64
     inputs = {}
-    for label, size in (("normal", 194), ("high", 126)):
+    for label, size in (("normal", 194), ("high", 190)):
         y, x = np.indices((size, size))
         image = np.stack(((13*x+7*y)%256, (x*x+19*y)%256, (x+3*y*y)%256), axis=-1).astype(np.uint8)
         path = runtime / f"scheduler-input-{label}.png"
@@ -27,13 +27,20 @@ def check_schedulers(runtime, start, shutdown, until, done):
     output = runtime / "scheduler-results.json"
     samples = []
     reference = {}
+    policies = ("priority", "fifo", "weighted")
+    expected_orders = {
+        "priority": ["normal"]*4 + ["high"]*9 + ["normal"]*12,
+        "fifo": ["normal"]*16 + ["high"]*9,
+        "weighted": ["normal"]*4 + (["high"]*3 + ["normal"])*2 + ["high"]*3 + ["normal"]*10,
+    }
     for round_number in range(1, 4):
-        # Alternate which policy runs first to reduce order effects.
-        policies = ("priority", "fifo") if round_number % 2 else ("fifo", "priority")
-        for policy in policies:
+        shift = round_number - 1
+        for policy in policies[shift:] + policies[:shift]:
             shutdown()
             os.environ["IMAGE_LAB_SCHEDULER"] = policy
-            start()
+            cluster_dir = runtime / f"round-{round_number}-{policy}"
+            cluster_dir.mkdir()
+            start(cluster_dir)
             normal, normal_dir = submit_image(inputs["normal"][0], "invert", "normal", side)
             until("first four normal dispatches", lambda: len(records(normal_dir, "dispatched")) >= 4)
             high, high_dir = submit_image(inputs["high"][0], "invert", "high", side)
@@ -44,11 +51,9 @@ def check_schedulers(runtime, start, shutdown, until, done):
                           for label, directory in (("normal", normal_dir), ("high", high_dir))}
             order = sorted((e["dispatch_sequence"], label, e["tile"]) for label, items in dispatches.items() for e in items)
             labels = [label for _, label, _ in order]
-            expected = (["normal"]*4 + ["high"]*4 + ["normal"]*12 if policy=="priority"
-                        else ["normal"]*16 + ["high"]*4)
-            assert labels == expected, (policy, order)
+            assert labels == expected_orders[policy], (policy, order)
             assert [tile for _, label, tile in order if label=="normal"] == list(range(16))
-            assert [tile for _, label, tile in order if label=="high"] == list(range(4))
+            assert [tile for _, label, tile in order if label=="high"] == list(range(9))
 
             normal_arrival = records(normal_dir, "queued")[0]["time_ms"]
             high_arrival = records(high_dir, "queued")[0]["time_ms"]
@@ -73,11 +78,11 @@ def check_schedulers(runtime, start, shutdown, until, done):
                   f"normal completion {elapsed} ms, 2 PNGs pixel-identical")
 
     summary = {}
-    for policy in ("priority", "fifo"):
+    for policy in policies:
         summary[policy] = {}
         for metric in ("high_first_dispatch_ms", "normal_completion_ms"):
             values = [s[metric] for s in samples if s["policy"] == policy]
             summary[policy][metric] = dict(mean=statistics.mean(values), median=statistics.median(values))
     output.write_text(json.dumps(dict(workers=4, block_side=side, delay_ms=0,
-                                      normal_size=[194,194], high_size=[126,126],
+                                      normal_size=[194,194], high_size=[190,190],
                                       samples=samples, summary=summary), indent=2)+"\n")

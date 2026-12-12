@@ -1,6 +1,7 @@
 """Image Lab authenticated HTTP client."""
 import argparse
 import getpass
+import uuid
 import json
 import os
 from pathlib import Path
@@ -33,7 +34,8 @@ def arguments():
     commands.add_parser("queue").add_argument("--offset", type=int, default=0)
     submit = commands.add_parser("submit")
     submit.add_argument("image", type=Path)
-    submit.add_argument("--operation", choices=("gray", "invert", "gaussian", "sobel"), default="gray")
+    submit.add_argument("--request-id", help="重试时使用上次提交的请求号")
+    submit.add_argument("--operation", choices=("gray", "invert", "gaussian", "sobel", "median"), default="gray")
     submit.add_argument("--priority", choices=("normal", "high"), default="normal")
     watch = commands.add_parser("watch")
     watch.add_argument("key", type=job_key)
@@ -101,9 +103,12 @@ def run(args):
             token_file.unlink(missing_ok=True)
             show({"logged_out": True})
         elif command == "submit":
+            request_id = args.request_id or uuid.uuid4().hex
             with args.image.open("rb") as image:
+                print(f"重试时使用 --request-id {request_id}", file=sys.stderr)
                 show(api("jobs", "POST", files={"image": (args.image.name, image)},
-                         data={"operation": args.operation, "priority": args.priority}).json())
+                         data={"operation": args.operation, "priority": args.priority,
+                               "request_id": request_id}).json())
         elif command == "download":
             data = api(f"jobs/{args.key}/download").content
             save(args.output, data)

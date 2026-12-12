@@ -95,10 +95,32 @@ uploadForm.addEventListener("reset", () => {
     el("fileName").textContent = "PNG / JPEG";
     el("fileName").removeAttribute("title");
 });
-el("upload").onsubmit=async e=>{
-    e.preventDefault(); const button=e.target.querySelector("button"); button.disabled=true;
-    try {const result=await post("jobs",new FormData(e.target));e.target.reset();el("jobFilter").value="";choose(result.key);el("notice").textContent="";}
-    catch(err){message(err);} finally{button.disabled=false;}
+uploadForm.onsubmit=async e=>{
+    e.preventDefault();
+    const button=uploadForm.querySelector("button");
+    if (button.disabled) return;
+    button.disabled=true;
+    const data=new FormData(uploadForm);
+    const file=data.get("image");
+    try {
+        const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+        const pending=JSON.stringify(["image-upload",user.name,file.name,data.get("operation"),
+            data.get("priority"),Array.from(new Uint8Array(digest))]);
+        const id=sessionStorage.getItem(pending) || crypto.randomUUID();
+        sessionStorage.setItem(pending,id);
+        data.set("request_id",id);
+        const result=await post("jobs",data);
+        sessionStorage.removeItem(pending);
+        uploadForm.reset();
+        el("jobFilter").value="";
+        choose(result.key);
+        el("notice").textContent="";
+    } catch(err) {
+        message(err.status===503 || err instanceof TypeError
+            ? new Error("尚未收到提交确认。用相同图片和设置再次提交，可继续原作业。") : err);
+    } finally {
+        button.disabled=false;
+    }
 };
 el("manualDemo").onclick=async()=>{
     const button=el("manualDemo");
@@ -407,15 +429,19 @@ function renderQueue(result) {
     if (queueSignature===signature) return;
     queueSignature=signature;
     const scope=result.scope==="test"?"本轮":"全局";
+    const policyName=({priority:"严格优先级",fifo:"全局 FIFO",weighted:"加权轮转 3∶1"})[result.policy];
     el("queueSummary").textContent=result.total
         ? scope+"待派发 "+result.total+" 块，其中高优 "+result.high+" 块。"
         : scope+"暂无待派发图块。";
+    if (policyName) el("queueSummary").prepend(policyName+" · ");
+    if (result.policy==="weighted" && result.total)
+        el("queueSummary").append(create("span","按优先级分组显示，组内先进先出"));
     el("queueDetails").hidden=!result.total;
     const filter=el("queueFilter"), previous=filter.value;
     filter.replaceChildren(new Option("全部作业",""),...result.groups.map(
         group=>new Option(group.filename+"（"+group.count+" 块）",group.key)));
     if (result.groups.some(group=>group.key===previous)) filter.value=previous;
-    const head=result.offset===0 && !filter.value && result.rows[0];
+    const head=result.policy!=="weighted" && result.offset===0 && !filter.value && result.rows[0];
     if (head) el("queueSummary").append(create("span","队首　"+head.filename+" / 图块 "+head.tile));
     const list=el("queue");
     list.start=result.offset+1;
@@ -581,7 +607,7 @@ function render(){
     }
     el("title").textContent=job.filename;
     el("summary").replaceChildren(...[
-        width+" × "+height+" px", ({gray:"灰度化",invert:"反色",gaussian:"高斯模糊",sobel:"Sobel 边缘检测"})[job.operation],
+        width+" × "+height+" px", ({gray:"灰度化",invert:"反色",gaussian:"高斯模糊",sobel:"Sobel 边缘检测",median:"中值去噪"})[job.operation],
         (job.priority==="high"?"高":"普通")+"优先级", "块边长 "+side+" px",
     ].map(value=>create("span",value)));
     el("progress").textContent="已提交 "+done.size+" / "+total+" 块";
@@ -627,7 +653,7 @@ function render(){
     const monitorSignature=JSON.stringify([key,globalWorkers,workers,[...pendingStops]]);
     if(monitorSignature!==workerPanelSignature){
         workerPanelSignature=monitorSignature;
-        el("workerScope").textContent=test?"自动测试":globalWorkers?"主集群":"当前作业";
+        el("workerScope").textContent=test?"自动测试":globalWorkers?"主集群 · "+workers.length+" 个执行端":"当前作业";
         el("workerHint").textContent=test ? "此处显示本轮测试的执行记录。"
             : canStop ? "终止进程后，未提交的图块将重新排队。" : "";
         renderWorkerCards(el("workerCards"),workers,{key,canStop,pick,

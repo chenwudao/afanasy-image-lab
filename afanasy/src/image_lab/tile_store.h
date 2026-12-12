@@ -5,6 +5,11 @@
 #include <vector>
 
 namespace image_lab {
+inline bool validOperation(const std::string &name) {
+    return name == "gray" || name == "invert" || name == "gaussian" ||
+           name == "sobel" || name == "median";
+}
+
 struct Tile {
     unsigned width, height, x, y, w, h;
     std::string operation;

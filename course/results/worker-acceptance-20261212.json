@@ -1,0 +1,8185 @@
+{
+  "fault_8": {
+    "workers": 8,
+    "old_pid": 30323,
+    "retry_pid": 34556,
+    "retried_tile": 11,
+    "preserved_hashes": 7,
+    "normal_unique_commits": 35,
+    "urgent_unique_commits": 2,
+    "pixel_differences": 0,
+    "queue_at_end": 0,
+    "idle_workers": 8,
+    "normal_events": [
+      {
+        "time_ms": 1797045401879,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 2,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 3,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 4,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 5,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 6,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 7,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 8,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 9,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 10,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 11,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 12,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 13,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 14,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 15,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 16,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 17,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 18,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 19,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 20,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 21,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 22,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 23,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 24,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 25,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 26,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 27,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 28,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 29,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 30,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 31,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 32,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 33,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401879,
+        "tile": 34,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045401882,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045401884,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045401885,
+        "tile": 2,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045401886,
+        "tile": 3,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045401887,
+        "tile": 4,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": "image-render-4"
+      },
+      {
+        "time_ms": 1797045401888,
+        "tile": 5,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": "image-render-5"
+      },
+      {
+        "time_ms": 1797045401889,
+        "tile": 6,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": "image-render-6"
+      },
+      {
+        "time_ms": 1797045401890,
+        "tile": 7,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": "image-render-7"
+      },
+      {
+        "time_ms": 1797045402805,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28790,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402806,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28789,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402807,
+        "tile": 2,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28795,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402808,
+        "tile": 5,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28794,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402849,
+        "tile": 3,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28809,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402850,
+        "tile": 7,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28810,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045402851,
+        "tile": 4,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28811,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045403256,
+        "tile": 6,
+        "attempt": 1,
+        "state": "started",
+        "pid": 28967,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405836,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28790,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405836,
+        "tile": 5,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28794,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405837,
+        "tile": 2,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28795,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405840,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28789,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405866,
+        "tile": 3,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28809,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405867,
+        "tile": 7,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28810,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405870,
+        "tile": 4,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28811,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405892,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405894,
+        "tile": 2,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405896,
+        "tile": 5,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405897,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405898,
+        "tile": 3,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405899,
+        "tile": 7,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405901,
+        "tile": 4,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045405903,
+        "tile": 8,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045405904,
+        "tile": 9,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045405905,
+        "tile": 10,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045405906,
+        "tile": 11,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045405907,
+        "tile": 12,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": "image-render-4"
+      },
+      {
+        "time_ms": 1797045405909,
+        "tile": 13,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": "image-render-5"
+      },
+      {
+        "time_ms": 1797045405910,
+        "tile": 14,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": "image-render-7"
+      },
+      {
+        "time_ms": 1797045406271,
+        "tile": 6,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 28967,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406862,
+        "tile": 9,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30315,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406863,
+        "tile": 10,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30314,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406863,
+        "tile": 8,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30313,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406863,
+        "tile": 13,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30316,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406890,
+        "tile": 12,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30321,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406891,
+        "tile": 14,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30322,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406892,
+        "tile": 11,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30323,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406912,
+        "tile": 6,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045407889,
+        "tile": 11,
+        "attempt": 1,
+        "state": "signal-15",
+        "pid": 30323,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045407915,
+        "tile": 11,
+        "attempt": 1,
+        "state": "killed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045407915,
+        "tile": 11,
+        "attempt": 1,
+        "state": "requeued",
+        "pid": 0,
+        "dispatch_sequence": 38,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045408924,
+        "tile": 15,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": "image-render-6"
+      },
+      {
+        "time_ms": 1797045409366,
+        "tile": 15,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31234,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409882,
+        "tile": 10,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30314,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409883,
+        "tile": 8,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30313,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409883,
+        "tile": 13,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30316,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409893,
+        "tile": 9,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30315,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409912,
+        "tile": 14,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30322,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409925,
+        "tile": 12,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30321,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409925,
+        "tile": 10,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409926,
+        "tile": 8,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409928,
+        "tile": 13,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409929,
+        "tile": 9,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409930,
+        "tile": 14,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409932,
+        "tile": 16,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045409934,
+        "tile": 17,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045409935,
+        "tile": 18,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045409936,
+        "tile": 19,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": "image-render-5"
+      },
+      {
+        "time_ms": 1797045409938,
+        "tile": 20,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": "image-render-7"
+      },
+      {
+        "time_ms": 1797045410907,
+        "tile": 18,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31795,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410908,
+        "tile": 19,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31797,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410909,
+        "tile": 16,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31800,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410913,
+        "tile": 17,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31801,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410939,
+        "tile": 12,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410960,
+        "tile": 21,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045410960,
+        "tile": 20,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31804,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410962,
+        "tile": 22,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": "image-render-4"
+      },
+      {
+        "time_ms": 1797045410979,
+        "tile": 22,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31821,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410982,
+        "tile": 21,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31823,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045412382,
+        "tile": 15,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31234,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045412963,
+        "tile": 15,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045412967,
+        "tile": 23,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": "image-render-6"
+      },
+      {
+        "time_ms": 1797045413439,
+        "tile": 23,
+        "attempt": 1,
+        "state": "started",
+        "pid": 32607,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414932,
+        "tile": 18,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31795,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414933,
+        "tile": 16,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31800,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414933,
+        "tile": 19,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31797,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414936,
+        "tile": 17,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31801,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414963,
+        "tile": 20,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31804,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414970,
+        "tile": 18,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414971,
+        "tile": 19,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414984,
+        "tile": 16,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414986,
+        "tile": 17,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414988,
+        "tile": 20,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414997,
+        "tile": 24,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045414997,
+        "tile": 21,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31823,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045414998,
+        "tile": 22,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31821,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045415001,
+        "tile": 25,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045415003,
+        "tile": 26,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045415007,
+        "tile": 27,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": "image-render-5"
+      },
+      {
+        "time_ms": 1797045415014,
+        "tile": 28,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": "image-render-7"
+      },
+      {
+        "time_ms": 1797045415952,
+        "tile": 26,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33318,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045415953,
+        "tile": 27,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33317,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045415954,
+        "tile": 25,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33319,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045415957,
+        "tile": 24,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33320,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416000,
+        "tile": 28,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33331,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416017,
+        "tile": 21,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416018,
+        "tile": 22,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416019,
+        "tile": 29,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045416020,
+        "tile": 30,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": "image-render-4"
+      },
+      {
+        "time_ms": 1797045416039,
+        "tile": 30,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33340,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416041,
+        "tile": 29,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33341,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045416446,
+        "tile": 23,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 32607,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045417021,
+        "tile": 23,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045417023,
+        "tile": 31,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": "image-render-6"
+      },
+      {
+        "time_ms": 1797045417470,
+        "tile": 31,
+        "attempt": 1,
+        "state": "started",
+        "pid": 33729,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045419963,
+        "tile": 27,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33317,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045419964,
+        "tile": 26,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33318,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045419963,
+        "tile": 25,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33319,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045419964,
+        "tile": 24,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33320,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420026,
+        "tile": 28,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33331,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420026,
+        "tile": 27,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420028,
+        "tile": 25,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420030,
+        "tile": 26,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420031,
+        "tile": 24,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420033,
+        "tile": 32,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045420034,
+        "tile": 33,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 36,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045420035,
+        "tile": 34,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 37,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045420036,
+        "tile": 11,
+        "attempt": 2,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 38,
+        "worker": "image-render-5"
+      },
+      {
+        "time_ms": 1797045420052,
+        "tile": 30,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33340,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420054,
+        "tile": 29,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33341,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420484,
+        "tile": 31,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 33729,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420986,
+        "tile": 32,
+        "attempt": 1,
+        "state": "started",
+        "pid": 34557,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420987,
+        "tile": 11,
+        "attempt": 2,
+        "state": "started",
+        "pid": 34556,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420989,
+        "tile": 34,
+        "attempt": 1,
+        "state": "started",
+        "pid": 34558,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045420992,
+        "tile": 33,
+        "attempt": 1,
+        "state": "started",
+        "pid": 34560,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045421038,
+        "tile": 28,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045421039,
+        "tile": 30,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045421041,
+        "tile": 29,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045421042,
+        "tile": 31,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425005,
+        "tile": 32,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 34557,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425005,
+        "tile": 11,
+        "attempt": 2,
+        "state": "exit-0",
+        "pid": 34556,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425006,
+        "tile": 34,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 34558,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425009,
+        "tile": 33,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 34560,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425055,
+        "tile": 32,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425056,
+        "tile": 11,
+        "attempt": 2,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425057,
+        "tile": 34,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045425090,
+        "tile": 33,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ],
+    "urgent_events": [
+      {
+        "time_ms": 1797045406912,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 36,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406912,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 37,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045406915,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": "image-render-6"
+      },
+      {
+        "time_ms": 1797045407323,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 30511,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045407920,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045408321,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 30511,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045408923,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045408925,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 31087,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045409940,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 31087,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045410946,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ]
+  },
+  "joint_control": {
+    "workers": 4,
+    "background_jobs": 16,
+    "injected": false,
+    "jobs": [
+      {
+        "key": "ce06ce929de047f1a6f91007b13773ce",
+        "priority": "high",
+        "queued_ms": 1797045607600,
+        "ready_ms": 1797045609613,
+        "first_wait_ms": 3,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "dd1ca8dd787b490a85e335c82c20bc84",
+        "priority": "normal",
+        "queued_ms": 1797045602547,
+        "ready_ms": 1797045646832,
+        "first_wait_ms": 18,
+        "commits": 35,
+        "extra_attempts": 0
+      },
+      {
+        "key": "b792f60416a0405fb298d0dd6d4ca565",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045648854,
+        "first_wait_ms": 43236,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "2168536bc1bf4f3eba089b409a0720cd",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045648863,
+        "first_wait_ms": 44288,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "14073c6277f94474800802e07693cf1f",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045650885,
+        "first_wait_ms": 45294,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "7d04dbcf029b4040adbe4cdbf2cd048c",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045650894,
+        "first_wait_ms": 46319,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "d0abec6e7aeb4467beef0c3b4acea48b",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045652921,
+        "first_wait_ms": 47328,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "fd3b5f60a70b4f129ce87d071178e6ec",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045652935,
+        "first_wait_ms": 48351,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "771486f608b24a79a005e35c5aa8b2db",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045654966,
+        "first_wait_ms": 49362,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "00dc5da36c0847a2b6d44994c5d68747",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045654975,
+        "first_wait_ms": 50393,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "4f5bec226dd34bfa823d48c6a719f5e8",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045657007,
+        "first_wait_ms": 51407,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "6671725b2b1b40818f2b11129fde6d07",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045657017,
+        "first_wait_ms": 52435,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "de10587d96d04352b4cfa9f83927c732",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045659050,
+        "first_wait_ms": 53448,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "a88614e55a414b359b4cf4f44f34dafe",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045659059,
+        "first_wait_ms": 54477,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "2252c284853d49b8b1a5c79047e97246",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045661101,
+        "first_wait_ms": 55491,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "878cee6189d54640b44453f6b056d457",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045661108,
+        "first_wait_ms": 56517,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "70e5266333414e3fa6d4fa6662d0a1da",
+        "priority": "normal",
+        "queued_ms": 1797045602548,
+        "ready_ms": 1797045663126,
+        "first_wait_ms": 57537,
+        "commits": 2,
+        "extra_attempts": 0
+      }
+    ],
+    "preserved_hashes": 2,
+    "normal_unique_commits": 35,
+    "urgent_unique_commits": 2,
+    "pixel_differences": 0,
+    "queue_at_end": 0,
+    "idle_workers": 4,
+    "normal_events": [
+      {
+        "time_ms": 1797045602547,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 2,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 3,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 4,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 5,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 6,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 7,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 8,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 9,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 10,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 11,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 12,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 13,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 14,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 15,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 16,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 17,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 18,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 19,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 20,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 21,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 22,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 23,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 24,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 25,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 26,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 27,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 28,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 29,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 30,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 31,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 32,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 33,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602548,
+        "tile": 34,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045602565,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045602570,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045602571,
+        "tile": 2,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045602573,
+        "tile": 3,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045603486,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 67362,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045603488,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 67364,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045603488,
+        "tile": 2,
+        "attempt": 1,
+        "state": "started",
+        "pid": 67363,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045603634,
+        "tile": 3,
+        "attempt": 1,
+        "state": "started",
+        "pid": 67417,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045606509,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 67362,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045606511,
+        "tile": 2,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 67363,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045606577,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045606578,
+        "tile": 2,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045606580,
+        "tile": 4,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045606581,
+        "tile": 5,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045606698,
+        "tile": 3,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 67417,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607512,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 67364,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607533,
+        "tile": 4,
+        "attempt": 1,
+        "state": "started",
+        "pid": 68890,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607535,
+        "tile": 5,
+        "attempt": 1,
+        "state": "started",
+        "pid": 68892,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607598,
+        "tile": 3,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607600,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045609616,
+        "tile": 6,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045609617,
+        "tile": 7,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045609880,
+        "tile": 7,
+        "attempt": 1,
+        "state": "started",
+        "pid": 69803,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610553,
+        "tile": 5,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 68892,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610555,
+        "tile": 4,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 68890,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610615,
+        "tile": 6,
+        "attempt": 1,
+        "state": "started",
+        "pid": 70117,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610618,
+        "tile": 5,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610620,
+        "tile": 4,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045610623,
+        "tile": 8,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045610624,
+        "tile": 9,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045611577,
+        "tile": 8,
+        "attempt": 1,
+        "state": "started",
+        "pid": 70465,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045611578,
+        "tile": 9,
+        "attempt": 1,
+        "state": "started",
+        "pid": 70466,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045612899,
+        "tile": 7,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 69803,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045613626,
+        "tile": 7,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045613629,
+        "tile": 10,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045613944,
+        "tile": 10,
+        "attempt": 1,
+        "state": "started",
+        "pid": 71267,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045614618,
+        "tile": 6,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 70117,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045614631,
+        "tile": 6,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045614634,
+        "tile": 11,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045615591,
+        "tile": 8,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 70465,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045615592,
+        "tile": 9,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 70466,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045615636,
+        "tile": 8,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045615638,
+        "tile": 9,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045615639,
+        "tile": 12,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045615641,
+        "tile": 13,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045615666,
+        "tile": 11,
+        "attempt": 1,
+        "state": "started",
+        "pid": 71878,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045616619,
+        "tile": 12,
+        "attempt": 1,
+        "state": "started",
+        "pid": 72139,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045616620,
+        "tile": 13,
+        "attempt": 1,
+        "state": "started",
+        "pid": 72141,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045616955,
+        "tile": 10,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 71267,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045617643,
+        "tile": 10,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045617646,
+        "tile": 14,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045617999,
+        "tile": 14,
+        "attempt": 1,
+        "state": "started",
+        "pid": 72501,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045619667,
+        "tile": 11,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 71878,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620635,
+        "tile": 13,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 72141,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620635,
+        "tile": 12,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 72139,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620650,
+        "tile": 11,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620652,
+        "tile": 12,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620655,
+        "tile": 13,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045620662,
+        "tile": 15,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045620664,
+        "tile": 16,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045620666,
+        "tile": 17,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045620720,
+        "tile": 15,
+        "attempt": 1,
+        "state": "started",
+        "pid": 73130,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045621017,
+        "tile": 14,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 72501,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045621663,
+        "tile": 16,
+        "attempt": 1,
+        "state": "started",
+        "pid": 73319,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045621664,
+        "tile": 17,
+        "attempt": 1,
+        "state": "started",
+        "pid": 73320,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045621667,
+        "tile": 14,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045621670,
+        "tile": 18,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045622062,
+        "tile": 18,
+        "attempt": 1,
+        "state": "started",
+        "pid": 73395,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045624725,
+        "tile": 15,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 73130,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045625674,
+        "tile": 15,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045625678,
+        "tile": 19,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045625681,
+        "tile": 16,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 73319,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045625682,
+        "tile": 17,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 73320,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045625747,
+        "tile": 19,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74046,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626083,
+        "tile": 18,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 73395,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626693,
+        "tile": 16,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626696,
+        "tile": 17,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626699,
+        "tile": 18,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626702,
+        "tile": 20,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045626705,
+        "tile": 21,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045626707,
+        "tile": 22,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045626735,
+        "tile": 20,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74193,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045626738,
+        "tile": 21,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74197,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045627157,
+        "tile": 22,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74264,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045629749,
+        "tile": 19,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74046,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045630721,
+        "tile": 19,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045630727,
+        "tile": 23,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045630752,
+        "tile": 21,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74197,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045630754,
+        "tile": 20,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74193,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045630827,
+        "tile": 23,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74658,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631217,
+        "tile": 22,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74264,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631730,
+        "tile": 21,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631732,
+        "tile": 20,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631733,
+        "tile": 22,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631734,
+        "tile": 24,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045631736,
+        "tile": 25,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045631737,
+        "tile": 26,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045631780,
+        "tile": 24,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74749,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045631783,
+        "tile": 25,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74750,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045632329,
+        "tile": 26,
+        "attempt": 1,
+        "state": "started",
+        "pid": 74779,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045634830,
+        "tile": 23,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74658,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045635739,
+        "tile": 23,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045635741,
+        "tile": 27,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045635805,
+        "tile": 24,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74749,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045635814,
+        "tile": 25,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74750,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045635931,
+        "tile": 27,
+        "attempt": 1,
+        "state": "started",
+        "pid": 75779,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636351,
+        "tile": 26,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 74779,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636743,
+        "tile": 24,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636744,
+        "tile": 25,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636746,
+        "tile": 26,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636747,
+        "tile": 28,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045636748,
+        "tile": 29,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045636749,
+        "tile": 30,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045636841,
+        "tile": 29,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76094,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045636844,
+        "tile": 28,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76096,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045637423,
+        "tile": 30,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76252,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045639935,
+        "tile": 27,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 75779,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045640754,
+        "tile": 27,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045640759,
+        "tile": 31,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045640887,
+        "tile": 29,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76094,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045640888,
+        "tile": 28,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76096,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641057,
+        "tile": 31,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76429,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641490,
+        "tile": 30,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76252,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641763,
+        "tile": 29,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641765,
+        "tile": 28,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641767,
+        "tile": 30,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641769,
+        "tile": 32,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045641771,
+        "tile": 33,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 36,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045641773,
+        "tile": 34,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 37,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045641935,
+        "tile": 32,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76477,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045641950,
+        "tile": 33,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76480,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045642623,
+        "tile": 34,
+        "attempt": 1,
+        "state": "started",
+        "pid": 76511,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045645053,
+        "tile": 31,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76429,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045645778,
+        "tile": 31,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045645950,
+        "tile": 32,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76477,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045645951,
+        "tile": 33,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76480,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045646645,
+        "tile": 34,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 76511,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045646788,
+        "tile": 32,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045646790,
+        "tile": 33,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045646832,
+        "tile": 34,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ],
+    "urgent_events": [
+      {
+        "time_ms": 1797045607600,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 66,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607600,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 67,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045607603,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045607605,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045607842,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 68994,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045608564,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 69296,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045608836,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 68994,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045609562,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 69296,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045609607,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045609613,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ]
+  },
+  "joint_fault": {
+    "workers": 4,
+    "old_pid": 77975,
+    "retry_pid": 81194,
+    "retried_tile": 5,
+    "background_jobs": 16,
+    "injected": true,
+    "jobs": [
+      {
+        "key": "88b9312239514f31acf5a80ef364b681",
+        "priority": "high",
+        "queued_ms": 1797045676371,
+        "ready_ms": 1797045681410,
+        "first_wait_ms": 1003,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "47165cad939a4f08983c373a537c1b26",
+        "priority": "normal",
+        "queued_ms": 1797045670350,
+        "ready_ms": 1797045734141,
+        "first_wait_ms": 3,
+        "commits": 35,
+        "extra_attempts": 1
+      },
+      {
+        "key": "48285f193d6841c2a51c04ed7163f29d",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045714739,
+        "first_wait_ms": 40295,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "94bd458cd0444d18b97666b3772ed275",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045716793,
+        "first_wait_ms": 44403,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "d4803023703f4662943034a321dd01d7",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045716784,
+        "first_wait_ms": 44409,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "19892adbe4024e74838fb2185150b46e",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045718839,
+        "first_wait_ms": 46447,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "ccabcb889ab5413ab0eb4a357974dd71",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045718828,
+        "first_wait_ms": 46453,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "8864347a2a7f46e786b534895370868d",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045720899,
+        "first_wait_ms": 48493,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "3cd5c6f158b446808eabc8cfa4274f11",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045720893,
+        "first_wait_ms": 48500,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "92f5f358419b43af9030c6f909633c61",
+        "priority": "normal",
+        "queued_ms": 1797045670351,
+        "ready_ms": 1797045722961,
+        "first_wait_ms": 50551,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "8921e972422046c386792ca14640ce71",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045722955,
+        "first_wait_ms": 49547,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "de4373ad93724a09b0ee7f0b559271ad",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045725005,
+        "first_wait_ms": 51604,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "c22cb0d32eb044c39e6a6e6df046543c",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045725000,
+        "first_wait_ms": 51608,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "1839c4cd2d0f445cab955a4f9bec42d8",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045727030,
+        "first_wait_ms": 53648,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "d31b2bced7c14cec995aeaa09a5d9243",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045727025,
+        "first_wait_ms": 53651,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "4d766099927841fdbd2c53d2671cd3ce",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045729086,
+        "first_wait_ms": 55675,
+        "commits": 2,
+        "extra_attempts": 0
+      },
+      {
+        "key": "91f4da430aa34544b95bab84c8735b91",
+        "priority": "normal",
+        "queued_ms": 1797045671359,
+        "ready_ms": 1797045729071,
+        "first_wait_ms": 55680,
+        "commits": 2,
+        "extra_attempts": 0
+      }
+    ],
+    "preserved_hashes": 4,
+    "normal_unique_commits": 35,
+    "urgent_unique_commits": 2,
+    "pixel_differences": 0,
+    "queue_at_end": 0,
+    "idle_workers": 4,
+    "normal_events": [
+      {
+        "time_ms": 1797045670350,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 2,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 3,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 4,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 5,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 6,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 7,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 8,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670350,
+        "tile": 9,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 10,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 11,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 12,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 13,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 14,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 15,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 16,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 17,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 18,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 19,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 20,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 21,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 22,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 23,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 24,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 25,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 26,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 27,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 28,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 29,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 30,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 31,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 32,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 33,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670351,
+        "tile": 34,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670353,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 1,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045670356,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 2,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045670357,
+        "tile": 2,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 3,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045670359,
+        "tile": 3,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 4,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045670948,
+        "tile": 3,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77789,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670951,
+        "tile": 2,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77788,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045670952,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77790,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045671255,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77798,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045674962,
+        "tile": 3,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77789,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045674965,
+        "tile": 2,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77788,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045674966,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77790,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675267,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77798,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675361,
+        "tile": 3,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675362,
+        "tile": 2,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675364,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675365,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675367,
+        "tile": 4,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 5,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045675369,
+        "tile": 5,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 6,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045675370,
+        "tile": 6,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 7,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045675371,
+        "tile": 7,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 8,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045675979,
+        "tile": 7,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77961,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675980,
+        "tile": 6,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77960,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045675982,
+        "tile": 4,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77962,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045676328,
+        "tile": 5,
+        "attempt": 1,
+        "state": "started",
+        "pid": 77975,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045677324,
+        "tile": 5,
+        "attempt": 1,
+        "state": "signal-15",
+        "pid": 77975,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045677372,
+        "tile": 5,
+        "attempt": 1,
+        "state": "killed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045677372,
+        "tile": 5,
+        "attempt": 1,
+        "state": "requeued",
+        "pid": 0,
+        "dispatch_sequence": 68,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045678990,
+        "tile": 6,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77960,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045678990,
+        "tile": 7,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77961,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045678991,
+        "tile": 4,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 77962,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045679378,
+        "tile": 6,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045679380,
+        "tile": 7,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045679381,
+        "tile": 4,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045679386,
+        "tile": 8,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 11,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045679387,
+        "tile": 9,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 12,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045680021,
+        "tile": 9,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78294,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045680026,
+        "tile": 8,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78295,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045680399,
+        "tile": 10,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 13,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045680433,
+        "tile": 10,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78317,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045681416,
+        "tile": 11,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 14,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045682050,
+        "tile": 11,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78428,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684042,
+        "tile": 9,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78294,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684053,
+        "tile": 8,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78295,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684454,
+        "tile": 10,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78317,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684473,
+        "tile": 9,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684475,
+        "tile": 8,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045684479,
+        "tile": 12,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 15,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045684480,
+        "tile": 13,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 16,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045685068,
+        "tile": 11,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78428,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045685072,
+        "tile": 13,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78584,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045685075,
+        "tile": 12,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78585,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045685483,
+        "tile": 10,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045685484,
+        "tile": 11,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045685486,
+        "tile": 14,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 17,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045685487,
+        "tile": 15,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 18,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045685526,
+        "tile": 15,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78607,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045686116,
+        "tile": 14,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78644,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689083,
+        "tile": 13,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78584,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689087,
+        "tile": 12,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78585,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689133,
+        "tile": 14,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78644,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689490,
+        "tile": 13,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689492,
+        "tile": 12,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689493,
+        "tile": 14,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045689496,
+        "tile": 16,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 19,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045689497,
+        "tile": 17,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 20,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045689498,
+        "tile": 18,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 21,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045689550,
+        "tile": 15,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78607,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045690143,
+        "tile": 17,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78956,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045690151,
+        "tile": 18,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78959,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045690191,
+        "tile": 16,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78961,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045690506,
+        "tile": 15,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045690507,
+        "tile": 19,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 22,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045690662,
+        "tile": 19,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78986,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694169,
+        "tile": 17,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78956,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694170,
+        "tile": 18,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78959,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694204,
+        "tile": 16,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78961,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694511,
+        "tile": 17,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694513,
+        "tile": 18,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694515,
+        "tile": 16,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045694518,
+        "tile": 20,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 23,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045694520,
+        "tile": 21,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 24,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045694521,
+        "tile": 22,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 25,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045694673,
+        "tile": 19,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78986,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045695183,
+        "tile": 22,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79259,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045695183,
+        "tile": 21,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79260,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045695237,
+        "tile": 20,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79261,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045695523,
+        "tile": 19,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045695524,
+        "tile": 23,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 26,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045695693,
+        "tile": 23,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79300,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699208,
+        "tile": 21,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79260,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699212,
+        "tile": 22,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79259,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699253,
+        "tile": 20,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79261,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699536,
+        "tile": 21,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699537,
+        "tile": 22,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699539,
+        "tile": 20,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045699541,
+        "tile": 24,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 27,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045699543,
+        "tile": 25,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 28,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045699544,
+        "tile": 26,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 29,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045699711,
+        "tile": 23,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79300,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045700234,
+        "tile": 26,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79630,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045700236,
+        "tile": 25,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79631,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045700295,
+        "tile": 24,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79635,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045700581,
+        "tile": 23,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045700583,
+        "tile": 27,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 30,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045700733,
+        "tile": 27,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79652,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704244,
+        "tile": 26,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79630,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704245,
+        "tile": 25,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79631,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704304,
+        "tile": 24,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79635,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704587,
+        "tile": 26,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704589,
+        "tile": 25,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704592,
+        "tile": 24,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045704597,
+        "tile": 28,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 31,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045704599,
+        "tile": 29,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 32,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045704600,
+        "tile": 30,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 33,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045704756,
+        "tile": 27,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79652,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045705271,
+        "tile": 30,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79919,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045705273,
+        "tile": 29,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79920,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045705325,
+        "tile": 28,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79924,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045705624,
+        "tile": 27,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045705626,
+        "tile": 31,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 34,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045705802,
+        "tile": 31,
+        "attempt": 1,
+        "state": "started",
+        "pid": 79949,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709290,
+        "tile": 29,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79920,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709292,
+        "tile": 30,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79919,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709346,
+        "tile": 28,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79924,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709629,
+        "tile": 29,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709630,
+        "tile": 30,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709631,
+        "tile": 28,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045709634,
+        "tile": 32,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 35,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045709635,
+        "tile": 33,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 36,
+        "worker": "image-render-2"
+      },
+      {
+        "time_ms": 1797045709636,
+        "tile": 34,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 37,
+        "worker": "image-render-3"
+      },
+      {
+        "time_ms": 1797045709827,
+        "tile": 31,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 79949,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045710317,
+        "tile": 34,
+        "attempt": 1,
+        "state": "started",
+        "pid": 80293,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045710318,
+        "tile": 33,
+        "attempt": 1,
+        "state": "started",
+        "pid": 80294,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045710400,
+        "tile": 32,
+        "attempt": 1,
+        "state": "started",
+        "pid": 80298,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045710643,
+        "tile": 31,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714337,
+        "tile": 33,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 80294,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714339,
+        "tile": 34,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 80293,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714424,
+        "tile": 32,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 80298,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714745,
+        "tile": 33,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714748,
+        "tile": 34,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045714750,
+        "tile": 32,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045729094,
+        "tile": 5,
+        "attempt": 2,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 68,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045729726,
+        "tile": 5,
+        "attempt": 2,
+        "state": "started",
+        "pid": 81194,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045733730,
+        "tile": 5,
+        "attempt": 2,
+        "state": "exit-0",
+        "pid": 81194,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045734141,
+        "tile": 5,
+        "attempt": 2,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ],
+    "urgent_events": [
+      {
+        "time_ms": 1797045676371,
+        "tile": 0,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 66,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045676371,
+        "tile": 1,
+        "attempt": 0,
+        "state": "queued",
+        "pid": 0,
+        "dispatch_sequence": 67,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045677374,
+        "tile": 0,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 9,
+        "worker": "image-render-1"
+      },
+      {
+        "time_ms": 1797045678387,
+        "tile": 0,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78160,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045679385,
+        "tile": 1,
+        "attempt": 1,
+        "state": "dispatched",
+        "pid": 0,
+        "dispatch_sequence": 10,
+        "worker": "image-render-0"
+      },
+      {
+        "time_ms": 1797045679392,
+        "tile": 0,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78160,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045680022,
+        "tile": 1,
+        "attempt": 1,
+        "state": "started",
+        "pid": 78293,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045680392,
+        "tile": 0,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045681018,
+        "tile": 1,
+        "attempt": 1,
+        "state": "exit-0",
+        "pid": 78293,
+        "dispatch_sequence": 0,
+        "worker": null
+      },
+      {
+        "time_ms": 1797045681410,
+        "tile": 1,
+        "attempt": 1,
+        "state": "committed",
+        "pid": 0,
+        "dispatch_sequence": 0,
+        "worker": null
+      }
+    ]
+  },
+  "admission_loss": [
+    {
+      "boundary": "before_native_registration",
+      "initial_http_status": 500,
+      "retry_http_status": 201,
+      "mirror_job_count": 2,
+      "native_user_jobs": 1,
+      "orphan_keys": 1
+    },
+    {
+      "boundary": "after_native_registration",
+      "initial_http_status": 500,
+      "retry_http_status": 201,
+      "mirror_job_count": 2,
+      "native_user_jobs": 2,
+      "orphan_keys": 0
+    }
+  ],
+  "lru_trace": {
+    "sequence": "AABACABACABDDDCA",
+    "block_bytes": 4096,
+    "runs": [
+      {
+        "capacity": 0,
+        "accesses": 16,
+        "hits": 0,
+        "data_preads": 16,
+        "metadata_preads": 4,
+        "crc32": 3474718132,
+        "image_preads_strace": 20,
+        "hit_percent": 0.0
+      },
+      {
+        "capacity": 1,
+        "accesses": 16,
+        "hits": 3,
+        "data_preads": 13,
+        "metadata_preads": 4,
+        "crc32": 3474718132,
+        "image_preads_strace": 17,
+        "hit_percent": 18.75
+      },
+      {
+        "capacity": 2,
+        "accesses": 16,
+        "hits": 7,
+        "data_preads": 9,
+        "metadata_preads": 4,
+        "crc32": 3474718132,
+        "image_preads_strace": 13,
+        "hit_percent": 43.75
+      },
+      {
+        "capacity": 4,
+        "accesses": 16,
+        "hits": 12,
+        "data_preads": 4,
+        "metadata_preads": 4,
+        "crc32": 3474718132,
+        "image_preads_strace": 8,
+        "hit_percent": 75.0
+      }
+    ]
+  },
+  "scheduler": {
+    "workers": 4,
+    "block_side": 64,
+    "delay_ms": 0,
+    "normal_size": [
+      194,
+      194
+    ],
+    "high_size": [
+      190,
+      190
+    ],
+    "samples": [
+      {
+        "round": 1,
+        "policy": "priority",
+        "high_first_dispatch_ms": 1379,
+        "normal_completion_ms": 16232,
+        "arrival_gap_ms": 1413,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 1,
+        "policy": "fifo",
+        "high_first_dispatch_ms": 8122,
+        "normal_completion_ms": 9589,
+        "arrival_gap_ms": 1487,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 1,
+        "policy": "weighted",
+        "high_first_dispatch_ms": 1379,
+        "normal_completion_ms": 16179,
+        "arrival_gap_ms": 1421,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 2,
+        "policy": "fifo",
+        "high_first_dispatch_ms": 8214,
+        "normal_completion_ms": 9690,
+        "arrival_gap_ms": 1502,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 2,
+        "policy": "weighted",
+        "high_first_dispatch_ms": 1321,
+        "normal_completion_ms": 16076,
+        "arrival_gap_ms": 1370,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 2,
+        "policy": "priority",
+        "high_first_dispatch_ms": 1311,
+        "normal_completion_ms": 15903,
+        "arrival_gap_ms": 1358,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 3,
+        "policy": "weighted",
+        "high_first_dispatch_ms": 1290,
+        "normal_completion_ms": 15968,
+        "arrival_gap_ms": 1410,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 3,
+        "policy": "priority",
+        "high_first_dispatch_ms": 1335,
+        "normal_completion_ms": 15880,
+        "arrival_gap_ms": 1411,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      },
+      {
+        "round": 3,
+        "policy": "fifo",
+        "high_first_dispatch_ms": 7963,
+        "normal_completion_ms": 9285,
+        "arrival_gap_ms": 1345,
+        "dispatch_order": [
+          [
+            "normal",
+            0
+          ],
+          [
+            "normal",
+            1
+          ],
+          [
+            "normal",
+            2
+          ],
+          [
+            "normal",
+            3
+          ],
+          [
+            "normal",
+            4
+          ],
+          [
+            "normal",
+            5
+          ],
+          [
+            "normal",
+            6
+          ],
+          [
+            "normal",
+            7
+          ],
+          [
+            "normal",
+            8
+          ],
+          [
+            "normal",
+            9
+          ],
+          [
+            "normal",
+            10
+          ],
+          [
+            "normal",
+            11
+          ],
+          [
+            "normal",
+            12
+          ],
+          [
+            "normal",
+            13
+          ],
+          [
+            "normal",
+            14
+          ],
+          [
+            "normal",
+            15
+          ],
+          [
+            "high",
+            0
+          ],
+          [
+            "high",
+            1
+          ],
+          [
+            "high",
+            2
+          ],
+          [
+            "high",
+            3
+          ],
+          [
+            "high",
+            4
+          ],
+          [
+            "high",
+            5
+          ],
+          [
+            "high",
+            6
+          ],
+          [
+            "high",
+            7
+          ],
+          [
+            "high",
+            8
+          ]
+        ],
+        "images": {
+          "normal": {
+            "different_pixels": 0,
+            "sha256": "ea8faea66e2e287729c65d2b734ced3809b75cf1fc591aa07ee4e4f48cf94f9f"
+          },
+          "high": {
+            "different_pixels": 0,
+            "sha256": "76650e3d3d4b9049e80762716a1efd256a4dba388d95775c1cb175ab37ddd75e"
+          }
+        }
+      }
+    ],
+    "summary": {
+      "priority": {
+        "high_first_dispatch_ms": {
+          "mean": 1341.6666666666667,
+          "median": 1335
+        },
+        "normal_completion_ms": {
+          "mean": 16005,
+          "median": 15903
+        }
+      },
+      "fifo": {
+        "high_first_dispatch_ms": {
+          "mean": 8099.666666666667,
+          "median": 8122
+        },
+        "normal_completion_ms": {
+          "mean": 9521.333333333334,
+          "median": 9589
+        }
+      },
+      "weighted": {
+        "high_first_dispatch_ms": {
+          "mean": 1330,
+          "median": 1321
+        },
+        "normal_completion_ms": {
+          "mean": 16074.333333333334,
+          "median": 16076
+        }
+      }
+    }
+  },
+  "drain": {
+    "checks": {
+      "unique_jobs": true,
+      "attempt_tables": true,
+      "all_done": true,
+      "pixels": true,
+      "exactly_once": true,
+      "isolated_retries": true,
+      "peer_progress": true,
+      "queue_empty": true,
+      "children_reaped": true,
+      "disk_reclaimed": true
+    },
+    "load_elapsed_s": 128.77,
+    "jobs": 24,
+    "done": 24,
+    "by_owner": {
+      "alice": 12,
+      "bob": 12
+    },
+    "by_priority": {
+      "normal": 13,
+      "high": 11
+    },
+    "pixels_checked": 386796,
+    "wrong_pixels": 0,
+    "tiles_checked": 183,
+    "commits": 183,
+    "duplicates": 0,
+    "missing": 0,
+    "requeues": 2,
+    "recovery": {
+      "key": "9396ea72e83b48cc972961c4609d83e5",
+      "tile": 0,
+      "events": [
+        {
+          "time_ms": 1797045466743,
+          "tile": 0,
+          "attempt": 0,
+          "state": "queued",
+          "pid": 0,
+          "dispatch_sequence": 1,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045466939,
+          "tile": 0,
+          "attempt": 1,
+          "state": "dispatched",
+          "pid": 0,
+          "dispatch_sequence": 1,
+          "worker": "image-render-0"
+        },
+        {
+          "time_ms": 1797045467822,
+          "tile": 0,
+          "attempt": 1,
+          "state": "started",
+          "pid": 41929,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045468818,
+          "tile": 0,
+          "attempt": 1,
+          "state": "signal-15",
+          "pid": 41929,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045469044,
+          "tile": 0,
+          "attempt": 1,
+          "state": "killed",
+          "pid": 0,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045469070,
+          "tile": 0,
+          "attempt": 1,
+          "state": "requeued",
+          "pid": 0,
+          "dispatch_sequence": 14,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045486585,
+          "tile": 0,
+          "attempt": 2,
+          "state": "dispatched",
+          "pid": 0,
+          "dispatch_sequence": 14,
+          "worker": "image-render-0"
+        },
+        {
+          "time_ms": 1797045486728,
+          "tile": 0,
+          "attempt": 2,
+          "state": "started",
+          "pid": 47543,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045487726,
+          "tile": 0,
+          "attempt": 2,
+          "state": "signal-15",
+          "pid": 47543,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045489048,
+          "tile": 0,
+          "attempt": 2,
+          "state": "killed",
+          "pid": 0,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045489140,
+          "tile": 0,
+          "attempt": 2,
+          "state": "requeued",
+          "pid": 0,
+          "dispatch_sequence": 34,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045498656,
+          "tile": 0,
+          "attempt": 3,
+          "state": "dispatched",
+          "pid": 0,
+          "dispatch_sequence": 34,
+          "worker": "image-render-3"
+        },
+        {
+          "time_ms": 1797045498719,
+          "tile": 0,
+          "attempt": 3,
+          "state": "started",
+          "pid": 49094,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045505449,
+          "tile": 0,
+          "attempt": 3,
+          "state": "exit-0",
+          "pid": 49094,
+          "dispatch_sequence": 0,
+          "worker": null
+        },
+        {
+          "time_ms": 1797045506796,
+          "tile": 0,
+          "attempt": 3,
+          "state": "committed",
+          "pid": 0,
+          "dispatch_sequence": 0,
+          "worker": null
+        }
+      ],
+      "pids": [
+        41929,
+        47543,
+        49094
+      ],
+      "valid_chain": true,
+      "peer_progress": [
+        {
+          "index": 1,
+          "key": "a6ed647d948f486f949f54f99cc3aed4",
+          "commits": 1,
+          "first_ms": 1797045471141,
+          "last_ms": 1797045471141,
+          "finished_before_target": true
+        },
+        {
+          "index": 2,
+          "key": "f1709ae789aa487180e0fa6329467980",
+          "commits": 1,
+          "first_ms": 1797045491292,
+          "last_ms": 1797045491292,
+          "finished_before_target": true
+        },
+        {
+          "index": 3,
+          "key": "72e4d619e09540a8a041dbe9528f44db",
+          "commits": 9,
+          "first_ms": 1797045491325,
+          "last_ms": 1797045496305,
+          "finished_before_target": true
+        },
+        {
+          "index": 4,
+          "key": "a02ed0c1afb64aa3bae7b930d3beed53",
+          "commits": 9,
+          "first_ms": 1797045496175,
+          "last_ms": 1797045500792,
+          "finished_before_target": true
+        },
+        {
+          "index": 7,
+          "key": "88b374955b464f60946373f80a8ce465",
+          "commits": 6,
+          "first_ms": 1797045503302,
+          "last_ms": 1797045505495,
+          "finished_before_target": false
+        }
+      ],
+      "windows_after_failures": [
+        {
+          "failed_attempt": 1,
+          "duration_ms": 18908,
+          "completed_peer_indices": [
+            1
+          ],
+          "first_peer_completion_ms": 2323
+        },
+        {
+          "failed_attempt": 2,
+          "duration_ms": 19070,
+          "completed_peer_indices": [
+            2,
+            3,
+            4
+          ],
+          "first_peer_completion_ms": 3566
+        }
+      ]
+    },
+    "ready_after_drain": 0,
+    "resource_samples": 27,
+    "native_resources": {
+      "processes": {
+        "baseline_range": [
+          5,
+          5
+        ],
+        "peak_sampled": 9,
+        "settled_range": [
+          5,
+          5
+        ],
+        "median_change": 0,
+        "settled_median_at_or_below_baseline_max": true
+      },
+      "workers": {
+        "baseline_range": [
+          0,
+          0
+        ],
+        "peak_sampled": 4,
+        "settled_range": [
+          0,
+          0
+        ],
+        "median_change": 0,
+        "settled_median_at_or_below_baseline_max": true
+      },
+      "zombies": {
+        "baseline_range": [
+          0,
+          0
+        ],
+        "peak_sampled": 3,
+        "settled_range": [
+          0,
+          0
+        ],
+        "median_change": 0,
+        "settled_median_at_or_below_baseline_max": true
+      },
+      "fds": {
+        "baseline_range": [
+          18,
+          18
+        ],
+        "peak_sampled": 43,
+        "settled_range": [
+          18,
+          20
+        ],
+        "median_change": 0,
+        "settled_median_at_or_below_baseline_max": true
+      },
+      "rss_kib": {
+        "baseline_range": [
+          87688,
+          87700
+        ],
+        "peak_sampled": 110852,
+        "settled_range": [
+          98820,
+          98820
+        ],
+        "median_change": 11124,
+        "settled_median_at_or_below_baseline_max": false
+      }
+    },
+    "samples_with_unreadable_child_fds": 9,
+    "free_image_blocks": {
+      "initial_free_blocks": 2275,
+      "retained_free_blocks": 1249,
+      "copy_free_blocks_after_cleanup": 2275
+    }
+  },
+  "browser_cards": [
+    {
+      "workers": 1,
+      "ordinaryCards": 1,
+      "adminCards": 1
+    },
+    {
+      "workers": 2,
+      "ordinaryCards": 2,
+      "adminCards": 2
+    },
+    {
+      "workers": 4,
+      "ordinaryCards": 4,
+      "adminCards": 4
+    },
+    {
+      "workers": 8,
+      "ordinaryCards": 8,
+      "adminCards": 8
+    }
+  ],
+  "open_loop_short": {
+    "settings": {
+      "rates": [
+        1.0,
+        3.0
+      ],
+      "stage_seconds": 5.0,
+      "rounds": 2,
+      "workers": 4
+    },
+    "saturation": {
+      "fifo": {
+        "status": "inconclusive",
+        "jobs_per_second_interval": null,
+        "per_round_brackets": [
+          null,
+          null
+        ]
+      },
+      "priority": {
+        "status": "inconclusive",
+        "jobs_per_second_interval": null,
+        "per_round_brackets": [
+          null,
+          null
+        ]
+      }
+    },
+    "trials": [
+      {
+        "round": 1,
+        "policy": "fifo",
+        "ok": true,
+        "jobs": 20,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 1.0,
+            "classification": "inconclusive",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 5000.0,
+              "planned": 5,
+              "sent": 5,
+              "admitted": 5,
+              "verified": 3,
+              "offered_jobs_s": 1.0,
+              "verified_jobs_s": 0.6,
+              "verified_mpix_s": 0.002457,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 2,
+              "pending_drift_jobs_s": 0.4,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 0
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 2500.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 0,
+                "offered_jobs_s": 1.2,
+                "verified_jobs_s": 0.0,
+                "verified_mpix_s": 0.0,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 1.2,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              },
+              {
+                "begin_ms": 2500.0,
+                "end_ms": 5000.0,
+                "planned": 2,
+                "sent": 2,
+                "admitted": 2,
+                "verified": 3,
+                "offered_jobs_s": 0.8,
+                "verified_jobs_s": 1.2,
+                "verified_mpix_s": 0.004914,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 2,
+                "pending_drift_jobs_s": -0.4,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 5000.0,
+              "end_ms": 10000.0,
+              "planned": 15,
+              "sent": 15,
+              "admitted": 15,
+              "verified": 5,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 1.0,
+              "verified_mpix_s": 0.004095,
+              "validation_failures": 0,
+              "pending_http_start": 2,
+              "pending_http_end": 12,
+              "pending_drift_jobs_s": 2.0,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 18
+            },
+            "windows": [
+              {
+                "begin_ms": 5000.0,
+                "end_ms": 7500.0,
+                "planned": 8,
+                "sent": 8,
+                "admitted": 8,
+                "verified": 2,
+                "offered_jobs_s": 3.2,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 2,
+                "pending_http_end": 8,
+                "pending_drift_jobs_s": 2.4,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 10
+              },
+              {
+                "begin_ms": 7500.0,
+                "end_ms": 10000.0,
+                "planned": 7,
+                "sent": 7,
+                "admitted": 7,
+                "verified": 3,
+                "offered_jobs_s": 2.8,
+                "verified_jobs_s": 1.2,
+                "verified_mpix_s": 0.004914,
+                "validation_failures": 0,
+                "pending_http_start": 8,
+                "pending_http_end": 12,
+                "pending_drift_jobs_s": 1.6,
+                "ready_tiles_start": 10,
+                "ready_tiles_end": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "policy": "priority",
+        "ok": true,
+        "jobs": 20,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 1.0,
+            "classification": "inconclusive",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 5000.0,
+              "planned": 5,
+              "sent": 5,
+              "admitted": 5,
+              "verified": 2,
+              "offered_jobs_s": 1.0,
+              "verified_jobs_s": 0.4,
+              "verified_mpix_s": 0.001638,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 3,
+              "pending_drift_jobs_s": 0.6,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 2
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 2500.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 0,
+                "offered_jobs_s": 1.2,
+                "verified_jobs_s": 0.0,
+                "verified_mpix_s": 0.0,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 1.2,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 2
+              },
+              {
+                "begin_ms": 2500.0,
+                "end_ms": 5000.0,
+                "planned": 2,
+                "sent": 2,
+                "admitted": 2,
+                "verified": 2,
+                "offered_jobs_s": 0.8,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 2,
+                "ready_tiles_end": 2
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 5000.0,
+              "end_ms": 10000.0,
+              "planned": 15,
+              "sent": 15,
+              "admitted": 15,
+              "verified": 5,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 1.0,
+              "verified_mpix_s": 0.004095,
+              "validation_failures": 0,
+              "pending_http_start": 3,
+              "pending_http_end": 13,
+              "pending_drift_jobs_s": 2.0,
+              "ready_tiles_start": 2,
+              "ready_tiles_end": 18
+            },
+            "windows": [
+              {
+                "begin_ms": 5000.0,
+                "end_ms": 7500.0,
+                "planned": 8,
+                "sent": 8,
+                "admitted": 8,
+                "verified": 3,
+                "offered_jobs_s": 3.2,
+                "verified_jobs_s": 1.2,
+                "verified_mpix_s": 0.004914,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 8,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 2,
+                "ready_tiles_end": 10
+              },
+              {
+                "begin_ms": 7500.0,
+                "end_ms": 10000.0,
+                "planned": 7,
+                "sent": 7,
+                "admitted": 7,
+                "verified": 2,
+                "offered_jobs_s": 2.8,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 8,
+                "pending_http_end": 13,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 10,
+                "ready_tiles_end": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "policy": "priority",
+        "ok": true,
+        "jobs": 20,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 1.0,
+            "classification": "inconclusive",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 5000.0,
+              "planned": 5,
+              "sent": 5,
+              "admitted": 5,
+              "verified": 2,
+              "offered_jobs_s": 1.0,
+              "verified_jobs_s": 0.4,
+              "verified_mpix_s": 0.001638,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 3,
+              "pending_drift_jobs_s": 0.6,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 2
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 2500.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 0,
+                "offered_jobs_s": 1.2,
+                "verified_jobs_s": 0.0,
+                "verified_mpix_s": 0.0,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 1.2,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 2
+              },
+              {
+                "begin_ms": 2500.0,
+                "end_ms": 5000.0,
+                "planned": 2,
+                "sent": 2,
+                "admitted": 2,
+                "verified": 2,
+                "offered_jobs_s": 0.8,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 2,
+                "ready_tiles_end": 2
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 5000.0,
+              "end_ms": 10000.0,
+              "planned": 15,
+              "sent": 15,
+              "admitted": 15,
+              "verified": 5,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 1.0,
+              "verified_mpix_s": 0.004095,
+              "validation_failures": 0,
+              "pending_http_start": 3,
+              "pending_http_end": 13,
+              "pending_drift_jobs_s": 2.0,
+              "ready_tiles_start": 2,
+              "ready_tiles_end": 18
+            },
+            "windows": [
+              {
+                "begin_ms": 5000.0,
+                "end_ms": 7500.0,
+                "planned": 8,
+                "sent": 8,
+                "admitted": 8,
+                "verified": 3,
+                "offered_jobs_s": 3.2,
+                "verified_jobs_s": 1.2,
+                "verified_mpix_s": 0.004914,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 8,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 2,
+                "ready_tiles_end": 10
+              },
+              {
+                "begin_ms": 7500.0,
+                "end_ms": 10000.0,
+                "planned": 7,
+                "sent": 7,
+                "admitted": 7,
+                "verified": 2,
+                "offered_jobs_s": 2.8,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 8,
+                "pending_http_end": 13,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 10,
+                "ready_tiles_end": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "policy": "fifo",
+        "ok": true,
+        "jobs": 20,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 1.0,
+            "classification": "inconclusive",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 5000.0,
+              "planned": 5,
+              "sent": 5,
+              "admitted": 5,
+              "verified": 1,
+              "offered_jobs_s": 1.0,
+              "verified_jobs_s": 0.2,
+              "verified_mpix_s": 0.000819,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 4,
+              "pending_drift_jobs_s": 0.8,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 4
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 2500.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 0,
+                "offered_jobs_s": 1.2,
+                "verified_jobs_s": 0.0,
+                "verified_mpix_s": 0.0,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 3,
+                "pending_drift_jobs_s": 1.2,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 2
+              },
+              {
+                "begin_ms": 2500.0,
+                "end_ms": 5000.0,
+                "planned": 2,
+                "sent": 2,
+                "admitted": 2,
+                "verified": 1,
+                "offered_jobs_s": 0.8,
+                "verified_jobs_s": 0.4,
+                "verified_mpix_s": 0.001638,
+                "validation_failures": 0,
+                "pending_http_start": 3,
+                "pending_http_end": 4,
+                "pending_drift_jobs_s": 0.4,
+                "ready_tiles_start": 2,
+                "ready_tiles_end": 4
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 5000.0,
+              "end_ms": 10000.0,
+              "planned": 15,
+              "sent": 15,
+              "admitted": 15,
+              "verified": 5,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 1.0,
+              "verified_mpix_s": 0.004095,
+              "validation_failures": 0,
+              "pending_http_start": 4,
+              "pending_http_end": 14,
+              "pending_drift_jobs_s": 2.0,
+              "ready_tiles_start": 4,
+              "ready_tiles_end": 20
+            },
+            "windows": [
+              {
+                "begin_ms": 5000.0,
+                "end_ms": 7500.0,
+                "planned": 8,
+                "sent": 8,
+                "admitted": 8,
+                "verified": 3,
+                "offered_jobs_s": 3.2,
+                "verified_jobs_s": 1.2,
+                "verified_mpix_s": 0.004914,
+                "validation_failures": 0,
+                "pending_http_start": 4,
+                "pending_http_end": 9,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 4,
+                "ready_tiles_end": 12
+              },
+              {
+                "begin_ms": 7500.0,
+                "end_ms": 10000.0,
+                "planned": 7,
+                "sent": 7,
+                "admitted": 7,
+                "verified": 2,
+                "offered_jobs_s": 2.8,
+                "verified_jobs_s": 0.8,
+                "verified_mpix_s": 0.003276,
+                "validation_failures": 0,
+                "pending_http_start": 9,
+                "pending_http_end": 14,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 12,
+                "ready_tiles_end": 20
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "open_loop_long": {
+    "settings": {
+      "rates": [
+        0.5,
+        3.0
+      ],
+      "stage_seconds": 14.0,
+      "rounds": 2,
+      "workers": 4
+    },
+    "saturation": {
+      "fifo": {
+        "status": "observed_interval",
+        "jobs_per_second_interval": [
+          0.5,
+          3.0
+        ],
+        "per_round_brackets": [
+          [
+            0.5,
+            3.0
+          ],
+          [
+            0.5,
+            3.0
+          ]
+        ]
+      },
+      "priority": {
+        "status": "observed_interval",
+        "jobs_per_second_interval": [
+          0.5,
+          3.0
+        ],
+        "per_round_brackets": [
+          [
+            0.5,
+            3.0
+          ],
+          [
+            0.5,
+            3.0
+          ]
+        ]
+      }
+    },
+    "trials": [
+      {
+        "round": 1,
+        "policy": "fifo",
+        "ok": true,
+        "jobs": 49,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 0.5,
+            "classification": "kept_up",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 14000.0,
+              "planned": 7,
+              "sent": 7,
+              "admitted": 7,
+              "verified": 6,
+              "offered_jobs_s": 0.5,
+              "verified_jobs_s": 0.42857142857142855,
+              "verified_mpix_s": 0.001755,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 1,
+              "pending_drift_jobs_s": 0.07142857142857142,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 0
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 7000.0,
+                "planned": 4,
+                "sent": 4,
+                "admitted": 4,
+                "verified": 3,
+                "offered_jobs_s": 0.5714285714285714,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.14285714285714285,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              },
+              {
+                "begin_ms": 7000.0,
+                "end_ms": 14000.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 3,
+                "offered_jobs_s": 0.42857142857142855,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 14000.0,
+              "end_ms": 28000.0,
+              "planned": 42,
+              "sent": 42,
+              "admitted": 42,
+              "verified": 13,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 0.9285714285714286,
+              "verified_mpix_s": 0.0038025,
+              "validation_failures": 0,
+              "pending_http_start": 1,
+              "pending_http_end": 30,
+              "pending_drift_jobs_s": 2.0714285714285716,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 54
+            },
+            "windows": [
+              {
+                "begin_ms": 14000.0,
+                "end_ms": 21000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 6,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 0.8571428571428571,
+                "verified_mpix_s": 0.00351,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 16,
+                "pending_drift_jobs_s": 2.142857142857143,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 26
+              },
+              {
+                "begin_ms": 21000.0,
+                "end_ms": 28000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 7,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 1.0,
+                "verified_mpix_s": 0.004095,
+                "validation_failures": 0,
+                "pending_http_start": 16,
+                "pending_http_end": 30,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 26,
+                "ready_tiles_end": 54
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "policy": "priority",
+        "ok": true,
+        "jobs": 49,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 0.5,
+            "classification": "kept_up",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 14000.0,
+              "planned": 7,
+              "sent": 7,
+              "admitted": 7,
+              "verified": 6,
+              "offered_jobs_s": 0.5,
+              "verified_jobs_s": 0.42857142857142855,
+              "verified_mpix_s": 0.001755,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 1,
+              "pending_drift_jobs_s": 0.07142857142857142,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 0
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 7000.0,
+                "planned": 4,
+                "sent": 4,
+                "admitted": 4,
+                "verified": 3,
+                "offered_jobs_s": 0.5714285714285714,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.14285714285714285,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              },
+              {
+                "begin_ms": 7000.0,
+                "end_ms": 14000.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 3,
+                "offered_jobs_s": 0.42857142857142855,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 14000.0,
+              "end_ms": 28000.0,
+              "planned": 42,
+              "sent": 42,
+              "admitted": 42,
+              "verified": 13,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 0.9285714285714286,
+              "verified_mpix_s": 0.0038025,
+              "validation_failures": 0,
+              "pending_http_start": 1,
+              "pending_http_end": 30,
+              "pending_drift_jobs_s": 2.0714285714285716,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 56
+            },
+            "windows": [
+              {
+                "begin_ms": 14000.0,
+                "end_ms": 21000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 7,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 1.0,
+                "verified_mpix_s": 0.004095,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 15,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 24
+              },
+              {
+                "begin_ms": 21000.0,
+                "end_ms": 28000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 6,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 0.8571428571428571,
+                "verified_mpix_s": 0.00351,
+                "validation_failures": 0,
+                "pending_http_start": 15,
+                "pending_http_end": 30,
+                "pending_drift_jobs_s": 2.142857142857143,
+                "ready_tiles_start": 24,
+                "ready_tiles_end": 56
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "policy": "priority",
+        "ok": true,
+        "jobs": 49,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 0.5,
+            "classification": "kept_up",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 14000.0,
+              "planned": 7,
+              "sent": 7,
+              "admitted": 7,
+              "verified": 6,
+              "offered_jobs_s": 0.5,
+              "verified_jobs_s": 0.42857142857142855,
+              "verified_mpix_s": 0.001755,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 1,
+              "pending_drift_jobs_s": 0.07142857142857142,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 0
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 7000.0,
+                "planned": 4,
+                "sent": 4,
+                "admitted": 4,
+                "verified": 3,
+                "offered_jobs_s": 0.5714285714285714,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.14285714285714285,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              },
+              {
+                "begin_ms": 7000.0,
+                "end_ms": 14000.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 3,
+                "offered_jobs_s": 0.42857142857142855,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 14000.0,
+              "end_ms": 28000.0,
+              "planned": 42,
+              "sent": 42,
+              "admitted": 42,
+              "verified": 13,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 0.9285714285714286,
+              "verified_mpix_s": 0.0038025,
+              "validation_failures": 0,
+              "pending_http_start": 1,
+              "pending_http_end": 30,
+              "pending_drift_jobs_s": 2.0714285714285716,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 56
+            },
+            "windows": [
+              {
+                "begin_ms": 14000.0,
+                "end_ms": 21000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 7,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 1.0,
+                "verified_mpix_s": 0.004095,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 15,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 24
+              },
+              {
+                "begin_ms": 21000.0,
+                "end_ms": 28000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 6,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 0.8571428571428571,
+                "verified_mpix_s": 0.00351,
+                "validation_failures": 0,
+                "pending_http_start": 15,
+                "pending_http_end": 30,
+                "pending_drift_jobs_s": 2.142857142857143,
+                "ready_tiles_start": 24,
+                "ready_tiles_end": 56
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "policy": "fifo",
+        "ok": true,
+        "jobs": 49,
+        "stages": [
+          {
+            "stage": 1,
+            "target_jobs_s": 0.5,
+            "classification": "kept_up",
+            "total": {
+              "begin_ms": 0.0,
+              "end_ms": 14000.0,
+              "planned": 7,
+              "sent": 7,
+              "admitted": 7,
+              "verified": 6,
+              "offered_jobs_s": 0.5,
+              "verified_jobs_s": 0.42857142857142855,
+              "verified_mpix_s": 0.001755,
+              "validation_failures": 0,
+              "pending_http_start": 0,
+              "pending_http_end": 1,
+              "pending_drift_jobs_s": 0.07142857142857142,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 0
+            },
+            "windows": [
+              {
+                "begin_ms": 0.0,
+                "end_ms": 7000.0,
+                "planned": 4,
+                "sent": 4,
+                "admitted": 4,
+                "verified": 3,
+                "offered_jobs_s": 0.5714285714285714,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 0,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.14285714285714285,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              },
+              {
+                "begin_ms": 7000.0,
+                "end_ms": 14000.0,
+                "planned": 3,
+                "sent": 3,
+                "admitted": 3,
+                "verified": 3,
+                "offered_jobs_s": 0.42857142857142855,
+                "verified_jobs_s": 0.42857142857142855,
+                "verified_mpix_s": 0.001755,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 1,
+                "pending_drift_jobs_s": 0.0,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 0
+              }
+            ]
+          },
+          {
+            "stage": 2,
+            "target_jobs_s": 3.0,
+            "classification": "growing",
+            "total": {
+              "begin_ms": 14000.0,
+              "end_ms": 28000.0,
+              "planned": 42,
+              "sent": 42,
+              "admitted": 42,
+              "verified": 12,
+              "offered_jobs_s": 3.0,
+              "verified_jobs_s": 0.8571428571428571,
+              "verified_mpix_s": 0.00351,
+              "validation_failures": 0,
+              "pending_http_start": 1,
+              "pending_http_end": 31,
+              "pending_drift_jobs_s": 2.142857142857143,
+              "ready_tiles_start": 0,
+              "ready_tiles_end": 56
+            },
+            "windows": [
+              {
+                "begin_ms": 14000.0,
+                "end_ms": 21000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 5,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 0.7142857142857143,
+                "verified_mpix_s": 0.002925,
+                "validation_failures": 0,
+                "pending_http_start": 1,
+                "pending_http_end": 17,
+                "pending_drift_jobs_s": 2.2857142857142856,
+                "ready_tiles_start": 0,
+                "ready_tiles_end": 26
+              },
+              {
+                "begin_ms": 21000.0,
+                "end_ms": 28000.0,
+                "planned": 21,
+                "sent": 21,
+                "admitted": 21,
+                "verified": 7,
+                "offered_jobs_s": 3.0,
+                "verified_jobs_s": 1.0,
+                "verified_mpix_s": 0.004095,
+                "validation_failures": 0,
+                "pending_http_start": 17,
+                "pending_http_end": 31,
+                "pending_drift_jobs_s": 2.0,
+                "ready_tiles_start": 26,
+                "ready_tiles_end": 56
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "image_cache": [
+    {
+      "capacity": 0,
+      "round": 1,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 0,
+        "data_preads": 924,
+        "metadata_preads": 124,
+        "capacities": [
+          0
+        ],
+        "cache_hit_rate": 0.0
+      },
+      "wall_ms": 4856
+    },
+    {
+      "capacity": 1,
+      "round": 1,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          1
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4771
+    },
+    {
+      "capacity": 2,
+      "round": 1,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          2
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4960
+    },
+    {
+      "capacity": 4,
+      "round": 1,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          4
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4702
+    },
+    {
+      "capacity": 1,
+      "round": 2,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          1
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4650
+    },
+    {
+      "capacity": 2,
+      "round": 2,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          2
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4777
+    },
+    {
+      "capacity": 4,
+      "round": 2,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 505,
+        "data_preads": 419,
+        "metadata_preads": 124,
+        "capacities": [
+          4
+        ],
+        "cache_hit_rate": 0.5465367965367965
+      },
+      "wall_ms": 4880
+    },
+    {
+      "capacity": 0,
+      "round": 2,
+      "ok": true,
+      "io": {
+        "cache_accesses": 924,
+        "cache_hits": 0,
+        "data_preads": 924,
+        "metadata_preads": 124,
+        "capacities": [
+          0
+        ],
+        "cache_hit_rate": 0.0
+      },
+      "wall_ms": 4681
+    }
+  ],
+  "codec_acceptance": [
+    "png gaussian: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "png gray: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "png invert: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "png median: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "png sobel: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "jpg gaussian: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "jpg gray: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "jpg invert: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "jpg median: 9 tiles, last 2x22, 0/19500 differing pixels",
+    "jpg sobel: 9 tiles, last 2x22, 0/19500 differing pixels"
+  ],
+  "crash_acceptance": [
+    "PASS crash computing: checkpoint=[0, 1, 2, 3], recomputed=[4, 5, 6, 7, 8], 9 counted, 0/19500 differing pixels",
+    "PASS crash before-confirm: checkpoint=[0, 1, 2, 3, 4, 5, 6, 7], recomputed=[8], 9 counted, 0/19500 differing pixels",
+    "PASS crash before-stitch: checkpoint=[0, 1, 2, 3, 4, 5, 6, 7, 8], recomputed=[], 9 counted, 0/19500 differing pixels"
+  ]
+}

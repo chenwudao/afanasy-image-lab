@@ -86,8 +86,8 @@ int main(int argc, char *argv[])
 	if( ENV.isHelpMode()) return 0;
 	if (const char *policy = std::getenv("IMAGE_LAB_SCHEDULER")) {
 		const std::string value(policy);
-		if (value != "priority" && value != "fifo") {
-			AF_ERR << "IMAGE_LAB_SCHEDULER must be priority or fifo";
+		if (value != "priority" && value != "fifo" && value != "weighted") {
+			AF_ERR << "IMAGE_LAB_SCHEDULER must be priority, fifo or weighted";
 			return 1;
 		}
 	}

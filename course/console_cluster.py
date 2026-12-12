@@ -23,7 +23,11 @@ def main():
     parser.add_argument("--native-port",type=int,default=51000)
     parser.add_argument("--workers", type=int, default=4,
                         help="number of one-task render slots (default: 4 for the course demonstration)")
+    parser.add_argument("--scheduler", choices=("priority", "fifo", "weighted"),
+                        default=os.environ.get("IMAGE_LAB_SCHEDULER", "priority"),
+                        help="strict priority (default), global FIFO or 3:1 weighted round robin")
     args=parser.parse_args()
+    os.environ["IMAGE_LAB_SCHEDULER"] = args.scheduler
     if args.workers < 1:
         parser.error("--workers must be positive")
     if args.port==args.native_port:
@@ -72,7 +76,7 @@ def main():
         for n in range(args.workers):
             launch(["afrender"],f"image-render-{n}")
         launch([sys.executable,str(root/"course/web.py"),"serve","--port",str(args.port)],"image-web")
-        print(f"Afanasy Image Lab: http://127.0.0.1:{args.port}",flush=True)
+        print(f"Afanasy Image Lab: http://127.0.0.1:{args.port}  scheduler={args.scheduler}",flush=True)
         while all(p.poll() is None for p in processes):
             time.sleep(1)
         raise RuntimeError("service exited; inspect logs in IMAGE_LAB_ROOT")

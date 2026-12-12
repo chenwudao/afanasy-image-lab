@@ -9,6 +9,8 @@ from image_job import export_png, submit_image
 def serial_reference(decoded, operation):
     if operation == "invert":
         return 255 - decoded
+    if operation == "median":
+        return cv2.medianBlur(decoded, 3)
     if operation == "gaussian":
         k = np.array([1, 4, 6, 4, 1], np.float64)
         sums = cv2.sepFilter2D(decoded, cv2.CV_64F, k, k, borderType=cv2.BORDER_REPLICATE)
@@ -24,7 +26,7 @@ def serial_reference(decoded, operation):
     return np.repeat(gray[:, :, None], 3, axis=2)
 
 
-def check_images(runtime, until, done):
+def check_images(runtime, until, done, operations=("gray", "invert")):
     width, height = 130, 150
     y, x = np.indices((height, width))
     pattern = np.stack(((13*x+7*y)%256, (x*x+19*y)%256, (x+3*y*y)%256), axis=-1).astype(np.uint8)
@@ -33,7 +35,7 @@ def check_images(runtime, until, done):
         source = runtime / f"source.{suffix}"
         assert cv2.imwrite(str(source), pattern)
         decoded = cv2.imread(str(source), cv2.IMREAD_COLOR)
-        for operation in ("gray", "invert"):
+        for operation in operations:
             job, directory = submit_image(source, operation)
             jobs.append((job, directory, decoded, suffix, operation))
     for job, directory, decoded, suffix, operation in jobs:

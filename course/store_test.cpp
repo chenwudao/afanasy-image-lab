@@ -2,12 +2,58 @@
 #include "../afanasy/src/image_lab/inode_fs.h"
 #include <cstdlib>
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <set>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <stdexcept>
 #include <system_error>
 #include <sys/stat.h>
 using image_lab::Bytes;
 using image_lab::Disk;
 static void expect(bool ok) { if (!ok) throw std::runtime_error("store assertion failed"); }
+
+static void checkConcurrentEvents(const std::string &root) {
+    constexpr int writers = 8, records = 64;
+    int gate[2];
+    expect(pipe(gate) == 0);
+    std::vector<pid_t> children;
+    for (int writer = 0; writer < writers; ++writer) {
+        pid_t child = fork();
+        expect(child >= 0);
+        if (child == 0) {
+            close(gate[1]);
+            char unused;
+            if (read(gate[0], &unused, 1) != 0) _exit(2);
+            close(gate[0]);
+            for (int n = 0; n < records; ++n)
+                image_lab::event(root, writer, 1, "started", getpid(), n, "writer");
+            _exit(0);
+        }
+        children.push_back(child);
+    }
+    close(gate[0]);
+    close(gate[1]);
+    for (auto pid : children) {
+        int status;
+        expect(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    }
+    std::ifstream stream(root + "/events.tsv");
+    std::set<std::pair<int,int>> seen;
+    std::string line;
+    while (std::getline(stream, line)) {
+        std::istringstream fields(line);
+        long long timestamp;
+        int writer, attempt, pid, n;
+        std::string state, name, extra;
+        expect(bool(fields >> timestamp >> writer >> attempt >> state >> pid >> n >> name));
+        expect(!(fields >> extra) && timestamp > 0 && writer >= 0 && writer < writers);
+        expect(pid == children[writer] && attempt == 1 && state == "started" && name == "writer");
+        expect(n >= 0 && n < records && seen.emplace(writer,n).second);
+    }
+    expect(seen.size() == writers * records);
+}
 
 static void checkInodePressure(const std::string &root, const std::string &resultPath) {
     const auto originalNames = Disk().list("/");
@@ -123,6 +169,8 @@ int main(int argc, char **argv) {
         expect(d.read("/new")==Bytes({33,34,35}));
         expect(d.readRows("/new",1,3,2,1)==Bytes({34,35}));
     }
+    checkConcurrentEvents(argv[1]);
+    std::cout << "PASS eight concurrent event writers, 512 unique complete records\n";
     checkInodePressure(argv[1],base+"/result.png");
     std::cout << "PASS inode reopen, nested paths, reclamation, partial write, independent data/inode ENOSPC, "
                  "retry, preserved backup and duplicate commit\n";

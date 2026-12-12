@@ -16,6 +16,7 @@
 #include "jobcontainer.h"
 
 #include <stdio.h>
+#include <mutex>
 #include <string.h>
 #include <memory.h>
 
@@ -93,7 +94,28 @@ af::Msg * JobContainer::registerJob(JSON & i_object, const af::Address & i_addre
 {
 	JobAf * job = new JobAf(i_object);
 
-	int32_t id = 0; int64_t serial = 0; std::string err;
+	// A retry can arrive while the original registration is still initializing.
+    static std::mutex imageRegistrations;
+    std::unique_lock<std::mutex> registration(imageRegistrations, std::defer_lock);
+    if (job->hasImageRequestKey())
+    {
+        registration.lock();
+        AfContainerLock read(this, AfContainerLock::READLOCK);
+        for (JobContainerIt it(this); it.job(); it.next())
+        {
+            auto *existing = it.job();
+            if (existing->getName() == job->getName() && existing->hasImageRequestKey())
+            {
+                std::ostringstream reply;
+                reply << "{\"id\":" << existing->getId() << ",\"serial\":" << existing->getSerial() << "}";
+                delete job;
+                return af::jsonMsg(reply.str());
+            }
+        }
+    }
+    const std::string subject = job->getUserName() + "@" + job->getHostName() + " " + i_address.generateIPString();
+    const std::string object = job->getName() + "@" + job->getUserName();
+    int32_t id = 0; int64_t serial = 0; std::string err;
 	if (registerJob(job, err, i_branches, i_users, i_monitors))
 	{
 		id = job->getId();
@@ -108,9 +130,9 @@ af::Msg * JobContainer::registerJob(JSON & i_object, const af::Address & i_addre
 	oss << ",\n\"serial\":" << serial;
 
 	af::Log log;
-	log.subject = job->getUserName() + "@" + job->getHostName() + " " + i_address.generateIPString();
+	log.subject = subject;
 	log.type = "jobs register";
-	log.object = job->getName() + "@" + job->getUserName();
+	log.object = object;
 	log.info = "New job registered: " + log.object;
 
 	if (err.size())

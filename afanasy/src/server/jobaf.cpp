@@ -978,6 +978,16 @@ RenderAf * JobAf::v_solve( std::list<RenderAf*> & i_renders_list, MonitorContain
 	return NULL;
 }
 
+bool JobAf::hasImageRequestKey() const
+{
+    if (!isValidConstructed() || !isImageJob()) return false;
+    const auto &env = m_blocks_data[0]->getEnvironment();
+    const auto it = env.find("IMAGE_JOB_KEY");
+    return env.count("IMAGE_REPLAYABLE") && it != env.end() && it->second.size() == 32 &&
+        it->second.find_first_not_of("0123456789abcdef") == std::string::npos &&
+        getName() == "Image " + it->second;
+}
+
 bool JobAf::isImageJob() const
 {
 	return m_blocks_num == 1 && m_blocks_data[0]->getService() == "image_tile";
@@ -1010,12 +1020,19 @@ void JobAf::refreshImageQueue()
 
 bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
 {
+	// The solver probes several jobs for a slot. Advance the shared quota only
+	// when a dispatch succeeds and both classes were eligible on this render.
+	static unsigned highStreak = 0;
+	constexpr unsigned highQuota = 3;
+	constexpr int highPriority = 100;
 	JobAf *winner = NULL;
 	int tile = -1;
 	uint64_t oldest = 0;
 	int bestPriority = 0;
-	const char *policy = std::getenv("IMAGE_LAB_SCHEDULER");
-	const bool fifo = policy && std::string(policy) == "fifo";
+	const char *setting = std::getenv("IMAGE_LAB_SCHEDULER");
+	const std::string policy = setting ? setting : "priority";
+	const bool weighted = policy == "weighted";
+	bool normalReady = false;
 	for (JobContainerIt it(ms_jobs); it.job(); it.next())
 	{
 		JobAf *job = it.job();
@@ -1024,12 +1041,16 @@ bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
 		if (!job->m_user->canRun() || !job->m_user->canRunOn(render) ||
 		    !job->m_branch_srv->canRun() || !job->m_branch_srv->canRunOn(render))
 			continue;
-		const int priority = fifo ? 0 : job->getPriority();
+		const bool high = job->getPriority() == highPriority;
+		int priority = policy == "fifo" ? 0 : job->getPriority();
+		if (weighted && highStreak == highQuota && !high)
+			priority = highPriority + 1;
 		for (size_t t = 0; t < job->m_image_ready_order.size(); ++t)
 		{
 			uint64_t order = job->m_image_ready_order[t];
 			if (!order || job->m_blocks[0]->m_tasks[t]->avoidHostsCheck(render->getName()))
 				continue;
+			if (!high) normalReady = true;
 			if (!winner || priority > bestPriority || (priority == bestPriority && order < oldest))
 			{
 				winner = job;
@@ -1040,6 +1061,8 @@ bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
 		}
 	}
 	if (winner != this || !solveTaskOnRender(render, 0, tile, monitoring)) return false;
+	if (weighted && !render->isOffline())
+		highStreak = normalReady && getPriority() == highPriority ? highStreak + 1 : 0;
 	if (!render->isOffline()) m_image_ready_order[tile] = 0;
 	return true;
 }
