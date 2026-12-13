@@ -1,0 +1,244 @@
+{
+  "crashes": [
+    {
+      "target": "disconnect",
+      "saved": 4,
+      "commits": 20,
+      "pixel_errors": 0,
+      "online": 4,
+      "retries": 0,
+      "restarts": []
+    },
+    {
+      "target": "image-manager",
+      "saved": 3,
+      "commits": 20,
+      "pixel_errors": 0,
+      "online": 4,
+      "retries": 4,
+      "restarts": [
+        {
+          "time_ms": 1797092015717,
+          "service": "image-manager",
+          "reason": "exit",
+          "pid": 74862,
+          "code": -9
+        },
+        {
+          "time_ms": 1797092017951,
+          "service": "image-manager",
+          "reason": "restart",
+          "previous": 74862,
+          "pid": 75918
+        }
+      ]
+    },
+    {
+      "target": "image-render-0",
+      "saved": 4,
+      "commits": 20,
+      "pixel_errors": 0,
+      "online": 4,
+      "retries": 1,
+      "restarts": [
+        {
+          "time_ms": 1797092021784,
+          "service": "image-render-0",
+          "reason": "exit",
+          "pid": 75181,
+          "code": -9
+        },
+        {
+          "time_ms": 1797092021991,
+          "service": "image-render-0",
+          "reason": "restart",
+          "previous": 75181,
+          "pid": 77050
+        }
+      ]
+    },
+    {
+      "target": "image-web",
+      "saved": 4,
+      "commits": 20,
+      "pixel_errors": 0,
+      "online": 4,
+      "retries": 0,
+      "restarts": [
+        {
+          "time_ms": 1797092015731,
+          "service": "image-web",
+          "reason": "exit",
+          "pid": 75205,
+          "code": -9
+        },
+        {
+          "time_ms": 1797092015932,
+          "service": "image-web",
+          "reason": "restart",
+          "previous": 75205,
+          "pid": 75919
+        }
+      ]
+    },
+    {
+      "target": "whole-unit",
+      "saved": 4,
+      "commits": 20,
+      "pixel_errors": 0,
+      "online": 4,
+      "retries": 4,
+      "restarts": []
+    }
+  ],
+  "upload": {
+    "invalid": 400,
+    "full": 507,
+    "orphan_dirs": 0,
+    "stale_records": 0,
+    "retry": 201,
+    "pixel_errors": 0
+  },
+  "retry": [
+    {
+      "simultaneous_retries": 4,
+      "boundary": "before_native_registration",
+      "restart": false,
+      "explicit_request_id": true,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "before_native_registration",
+      "restart": false,
+      "explicit_request_id": false,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "before_native_registration",
+      "restart": true,
+      "explicit_request_id": true,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "before_native_registration",
+      "restart": true,
+      "explicit_request_id": false,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 4,
+      "boundary": "after_native_registration",
+      "restart": false,
+      "explicit_request_id": true,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "after_native_registration",
+      "restart": false,
+      "explicit_request_id": false,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "after_native_registration",
+      "restart": true,
+      "explicit_request_id": true,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    },
+    {
+      "simultaneous_retries": 1,
+      "boundary": "after_native_registration",
+      "restart": true,
+      "explicit_request_id": false,
+      "native_job_count": 1,
+      "host_job_dirs": 1,
+      "pixel_differences": 0,
+      "initial_http_status": 503,
+      "retry_http_status": 201,
+      "mirror_job_count": 1,
+      "native_user_jobs": 1,
+      "orphan_keys": 0
+    }
+  ],
+  "oom": [
+    {
+      "current_group_kills": 1,
+      "slots": 1,
+      "downloads_verified": 2,
+      "limit_mib": 320,
+      "launcher_restarted": false,
+      "victim": "test helper"
+    },
+    {
+      "current_group_kills": 0,
+      "slots": 1,
+      "downloads_verified": 2,
+      "limit_mib": 320,
+      "launcher_restarted": true,
+      "victim": "service cgroup"
+    }
+  ],
+  "unit_journal": {
+    "unit": "tileflow-oom-test-9185f6c462.service",
+    "result": "oom-kill",
+    "restart_counter": 1,
+    "note": "New cgroup counters reset on restart."
+  },
+  "corrected_failures": [
+    "Daemon name temporarily occupied after exit. Wait for the server to retire the previous registration.",
+    "ExecStopPost can die in an OOM group kill. A guard written at startup now survives this failure."
+  ]
+}

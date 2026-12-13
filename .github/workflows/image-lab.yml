@@ -15,7 +15,7 @@ jobs:
       - name: Build native server, render and tile worker
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3-dev python3-opencv python3-flask fonts-noto-cjk libsqlite3-dev libssl-dev libzip-dev libpng-dev zlib1g-dev strace
+          sudo apt-get install -y python3-dev python3-opencv python3-flask python3-requests python3-pil fonts-noto-cjk libsqlite3-dev libssl-dev libzip-dev libpng-dev zlib1g-dev strace
           export AF_GUI=NO AF_POSTGRESQL=NO AF_OSTYPE=linux
           cmake -S afanasy/src/project.cmake -B "$RUNNER_TEMP/af/build/native" -DBUILD_TESTING=OFF
           cmake --build "$RUNNER_TEMP/af/build/native" --target afserver afrender af-image-worker af-image-fs -j4
@@ -24,10 +24,14 @@ jobs:
           echo "$(dirname "$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name af-image-fs -executable | head -1)")" >> "$GITHUB_PATH"
       - name: Check native authentication, ownership and experiment metrics
         run: /usr/bin/python3 -m unittest discover -s course -p 'test_*.py'
+      - name: Verify content CRC, torn checkpoint handling and backup recovery
+        run: /usr/bin/python3 course/integrity_check.py
       - name: Verify the B commit contract
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror course/store_test.cpp afanasy/src/image_lab/tile_store.cpp afanasy/src/image_lab/inode_fs.cpp -lpng -lz -o "$RUNNER_TEMP/store-test"
           "$RUNNER_TEMP/store-test" "$(mktemp -d)"
+          g++ -std=c++17 -Wall -Wextra -Werror course/shared_output_test.cpp afanasy/src/image_lab/tile_store.cpp afanasy/src/image_lab/inode_fs.cpp -lpng -lz -o "$RUNNER_TEMP/shared-output-test"
+          "$RUNNER_TEMP/shared-output-test" "$(mktemp -d)"
       - name: Compare LRU capacities against kernel pread traces
         run: python3 course/cache_benchmark.py --output course-runtime/lru-results.json
       - name: Install browser test driver
@@ -42,8 +46,22 @@ jobs:
           IMAGE_LAB_CACHE_TEST: "1"
           IMAGE_LAB_CRASH_TEST: "1"
         run: /usr/bin/python3 -u course/integration.py
+      - name: Verify scheduling, capacity and owner actions
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror course/priority_rules_test.cpp -o "$RUNNER_TEMP/priority-rules"
+          "$RUNNER_TEMP/priority-rules"
+          /usr/bin/python3 -u course/policy_acceptance.py
+          for mode in priority weighted sjf fair aging adaptive fifo; do
+            /usr/bin/python3 -u course/priority_acceptance.py --policy "$mode" --output "course-runtime/priority-$mode.json"
+          done
+      - name: Check memory traces and paused jobs across restart
+        run: |
+          /usr/bin/python3 course/memory_trace.py --output course-runtime/memory-trace.json
+          /usr/bin/python3 -u course/pause_restart_check.py
       - name: Verify retries before and after native registration
-        run: /usr/bin/python3 -u course/submission_boundary_probe.py --output course-runtime/submission-retry.json
+        run: |
+          /usr/bin/python3 -u course/submission_boundary_probe.py --output course-runtime/submission-retry.json
+          /usr/bin/python3 -u course/submission_boundary_probe.py --abandoned --output course-runtime/abandoned.json
       - name: Verify five image operators on both codecs
         env:
           IMAGE_LAB_IMAGE_TEST: "1"

@@ -1,0 +1,23 @@
+# User unit. Adjust WorkingDirectory and PATH to the checkout and compiled tools.
+[Unit]
+Description=TileFlow image processing
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+WorkingDirectory=%h/tileflow
+Environment=IMAGE_LAB_ROOT=%h/.local/share/tileflow
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -u course/console_cluster.py --workers 4 --route auto --memory-mib 768
+Environment=TILEFLOW_GUARD_RESTART=1
+Restart=on-failure
+RestartSec=3
+OOMPolicy=kill
+MemoryMax=1G
+Environment=TILEFLOW_UNIT_MEMORY_MIB=1024
+MemorySwapMax=0
+UMask=0077
+
+[Install]
+WantedBy=default.target

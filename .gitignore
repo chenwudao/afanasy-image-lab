@@ -80,3 +80,8 @@ ipch
 /course-uploads/
 /course-logs/
 /disk.img
+!/course/results/p1-trials.json.gz
+!/course/results/p15-trials.json.gz
+!/course/results/p3-load.json.gz
+!/course/results/continuous-trials.json.gz
+/output/playwright/

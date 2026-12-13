@@ -1,0 +1,144 @@
+{
+  "resources": {
+    "auto": {
+      "affinity": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "aging": 30000,
+      "backend": "cpu",
+      "cache": "lru",
+      "cacheBlocks": 64,
+      "compute": "auto",
+      "configured_workers": 6,
+      "cpu": 4,
+      "cpu_budget": 4.0,
+      "decode": 384,
+      "disk": 96,
+      "gpuPool": 0,
+      "hard_memory": 768,
+      "headroom_mib": 719,
+      "logical_cpus": 4,
+      "maxActive": 32,
+      "memory": 768,
+      "pipeline": "fast",
+      "png": "auto",
+      "pool": 32,
+      "poolUser": 16,
+      "recommended_workers": 6,
+      "scheduler": "priority",
+      "side": 128,
+      "uploadQuota": 0,
+      "virtual": 0,
+      "visible_cores": 4,
+      "workers": 6
+    },
+    "manual": {
+      "affinity": [
+        0,
+        2
+      ],
+      "aging": 30000,
+      "backend": "cpu",
+      "cache": "clock",
+      "cacheBlocks": 64,
+      "compute": "resident",
+      "configured_workers": 3,
+      "cpu": 2,
+      "cpu_budget": 2.0,
+      "decode": 384,
+      "disk": 96,
+      "gpuPool": 0,
+      "hard_memory": 512,
+      "headroom_mib": 465,
+      "logical_cpus": 2,
+      "maxActive": 12,
+      "memory": 512,
+      "pipeline": "fast",
+      "png": "auto",
+      "pool": 16,
+      "poolUser": 8,
+      "recommended_workers": 2,
+      "scheduler": "priority",
+      "side": 128,
+      "uploadQuota": 0,
+      "virtual": 512,
+      "visible_cores": 2,
+      "workers": 3
+    },
+    "verified_migration": true,
+    "shrink_rollback": true,
+    "owner_scope": true,
+    "stale_mode_rejected": true,
+    "worker_limit_verified": true,
+    "active_change_refused": true,
+    "old_result_preserved": true
+  },
+  "verify": {
+    "valid": [
+      "png-gray",
+      "png-invert",
+      "png-gaussian",
+      "png-sobel",
+      "png-median",
+      "jpg-gray",
+      "jpg-invert",
+      "jpg-gaussian",
+      "jpg-sobel",
+      "jpg-median"
+    ],
+    "other_user": 404,
+    "tampered": {
+      "method": "independent-cpu",
+      "pixels": 98945,
+      "verified": false,
+      "wrong_pixels": 1
+    },
+    "valid_crc": true,
+    "goal_access": 403
+  },
+  "fallback": [
+    {
+      "missing_ptx": false,
+      "counts": {
+        "cuda-computed": 4,
+        "cuda-fallback": 0,
+        "committed": 4
+      },
+      "wrong_pixels": 0
+    },
+    {
+      "missing_ptx": true,
+      "counts": {
+        "cuda-computed": 0,
+        "cuda-fallback": 4,
+        "committed": 4
+      },
+      "wrong_pixels": 0
+    }
+  ],
+  "recovery": {
+    "target": "resident",
+    "fast": true,
+    "batched_tiles": 8,
+    "resident": true,
+    "stale_stop_rejected": true,
+    "saved": 3,
+    "commits": 20,
+    "commit_events": 20,
+    "recovered_without_event": [],
+    "pixel_errors": 0,
+    "online": 4,
+    "retries": 1,
+    "restarts": []
+  },
+  "snapshot": {
+    "files": 28,
+    "active_refused": true,
+    "old_session_refused": true,
+    "restored_jobs": 1,
+    "result_sha256": "e6f889302f490afc5b0ed153b698cfe5decbd0b48849487290eaa7fbc8dfacb5"
+  }
+}

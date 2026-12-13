@@ -2,8 +2,8 @@
 
 
 def tile_count(width, height, side):
-    if min(width, height) < 1 or not 1 <= side <= 1024:
-        raise ValueError("positive dimensions and a tile side in 1..1024 are required")
+    if min(width, height) < 1 or not 1 <= side <= 4096:
+        raise ValueError("positive dimensions and a tile side in 1..4096 are required")
     return ((width + side - 1) // side) * ((height + side - 1) // side)
 
 

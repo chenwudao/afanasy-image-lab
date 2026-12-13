@@ -1,6 +1,8 @@
 """Afanasy submission adapter for local RGB8 images. Import submit() from the UI."""
+
 import argparse
 import math
+import time
 import json
 import os
 from pathlib import Path
@@ -9,16 +11,34 @@ from image_store import fs
 from web_native import native_request
 from preset_archive import register_job
 
-class RegistrationUnconfirmed(RuntimeError):
-    pass
+from cluster_driver import dispatch_prepared, RegistrationUnconfirmed
 
 
 OPERATIONS = ("gray", "invert", "gaussian", "sobel", "median")
 
 
-def submit(pixels, width, height, operation, priority="normal", side=64, delay_ms=0, *, original=None, owner=None, filename=None, max_retries=3, session_token=None, job_key=None):
-    import af
-    if not (0 < width <= 65535 and 0 < height <= 65535 and 0 < side <= 1024):
+def submit(
+    pixels,
+    width,
+    height,
+    operation,
+    priority="normal",
+    side=64,
+    delay_ms=0,
+    *,
+    original=None,
+    owner=None,
+    filename=None,
+    max_retries=3,
+    session_token=None,
+    job_key=None,
+    pool=None,
+    backend=None,
+    profile=None,
+    placement=None,
+):
+    begin = time.perf_counter()
+    if not (0 < width <= 65535 and 0 < height <= 65535 and 0 < side <= 4096):
         raise ValueError("invalid RGB8 dimensions")
     if len(pixels) != width * height * 3 or operation not in OPERATIONS:
         raise ValueError("invalid input or operation")
@@ -36,9 +56,27 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
     suffix, encoded = original or ("-", b"")
     try:
         if session_token is not None:
-            admission = json.loads(native_request("admit-replayable" if job_key else "admit", session_token, key=key, width=width,
-                height=height, side=side, operation=operation, priority=priority, suffix=suffix,
-                filename=filename or "", rgb_size=len(pixels), encoded_size=len(encoded), payload=pixels + encoded))
+            grid = (
+                {k: placement[k] for k in ("cols", "rows")} if placement and "cols" in placement else {}
+            )
+            admission = json.loads(
+                native_request(
+                    "admit-replayable" if job_key else "admit",
+                    session_token,
+                    key=key,
+                    width=width,
+                    height=height,
+                    side=side,
+                    operation=operation,
+                    priority=priority,
+                    suffix=suffix,
+                    filename=filename or "",
+                    rgb_size=len(pixels),
+                    encoded_size=len(encoded),
+                    payload=(pixels, encoded) if isinstance(pixels, memoryview) else pixels + encoded,
+                    **grid,
+                )
+            )
             num_tiles, level, owner = admission["tiles"], admission["priority"], admission["owner"]
         else:
             # Trusted local submissions can be ownerless, as with older image manifests.
@@ -51,29 +89,36 @@ def submit(pixels, width, height, operation, priority="normal", side=64, delay_m
         if job_key is None:
             directory.rmdir()
         raise
-    job = af.Job("Image " + key)
-    job.setPriority(level)
-    block = af.Block("tiles", "image_tile")
-    block.setNumeric(0, num_tiles - 1, 1)
-    block.setEnv("IMAGE_LAB_BACKEND", os.getenv("IMAGE_LAB_BACKEND", "cpu"), False)
-    if job_key:
-        block.setEnv("IMAGE_REPLAYABLE", "1", False)
-    block.setEnv("IMAGE_JOB_KEY", key, False)
-    block.setEnv("IMAGE_DEMO_DELAY_MS", str(delay_ms), False)
-    block.setCapacity(1)
-    block.setMaxRunTasksPerHost(1)
-    block.setErrorsRetries(max_retries)
-    block.setCommand("exec af-image-worker", False, False)
-    job.blocks.append(block)
-    try:
-        ok, reply = job.send()
-    except (OSError, RuntimeError, ValueError, TypeError) as exc:
-        raise RegistrationUnconfirmed(key) from exc
-    if not ok or not isinstance(reply, dict) or reply.get("id", 0) <= 0:
-        raise RegistrationUnconfirmed(key)
-    register_job(directory, reply["id"], width=width, height=height, side=side, operation=operation,
-                 priority=priority, owner=owner, filename=filename)
-    return reply["id"], directory
+    if pool is not None:
+        pool.put(key, owner, pixels)
+    registered = time.perf_counter()
+    native_id = dispatch_prepared(
+        key,
+        num_tiles,
+        level,
+        owner,
+        delay_ms,
+        max_retries,
+        backend,
+        replayable=job_key is not None,
+        placement=placement,
+    )
+    if profile is not None:
+        profile.update(
+            admit_ms=(registered - begin) * 1000, register_ms=(time.perf_counter() - registered) * 1000
+        )
+    register_job(
+        directory,
+        native_id,
+        width=width,
+        height=height,
+        side=side,
+        operation=operation,
+        priority=priority,
+        owner=owner,
+        filename=filename,
+    )
+    return native_id, directory
 
 
 if __name__ == "__main__":

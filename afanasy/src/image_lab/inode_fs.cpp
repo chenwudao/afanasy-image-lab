@@ -2,6 +2,7 @@
 #include "append_record.h"
 
 #include <algorithm>
+#include <sstream>
 #include <array>
 #include <cerrno>
 #include <cinttypes>
@@ -12,6 +13,7 @@
 #include <limits>
 #include <list>
 #include <unordered_map>
+#include <unordered_set>
 #include <memory>
 #include <stdexcept>
 #include <system_error>
@@ -71,11 +73,14 @@ struct Disk::Impl {
     Entries recent; // MRU at the front. All entries belong to this locked image.
     std::unordered_map<uint32_t, Entries::iterator> byBlock;
     Page scratch;
+    std::string policy = "lru";
+    std::unordered_set<uint32_t> referenced;
     CacheStats stats;
     Fd fd;
     Super s{};
     std::vector<Inode> nodes;
     Bytes bitmap, reserved;
+    std::vector<uint32_t> checksums;
     bool writer;
     bool poisoned = false;
     int active = 1;
@@ -87,7 +92,13 @@ struct Disk::Impl {
 
     uint32_t dataStart() const { return 1 + 2*s.bankBlocks; }
     off_t bank(int slot) const { return off_t(1 + slot*s.bankBlocks)*blockSize; }
-    size_t metadataSize() const { return sizeof(Inode)*nodes.size() + bitmap.size(); }
+    size_t metadataSize() const {
+        return sizeof(Inode)*nodes.size() + bitmap.size() + checksums.size()*sizeof(uint32_t);
+    }
+    uint32_t bankSize() const {
+        const uint64_t checksumBytes = s.version==2 ? uint64_t(s.blocks)*sizeof(uint32_t) : 0;
+        return ceiling(sizeof(Header)+sizeof(Inode)*s.inodes+ceiling(s.blocks,8)+checksumBytes,blockSize);
+    }
     void sync() { if (fdatasync(fd.value)) ioError("disk.img sync"); }
 
     static std::string imagePath() {
@@ -101,9 +112,19 @@ struct Disk::Impl {
         std::string value = setting ? setting : "64";
         require(!value.empty() && value.find_first_not_of("0123456789") == std::string::npos,
                 "IMAGE_LAB_CACHE_BLOCKS must be a non-negative integer");
+        if (const char *requested = std::getenv("IMAGE_LAB_CACHE_POLICY")) policy=requested;
+        require(policy=="lru" || policy=="fifo" || policy=="clock","invalid block replacement policy");
         stats.capacity = std::stoull(value);
         require(stats.capacity <= 262144, "IMAGE_LAB_CACHE_BLOCKS exceeds maximum disk size");
-        fd.value = open(file.c_str(), (write ? O_RDWR : O_RDONLY) | O_CLOEXEC | (create ? O_CREAT : 0), 0600);
+        // A pre-existing zero-length image is evidence of truncation, not a blank disk.
+        if (create && write) require(blocks >= 16 && blocks <= 262144,"disk capacity must be 16..262144 blocks");
+        bool created = false;
+        if (create && write) {
+            fd.value = open(file.c_str(), O_RDWR | O_CLOEXEC | O_CREAT | O_EXCL, 0600);
+            if (fd.value < 0 && errno != EEXIST) ioError("create disk.img");
+            created = fd.value >= 0;
+        }
+        if (!created) fd.value = open(file.c_str(), (write ? O_RDWR : O_RDONLY) | O_CLOEXEC);
         if (fd.value < 0) ioError("open disk.img");
         const char *metrics = std::getenv("IMAGE_LAB_STORAGE_METRICS");
         const char *root = std::getenv("IMAGE_LAB_ROOT");
@@ -115,26 +136,30 @@ struct Disk::Impl {
         if (!metricsPath.empty()) lockAcquired = monotonicNs();
         struct stat st{};
         if (fstat(fd.value, &st)) ioError("stat disk.img");
-        bool fresh = st.st_size == 0 && create && write;
+        bool fresh = created;
         if (fresh) {
-            require(blocks >= 16 && blocks <= 262144, "disk capacity must be 16..262144 blocks");
-            s = {magic,1,blocks,std::max(32u, blocks/4),0};
-            s.bankBlocks = ceiling(sizeof(Header)+sizeof(Inode)*s.inodes+ceiling(blocks,8),blockSize);
+            s = {magic,2,blocks,std::max(32u, blocks/4),0};
+            s.bankBlocks = bankSize();
             if (ftruncate(fd.value,off_t(blocks)*blockSize)) ioError("size disk.img");
             transfer(fd.value,true,&s,sizeof(s),0);
         } else {
             transfer(fd.value,false,&s,sizeof(s),0,&stats.metadataPreads);
-            require(s.magic==magic && s.version==1 && s.blocks>=16 && s.blocks<=262144 &&
+            require(s.magic==magic && (s.version==1 || s.version==2) && s.blocks>=16 && s.blocks<=262144 &&
                     st.st_size==off_t(s.blocks)*blockSize && s.inodes==std::max(32u,s.blocks/4) &&
-                    s.bankBlocks==ceiling(sizeof(Header)+sizeof(Inode)*s.inodes+ceiling(s.blocks,8),blockSize),
+                    s.bankBlocks==bankSize(),
                     "invalid disk.img superblock");
         }
+        if (s.version==2) checksums.resize(s.blocks);
         nodes.resize(s.inodes);
         bitmap.resize(ceiling(s.blocks,8));
         if (fresh) {
             nodes[0].kind = 1;
             for (uint32_t i=0;i<dataStart();++i) mark(bitmap,i,true);
             publish();
+            const auto slash=file.rfind('/');
+            Fd parent;
+            parent.value=open((slash==std::string::npos ? "." : file.substr(0,slash)).c_str(),O_RDONLY|O_DIRECTORY|O_CLOEXEC);
+            if (parent.value<0 || fsync(parent.value)) ioError("sync new image directory");
         } else {
             Header headers[2]{};
             for (int i=0;i<2;++i) transfer(fd.value,false,&headers[i],sizeof(Header),bank(i),&stats.metadataPreads);
@@ -167,6 +192,30 @@ struct Disk::Impl {
         appendRecord(log.value, row, size_t(len));
     }
 
+    void verify() {
+        require(nodes[0].kind==1 && nodes[0].parent==0,"invalid root");
+        Bytes claimed(bitmap.size());
+        for (uint32_t b=0;b<dataStart();++b) mark(claimed,b,true);
+        for (uint32_t i=1;i<nodes.size();++i) {
+            const auto &node=nodes[i];
+            if (!node.kind) continue;
+            require(node.kind==1 || node.kind==2,"invalid node kind");
+            require(node.name[0] && std::memchr(node.name,0,sizeof(node.name)), "invalid inode name");
+            uint32_t ancestor=node.parent;
+            for (size_t depth=0;ancestor;depth++) {
+                require(depth<nodes.size() && ancestor<nodes.size() && nodes[ancestor].kind==1,"broken parent chain");
+                ancestor=nodes[ancestor].parent;
+            }
+            if (node.kind==1) continue;
+            require(node.length<=uint64_t(s.blocks)*payload,"invalid file size");
+            for (auto b:chain(node)) {
+                require(!marked(claimed,b),"duplicate image data block");
+                mark(claimed,b,true);
+            }
+        }
+        require(bitmap==claimed,"image allocation bitmap mismatch");
+    }
+
     void copyTo(const std::string &destination) const {
         require(!destination.empty() && destination.back() != '/', "expected destination file");
         auto slash = destination.rfind('/');
@@ -193,6 +242,8 @@ struct Disk::Impl {
                 offset += count;
             }
             if (fdatasync(output.value)) ioError("sync image copy");
+            Impl sealed(false,false,0,temporary.data());
+            sealed.verify();
             if (link(temporary.data(), destination.c_str())) ioError("publish image copy");
         } catch (...) {
             unlink(temporary.data());
@@ -209,7 +260,9 @@ struct Disk::Impl {
         if (crc32(0,data.data(),data.size())!=h.crc) return false;
         size_t n = sizeof(Inode)*nodes.size();
         std::memcpy(nodes.data(),data.data(),n);
-        std::copy(data.begin()+n,data.end(),bitmap.begin());
+        std::copy_n(data.begin()+n,bitmap.size(),bitmap.begin());
+        if (!checksums.empty())
+            std::memcpy(checksums.data(),data.data()+n+bitmap.size(),checksums.size()*sizeof(uint32_t));
         active=slot; generation=h.generation;
         return true;
     }
@@ -220,6 +273,8 @@ struct Disk::Impl {
         size_t n = sizeof(Inode)*nodes.size();
         std::memcpy(data.data(),nodes.data(),n);
         std::copy(bitmap.begin(),bitmap.end(),data.begin()+n);
+        if (!checksums.empty())
+            std::memcpy(data.data()+n+bitmap.size(),checksums.data(),checksums.size()*sizeof(uint32_t));
         int slot=1-active;
         transfer(fd.value,true,data.data(),data.size(),bank(slot)+sizeof(Header));
         sync(); // New data and its metadata reach disk before the commit header.
@@ -270,21 +325,28 @@ struct Disk::Impl {
         auto cached = byBlock.find(block);
         if (cached != byBlock.end()) {
             ++stats.hits;
-            recent.splice(recent.begin(), recent, cached->second);
+            if (policy=="lru") recent.splice(recent.begin(), recent, cached->second);
+            if (policy=="clock") referenced.insert(block);
             return cached->second->second;
         }
         transfer(fd.value, false, scratch.data(), scratch.size(), off_t(block)*blockSize, &stats.dataPreads);
+        if (!checksums.empty() && crc32(0,scratch.data(),scratch.size())!=checksums[block])
+            throw std::runtime_error("image data CRC mismatch at block "+std::to_string(block));
         if (!stats.capacity) return scratch;
         if (recent.size() == stats.capacity) {
+            // The tail is the Clock hand. Give a referenced page one extra pass.
+            while (policy=="clock" && referenced.erase(recent.back().first))
+                recent.splice(recent.begin(),recent,std::prev(recent.end()));
             byBlock.erase(recent.back().first);
             recent.pop_back();
         }
+        if (policy=="clock") referenced.insert(block);
         recent.emplace_front(block, scratch);
         byBlock.emplace(block, recent.begin());
         return recent.front().second;
     }
     void readSlice(uint32_t block, size_t within, void *dst, size_t len) {
-        if (stats.capacity) {
+        if (stats.capacity || !checksums.empty()) {
             std::memcpy(dst, page(block).data()+within, len);
         } else {
             ++stats.accesses;
@@ -309,6 +371,7 @@ struct Disk::Impl {
 };
 Disk::Disk(bool writer,bool create,uint32_t blocks):p(new Impl(writer,create,blocks)) {}
 Disk::~Disk() { delete p; }
+bool Disk::isDirectory(const std::string &path) const { return p->nodes[p->lookup(path)].kind==1; }
 bool Disk::exists(const std::string &path) const { return p->find(path)!=end; }
 uint64_t Disk::size(const std::string &path) const { return p->nodes[p->lookup(path)].length; }
 std::vector<std::string> Disk::list(const std::string &path) const {
@@ -374,7 +437,10 @@ void Disk::erase(const std::string &path) {
     else for (auto b:p->chain(p->nodes[i])) mark(p->bitmap,b,false);
     p->nodes[i]={};
 }
-void Disk::put(const std::string &path,const Bytes &bytes) try {
+void Disk::put(const std::string &path,const Bytes &bytes) {
+    putBuffer(path,bytes.data(),bytes.size());
+}
+void Disk::putBuffer(const std::string &path,const unsigned char *bytes,size_t size) try {
     require(p->writer,"read-only transaction");
     if (exists(path)) {
         require(p->nodes[p->lookup(path)].kind==2,"not a file");
@@ -382,7 +448,7 @@ void Disk::put(const std::string &path,const Bytes &bytes) try {
     }
     auto &node=p->nodes[p->allocateNode(path,2)];
     std::vector<uint32_t> blocks;
-    for (size_t count=0;count<bytes.size();count+=payload) {
+    for (size_t count=0;count<size;count+=payload) {
         while (p->hint<p->s.blocks && marked(p->reserved,p->hint)) ++p->hint;
         if (p->hint==p->s.blocks) throw std::system_error(ENOSPC,std::generic_category(),"disk.img full");
         blocks.push_back(p->hint);
@@ -394,15 +460,19 @@ void Disk::put(const std::string &path,const Bytes &bytes) try {
         // Writes always reach the image; discard any previous incarnation before I/O.
         auto stale = p->byBlock.find(blocks[i]);
         if (stale != p->byBlock.end()) {
+            p->referenced.erase(blocks[i]);
             p->recent.erase(stale->second);
             p->byBlock.erase(stale);
         }
-        transfer(p->fd.value,true,&next,sizeof(next),pos);
         size_t offset=i*payload;
-        transfer(p->fd.value,true,const_cast<unsigned char*>(bytes.data()+offset),
-                 std::min<size_t>(payload,bytes.size()-offset),pos+4);
+        Impl::Page data{};
+        std::memcpy(data.data(),&next,sizeof(next));
+        std::memcpy(data.data()+sizeof(next),bytes+offset,std::min<size_t>(payload,size-offset));
+        transfer(p->fd.value,true,data.data(),data.size(),pos);
+        if (!p->checksums.empty())
+            p->checksums[blocks[i]]=uint32_t(crc32(0,data.data(),data.size()));
     }
-    node.first=blocks.empty()?end:blocks.front(); node.length=bytes.size();
+    node.first=blocks.empty()?end:blocks.front(); node.length=size;
 } catch (...) {
     p->poisoned=true;
     throw;
@@ -429,17 +499,54 @@ void Disk::discardChanges() {
     p->poisoned=false;
     p->byBlock.clear();
     p->recent.clear();
+    p->referenced.clear();
 }
+
+// One read transaction: metadata and identity always describe the same generation.
+std::string Disk::inventory() const {
+    std::ostringstream rows;
+    auto hex=[&](const unsigned char *data,size_t size) {
+        for (size_t i=0;i<size;++i) {
+            const char *chars="0123456789abcdef";
+            rows<<chars[data[i]>>4]<<chars[data[i]&15];
+        }
+    };
+    rows<<p->s.version<<' '<<p->generation<<' '<<p->s.blocks<<' '<<p->dataStart()<<' '
+        <<freeBlocks()<<' '<<p->s.inodes<<'\n';
+    for(size_t i=1;i<p->nodes.size();++i) {
+        const auto &node=p->nodes[i];
+        if(!node.kind) continue;
+        const auto len=strnlen(node.name,sizeof(node.name));
+        require(len>0 && len<sizeof(node.name) && node.parent<p->nodes.size(),"invalid inventory inode");
+        rows<<i<<' '<<node.parent<<' '<<node.kind<<' '<<node.length<<' '
+            <<ceiling(node.length,payload)<<' '<<node.first<<' ';
+        hex(reinterpret_cast<const unsigned char*>(node.name),len);
+        if(node.kind==2 && !std::strcmp(node.name,"manifest") && node.length<8192 && node.parent) {
+            const auto &parent=p->nodes[node.parent];
+            if(parent.kind==1 && !parent.parent) {
+                auto data=read("/"+std::string(parent.name,strnlen(parent.name,sizeof(parent.name)))+"/manifest");
+                rows<<' ';
+                hex(data.data(),data.size());
+            }
+        }
+        rows<<'\n';
+    }
+    return rows.str();
+}
+
+unsigned Disk::verify() { p->verify(); return p->s.version; }
 
 void Disk::backup(const std::string &destination) {
     // A shared flock pins the checkpoint and all data blocks for the full copy.
     Disk source;
+    source.verify();
     source.p->copyTo(destination);
 }
 
 void Disk::restore(const std::string &backup, const std::string &destinationDirectory) {
     require(!destinationDirectory.empty(), "expected destination directory");
     Impl source(false, false, 0, backup);
+    source.verify();
     source.copyTo(destinationDirectory + "/disk.img");
 }
 }

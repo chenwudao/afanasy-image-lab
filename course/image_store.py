@@ -20,3 +20,8 @@ def read(directory, name, *, root=None):
 
 def names(directory, *, root=None):
     return fs("list", "/" + Path(directory).name, root=root).decode().splitlines()
+
+
+def stream_file(key, name, target, *, root=None):
+    environment = dict(os.environ, IMAGE_LAB_ROOT=str(root)) if root else None
+    subprocess.run(["af-image-fs","read",entry(key,name)],stdout=target,env=environment,check=True)

@@ -7,7 +7,6 @@ import tempfile
 import unittest
 import uuid
 
-import cv2
 import numpy as np
 
 from image_acceptance import serial_reference
@@ -43,5 +42,5 @@ class FilterTest(unittest.TestCase):
                                 region = canvas[y : y + 8, x : x + 8]
                                 region[:] = np.frombuffer(data, np.uint8).reshape(region.shape)
                                 tile += 1
-                        bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+                        bgr = rgb[:, :, ::-1].copy()
                         np.testing.assert_array_equal(canvas[:, :, ::-1], serial_reference(bgr, op))

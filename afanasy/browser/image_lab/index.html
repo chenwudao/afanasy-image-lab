@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Afanasy Image Lab · 实验工作台</title>
+<title>TileFlow 图块工坊</title>
 <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/console.css">
 <script defer src="/assets/common.js"></script><script defer src="/assets/tasks.js"></script>
 <script defer src="/assets/timeline.js"></script>
 <script defer src="/assets/worker_panel.js"></script>
-<script defer src="/assets/console.js"></script></head>
+<script defer src="/assets/console.js"></script>
+<script defer src="/assets/memory.js"></script>
+<script defer src="/assets/performance.js"></script>
+<link rel="stylesheet" href="/assets/control_panel.css">
+<script defer src="/assets/control_panel.js"></script></head>
 <body data-view="workbench"><header class="mast"><div class="mast-inner">
-<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>Afanasy <b>Image Lab</b></span></div>
-<nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">实验工作台</button><button id="reportNav" type="button" hidden>验收详情</button></nav>
+<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>TileFlow <b>图块工坊</b></span></div>
+<nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">实验工作台</button><button id="memoryNav" type="button" hidden>内存与资源</button><button id="reportNav" type="button" hidden>验收详情</button><button id="storageNav" type="button">文件系统</button><button id="settingsNav" type="button">设置</button></nav>
 <span id="projectionLabel" hidden>投影视图</span><span id="identity"></span><button id="logout" hidden>退出登录</button>
 </div></header>
-<main><form id="login"><h1>登录工作台</h1><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
+<main><form id="login"><h1>登录工作台</h1><dl id="demoCredentials" hidden></dl><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
 <form id="initialSetup" hidden><h2>首次设置</h2><p class="muted">从本机终端取得一次性设置码，为两个初始账号分别设置密码。</p><label>本机设置码<input name="code" required></label><label>manager 的新密码<input type="password" name="manager" autocomplete="new-password" required></label><label>user 的新密码<input type="password" name="user" autocomplete="new-password" required></label><button>保存并返回登录</button></form>
 <details id="registration" hidden><summary>注册账号</summary><form id="register"><label>用户名<input name="name" required maxlength="64" autocomplete="username"></label><label>密码<input type="password" name="password" autocomplete="new-password" required></label><label>权限<select name="role"><option value="user">普通用户</option><option value="admin">管理员</option></select></label><label id="inviteField" hidden>管理员邀请码<input name="code"></label><button>注册</button></form></details>
 <p id="notice" role="status"></p>
@@ -21,6 +25,110 @@
 <dl class="metrics" aria-label="常规作业统计"><div><dt>常规作业</dt><dd id="jobCount">—</dd></div><div><dt>运行中</dt><dd id="activeCount">—</dd></div><div><dt>已完成</dt><dd id="completeCount">—</dd></div></dl></div>
 <div id="demoActions" hidden><button id="manualDemo" type="button" hidden><img id="demoSample" alt="">启动样图演示</button></div>
 </div>
+<section id="settingsPanel" class="control-page" hidden aria-labelledby="settingsTitle">
+<div class="page-head"><h1 tabindex="-1" id="settingsTitle">资源设置</h1><span class="muted" id="settingsScope"></span></div>
+<div class="control-layout">
+<form id="resourceForm">
+<section class="setting-card">
+<h2>配置方式</h2>
+<div class="mode-cards">
+<label><input type="radio" name="mode" value="auto" checked><span><strong>自动配置</strong><small id="autoCopy">按设备资源、作业大小和队列负载分配</small></span></label>
+<label><input type="radio" name="mode" value="manual"><span><strong>手动配置</strong><small>逐项指定参数，其余项目自动管理</small></span></label>
+</div>
+<label id="settingsGoalRow">优化目标<select id="settingsGoal"><option value="eco">节省资源</option><option value="balanced">平衡</option><option value="performance">性能优先</option></select></label>
+<p class="muted" id="resourceExplanation"></p>
+</section>
+<div id="settingGroups"></div>
+<div class="settings-footer"><p id="settingsResult" role="status"></p><button type="button" id="revertSettings">撤销修改</button><button id="saveSettings" type="submit">保存设置</button></div>
+</form>
+<div class="setting-card actual"><h2>当前生效</h2><dl id="effectiveSettings"></dl><p class="muted" id="changeScope"></p></div>
+</div>
+</section>
+<section id="storagePanel" class="control-page" hidden aria-labelledby="storageTitle">
+<div class="page-head"><h1 id="storageTitle" tabindex="-1">文件系统</h1><button id="reloadStorage" type="button">刷新用量</button></div>
+<div id="diskOverview" class="setting-card">
+<div class="heading"><h2 id="volumeLabel">虚拟磁盘</h2><span id="diskStat" class="muted"></span></div>
+<div id="usageBar" role="img"></div><div id="diskLegend"></div>
+<dl id="diskNumbers"></dl></div>
+<div class="control-layout storage-layout">
+<section id="ownerPanel" class="setting-card"><h2>用户分布</h2><div id="storageOwners"></div></section>
+<section class="setting-card"><div class="heading"><h2 id="storageJobsTitle">作业占用</h2><input id="storageSearch" type="search" aria-label="筛选文件名" placeholder="搜索文件名"></div>
+<p id="storageCount" class="muted" role="status"></p><div id="storageJobs"></div>
+</section>
+</div>
+</section>
+<section id="memoryPanel" hidden aria-labelledby="memoryTitle">
+<div class="page-head"><h1 id="memoryTitle" tabindex="-1">内存与资源</h1><span id="memoryTime" class="muted" role="status">正在采样…</span></div>
+<nav class="resource-tabs" aria-label="资源视图"><button id="liveTab" aria-pressed="true">实时用量</button><button id="labTab" aria-pressed="false">内存实验</button><button id="perfTab" aria-pressed="false">性能对照</button></nav>
+<section id="performance" hidden>
+<div class="heading"><div><h2>耗时与资源取舍</h2><p class="muted" id="perfContext">归档实验，每组限用两个逻辑 CPU 和 768 MiB 内存。</p></div>
+<div class="perf-filters"><label>样本范围<select id="perfScope"><option value="all">全部样本</option><optgroup label="内容"><option value="photo">照片</option><option value="document">文档</option><option value="screen">界面截图</option></optgroup><optgroup label="长边"><option value="640">640 px</option><option value="1280">1280 px</option><option value="1920">1920 px</option></optgroup></select></label>
+<label>前沿判据<select id="perfMetric"><option value="time_ram">耗时和内存</option><option value="front">加入 CPU 时间</option><option value="recovery_front">再加入重算上限</option></select></label></div></div>
+<p id="perfNote" role="status"></p><div class="perf-layout">
+<div><div id="perfChart"></div><div id="perfLegend"></div>
+<p class="muted">横轴为平均耗时，纵轴为采样内存峰值。实心点位于所选判据的帕累托前沿，没有其他配置能在改善一项指标时让其余指标都不变差。</p></div>
+<div class="perf-scroll"><table id="perfTable" aria-label="三种目标和四档执行端数的实测结果"></table></div>
+</div>
+<p id="perfLoad" class="muted" hidden></p>
+<details><summary>测量口径和局限</summary><p>耗时从开始上传至下载完成。CPU 时间是每张图消耗的处理器时间，内存每 20 毫秒采样。重算上限取各作业最大图块的输出像素数再求平均。单图每项输入重复两轮。持续负载按四个用户的平均耗时倒数计算 Jain 公平指数，越接近 1 表示响应越均衡。急件首派从开始上传计时。两组输入分布不同，微小差异不宜据此排名。</p></details>
+</section>
+<section id="memoryLab" hidden>
+<div class="memory-layout">
+<section>
+<h2>模拟一次镜像块读取</h2>
+<p class="muted">每个字母代表一个 4 KiB 数据块。拖动进度，比较三种策略如何保留或淘汰数据。</p>
+<div class="trace-controls">
+<label>访问顺序<select id="traceInput"><option value="AABACABACABDDDCA">局部重复</option><option value="ABCABDABCDABABAC">混合访问</option><option value="ABCDABCDABCDABCD">四块循环</option></select></label>
+<label>缓存容量<select id="traceCapacity"><option value="0">关闭</option><option value="1">1 块</option><option value="2" selected>2 块</option><option value="3">3 块</option><option value="4">4 块</option></select></label></div>
+<div id="traceLetters" aria-hidden="true"></div>
+<label>读取进度 <output id="tracePosition"></output><input id="traceStep" type="range" min="1" max="16" value="16"></label>
+<div id="traceOutcome" class="evidence-table" aria-live="polite"></div>
+<p class="muted">LRU 淘汰最久没用的块，FIFO 淘汰最早进入的块。Clock 遇到刚用过的块，先清除引用位并再给它一次机会。</p>
+</section>
+<section><h2>申请 16 MiB，实际用了多少？</h2>
+<p class="muted">由独立 Linux 进程测量，每页 4 KiB。以下为相对申请前的增量。</p>
+<label>操作阶段<select id="pageStage"><option value="0">只建立映射</option><option value="1">写入前半区</option><option value="2" selected>写入全部页面</option><option value="3">丢弃物理页</option><option value="4">解除映射</option></select></label>
+<div id="pageBars"></div><p id="pageNote"></p>
+<details><summary>为什么内存没有同步增加？</summary><p>建立匿名映射时，Linux 先保留虚拟地址。首次写入页面时才分配物理页。主动丢弃匿名页会释放内容，再读为零。镜像块缓存的命中或淘汰由应用单独管理。</p></details>
+</section></div></section>
+<div id="memoryLive" class="memory-layout">
+<section id="resourceStrip" hidden>
+<dl><div><dt>可用 CPU 集合负载</dt><dd id="hostCpu"></dd></div>
+<div><dt>服务 CPU 利用率</dt><dd id="serviceCpu"></dd></div>
+<div><dt>Linux 内存使用率</dt><dd id="hostRam"></dd></div>
+<div><dt>GPU 利用率</dt><dd id="gpuLoad"></dd></div>
+<div><dt>可用显存</dt><dd id="gpuFree"></dd></div></dl>
+<p class="muted" id="serverPlan" hidden></p>
+<p class="muted" id="routingSummary"></p>
+<p id="onlineStatus" class="muted" hidden></p>
+<div id="goalBox" hidden>
+<form id="goalForm"><label>自动分块目标<select id="goalChoice"><option value="eco">节省资源</option><option value="balanced">平衡</option><option value="performance">性能优先</option></select></label><button>应用目标</button></form>
+<p class="muted" id="goalHint" role="status"></p></div>
+<details id="recoveryLog"><summary>服务恢复记录</summary><ol id="healthRows"></ol></details>
+</section>
+<section class="memory-chart">
+<div class="heading"><h2>服务驻留内存 <span class="muted">PSS</span></h2><span id="memoryPeriod">最近 60 次采样</span></div>
+<div class="memory-reading"><strong id="pssValue">—</strong><span id="pssLimit"></span></div>
+<canvas id="memoryCurve" aria-label="最近一分钟的服务驻留内存变化"></canvas>
+<dl class="memory-stat"><div><dt>窗口峰值</dt><dd id="pssPeak">—</dd></div><div><dt>并发上传预留</dt><dd id="reserveValue">—</dd></div><div><dt>内存拒绝次数</dt><dd id="refusals">—</dd></div></dl>
+</section>
+<section class="memory-side"><h2>执行端分配</h2>
+<p class="memory-reading"><strong id="slotsValue">—</strong><span>可派发数与启动总数</span></p>
+<form id="capacityForm"><label>并发上限<select id="capacitySelect"></select></label><button>应用</button></form>
+<p id="capacityHint" class="muted"></p>
+<h3>各进程驻留内存</h3><div id="processMemory"></div></section>
+<section class="memory-levels"><h2>原图池与镜像缓存</h2>
+<div class="memory-pair"><div><h3>共享原图池</h3><strong id="poolValue">—</strong><dl id="poolDetails" class="reading-grid"></dl>
+<p class="muted">同一张图只保留一份只读 RGB。池满后优先淘汰最久未使用的原图，图块仍可从镜像读取。</p></div>
+<div><h3 id="cacheTitle">镜像块缓存</h3><strong id="cacheValue">—</strong><dl id="cacheDetails" class="reading-grid"></dl>
+<p class="muted">命中时复用进程内的 4 KiB 数据块。未命中时调用 pread，Linux 页缓存仍可能满足读取。</p></div></div>
+</section>
+<section class="memory-os"><h2>Linux 虚拟内存</h2>
+<dl id="osReadings"></dl>
+<details><summary>指标说明</summary>
+<p>虚拟地址空间包含映射和预留区。RSS 相加会重复计算共享页；PSS 按共享比例分摊。两项均不包含未映射的共享池文件和全部内核缓存。</p>
+<p>次缺页可在内存中解决，主缺页需要 I/O。此处为采样进程及已回收子进程的计数，进程退出会改变统计范围。</p></details></section>
+</div></section>
 <section id="presetPanel" aria-labelledby="reportHeading" hidden>
 <div class="page-head"><h1 id="reportHeading" tabindex="-1">验收详情</h1><button id="returnWorkbench" type="button">返回工作台</button></div>
 <div class="report-layout">
@@ -38,7 +146,7 @@
 <div id="presetFiles"></div>
 </section></div></div></section>
 <button id="toolsToggle" type="button" aria-controls="jobTools" aria-expanded="false">作业列表与提交</button>
-<aside id="jobTools"><section class="upload-pane"><h2>新建作业</h2><form id="upload"><label class="file-label"><span>图片</span><span class="file-control"><input type="file" aria-label="图片" aria-describedby="fileTypes" name="image" accept="image/png,image/jpeg" required><span id="fileName" aria-hidden="true">PNG / JPEG</span></span><span id="fileTypes" class="visually-hidden">支持 PNG 和 JPEG 格式</span></label>
+<aside id="jobTools"><section class="upload-pane"><h2>新建作业</h2><form id="upload"><label class="file-label"><span>图片</span><span class="file-control"><input type="file" multiple aria-label="图片" aria-describedby="fileTypes" name="image" accept="image/png,image/jpeg" required><span id="fileName" aria-hidden="true">PNG / JPEG</span></span><span id="fileTypes" class="visually-hidden">支持 PNG 和 JPEG 格式</span></label>
 <label>处理方式<select name="operation">
 <option value="gray">灰度化</option>
 <option value="invert">反色</option>
@@ -46,8 +154,19 @@
 <option value="sobel">Sobel 边缘检测</option>
 <option value="median">中值去噪（3×3）</option>
 </select></label>
-<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">急件（每账号每分钟最多 4 次）</option></select></label><button>提交作业</button></form><details><summary>作业权限与故障恢复</summary><p>提交后无法撤回。计算进程退出时，系统会重试尚未提交的图块。最终失败的作业可重新上传。</p><p>你可以查看和下载自己的图片。管理员可查看图块以排障，下载他人成品会留下记录。</p></details></section>
+<label>优先级<select name="priority"><option value="normal">普通</option><option value="high">急件（每账号每分钟最多 4 次）</option></select></label><button>提交作业</button></form><details><summary>作业权限与故障恢复</summary><p>暂停会保留进度，已派发块可完成。取消后不能继续，可删除已结束的作业。计算进程退出时，系统会重试尚未提交的图块。最终失败的作业可重新上传。</p><p>你可以查看和下载自己的图片。管理员可查看图块以排障，下载他人成品会留下记录。</p></details></section>
 <section id="queuePanel" hidden><h2>就绪队列</h2>
+<label id="policyControl" hidden>主集群调度策略
+<select id="policySelect">
+<option value="priority">严格优先级</option>
+<option value="weighted">加权轮转 3∶1</option>
+<option value="sjf">优先级短作业</option>
+<option value="fair">用户公平轮转</option>
+<option value="aging">等待老化</option>
+<option value="adaptive">自适应</option>
+<option value="fifo">全局 FIFO（实验对照）</option>
+</select></label>
+<p id="policyHint" class="muted" role="status"></p>
 <label id="queueScopeLabel" hidden>队列来源<select id="queueScope"><option value="test">当前测试</option><option value="regular">全局作业</option></select></label>
 <p id="queueSummary" class="muted"></p>
 <details id="queueDetails"><summary>查看派发顺序</summary>
@@ -57,8 +176,9 @@
 <section class="jobs-pane"><h2 id="jobsTitle">我的作业</h2><label id="jobFilterLabel" hidden>筛选作业<select id="jobFilter"><option value="">全部</option><option value="regular">常规作业</option><option value="preset">验收作业</option><option value="run" id="jobRunFilter" hidden>本轮测试</option></select></label>
 <nav id="jobs" aria-label="作业列表"></nav></section><details id="invitePanel" hidden><summary>邀请管理员</summary><p class="muted">邀请码仅限使用一次，1 小时内有效。</p><button id="createInvite" type="button">生成邀请码</button><output id="inviteCode"></output></details></aside>
 <article id="jobArticle"><div id="empty"><h2>作业详情</h2><p>提交图片或从作业列表选择一项，查看图块和执行进度。</p></div>
-<section id="workspace" hidden><div class="heading workspace-head"><div><h2 id="title"></h2><p id="summary"></p></div>
-<div class="job-actions"><button id="projectView" type="button" aria-pressed="false">投影视图</button><button id="jobTestResult" type="button" hidden>本轮测试结果</button><a id="download" hidden>下载 PNG</a></div></div>
+<section id="workspace" hidden><div class="heading workspace-head"><div><h2 id="title"></h2><dl id="summary"></dl><p id="jobLifecycle" hidden></p></div>
+<div class="job-actions"><button id="projectView" type="button" aria-pressed="false">投影视图</button><button id="jobTestResult" type="button" hidden>本轮测试结果</button><button type="button" id="pauseJob" hidden>暂停作业</button><button type="button" id="ownJobAction" hidden></button><a id="download" hidden>下载 PNG</a></div></div>
+<div id="verification" hidden><button id="checkPixels" type="button">校验成品</button> <span id="pixelStatus" role="status"></span></div>
 <div class="execution-workspace">
 <div class="canvas-pane">
 <div class="heading canvas-heading"><h2>图块画布</h2><span id="canvasLayout"></span><label id="equalTilesLabel" hidden><input id="equalTiles" type="checkbox"> 等格查看窄边</label></div>

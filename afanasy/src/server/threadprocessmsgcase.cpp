@@ -1,3 +1,4 @@
+#include "image_wake.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -164,6 +165,7 @@ af::Msg* threadProcessMsgCase( ThreadArgs * i_args, af::Msg * i_msg)
 			if( rup->m_taskups.size())
 			{
 				i_args->rupQueue->pushUp( rup);
+				image_wake::notify();
 				return o_msg_response;
 			}
 		}

@@ -10,17 +10,21 @@ def serial_reference(decoded, operation):
     if operation == "invert":
         return 255 - decoded
     if operation == "median":
-        return cv2.medianBlur(decoded, 3)
+        padded = np.pad(decoded, ((1, 1), (1, 1), (0, 0)), mode='edge')
+        return cv2.medianBlur(padded, 3)[1:-1, 1:-1]
     if operation == "gaussian":
         k = np.array([1, 4, 6, 4, 1], np.float64)
-        sums = cv2.sepFilter2D(decoded, cv2.CV_64F, k, k, borderType=cv2.BORDER_REPLICATE)
+        # Explicit padding keeps singleton axes valid on OpenCV 4.5.x.
+        padded = np.pad(decoded, ((2,2),(2,2),(0,0)), mode="edge")
+        sums = cv2.sepFilter2D(padded, cv2.CV_64F, k.reshape(5, 1), k.reshape(5, 1))[2:-2,2:-2]
         return ((sums + 128) // 256).astype(np.uint8)
     b, g, r = decoded.astype(np.uint32).transpose(2, 0, 1)
     gray = ((77*r + 150*g + 29*b + 128)//256).astype(np.uint8)
     if operation == "sobel":
+        gray = np.pad(gray, 1, mode='edge')
         gx = cv2.Sobel(gray, cv2.CV_16S, 1, 0, borderType=cv2.BORDER_REPLICATE)
         gy = cv2.Sobel(gray, cv2.CV_16S, 0, 1, borderType=cv2.BORDER_REPLICATE)
-        gray = np.minimum(255, np.abs(gx)+np.abs(gy)).astype(np.uint8)
+        gray = np.minimum(255, np.abs(gx)+np.abs(gy)).astype(np.uint8)[1:-1, 1:-1]
     elif operation != "gray":
         raise ValueError(f"unsupported reference operation: {operation}")
     return np.repeat(gray[:, :, None], 3, axis=2)

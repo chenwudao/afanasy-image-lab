@@ -59,11 +59,14 @@ def gpu_monitor(backend):
 
 
 @contextmanager
-def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=False):
+def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=False, launcher_args=(), restart=False, profile=False, image_blocks=None):
     unit = "image-filter-" + secrets.token_hex(5)
     url = f"http://127.0.0.1:{args.port}/api/"
     with tempfile.TemporaryDirectory() as folder, requests.Session() as session:
         root = Path(folder)
+        if image_blocks:
+            from image_store import fs
+            fs("init",image_blocks,root=root)
         session.trust_env = False
         settings = dict(
             IMAGE_LAB_ROOT=folder,
@@ -76,10 +79,25 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
             PYTHONDONTWRITEBYTECODE="1",
             PATH=os.environ["PATH"],
         )
+        if getattr(args,"checkpoint",None):
+            settings.update(IMAGE_LAB_TEST_CRASH_POINT=args.checkpoint,
+                            IMAGE_LAB_TEST_CRASH_MARKER=str(root/"crash-point"))
+        if profile:
+            settings["TILEFLOW_PROFILE"] = "1"
+            settings["TILEFLOW_STUDY"] = os.getenv("TILEFLOW_STUDY","full")
+            if "--legacy-heartbeat" in launcher_args:
+                settings["TILEFLOW_REFERENCE_PNG"] = "1"
+        if getattr(args,"unit_memory",None):
+            settings["TILEFLOW_UNIT_MEMORY_MIB"]=str(args.unit_memory)
         cap = memory_limit or ("384M" if low else None)
         limits = ["-p", f"MemoryMax={cap}", "-p", "MemorySwapMax=0"] if cap else []
+        if restart:
+            limits.extend(["-p","Restart=on-failure","-p","RestartSec=1s","-p","OOMPolicy=continue"])
         cpus = sorted(os.sched_getaffinity(0))
-        mask = ",".join(map(str, cpus[: 1 if low else 2]))
+        requested=getattr(args,"cores",1 if low else 2)
+        if requested<1 or requested>len(cpus):
+            raise ValueError("requested CPUs outside current affinity")
+        mask = ",".join(map(str, cpus[:requested]))
         subprocess.run(
             [
                 "systemd-run",
@@ -101,6 +119,7 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
                 str(args.native_port),
                 "--workers",
                 str(args.workers),
+                *launcher_args,
             ],
             check=True,
         )
@@ -129,7 +148,10 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
             ).raise_for_status()
             session.post(url + "login", json=dict(name="manager", password=pw)).raise_for_status()
             for _ in range(60):
-                if len(session.get(url + "workers").json()) == args.workers:
+                expected=args.workers
+                if expected=="auto":
+                    expected=session.get(url+"memory",timeout=5).json().get("hardware",{}).get("configured_workers")
+                if expected and len(session.get(url + "workers",timeout=5).json()) == expected:
                     break
                 time.sleep(0.2)
             else:

@@ -103,17 +103,19 @@ function drawTimeline(target, model, options) {
             const marker = create("span");
             marker.className = "arrival-line";
             marker.style.left = left(arrival.time) + "%";
-            marker.title = arrival.name + " · 高优入队 · " + seconds(arrival.time-model.first);
+            marker.title = arrival.name + " 在 " + seconds(arrival.time-model.first)+" 以高优先级入队";
             track.append(marker);
         }
         for (const item of workerRuns.get(worker)) {
             const {job, tile, attempt, start, end, commit, failure, retry} = item;
             const until = Math.max(start.time_ms, end?.time_ms ?? now);
             const fault = Boolean(failure || (end && end.state !== "exit-0"));
-            const caption = (job.key === options.key ? "" : job.filename + " · ")
-                + "图块 " + tile + " · 第 " + attempt + " 次 · PID " + start.pid;
+            const caption = (job.key === options.key ? "" : job.filename + "，")
+                + "图块 " + tile + "，第 " + attempt + " 次计算，PID " + start.pid;
             if (start.time_ms <= to && until >= from) {
-                const bar = create("button", tile + " · " + attempt);
+                const bar = create("button");
+                const text = create("span","图块 "+tile);
+                bar.append(text);
                 bar.type = "button";
                 bar.className = "timeline-bar";
                 bar.dataset.pid = start.pid;
@@ -122,7 +124,7 @@ function drawTimeline(target, model, options) {
                 bar.classList.toggle("timeline-selected", isSelected(item));
                 bar.style.left = left(Math.max(from,start.time_ms)) + "%";
                 bar.style.width = Math.max(0,left(Math.min(to,until))-left(Math.max(from,start.time_ms))) + "%";
-                bar.title = caption + " · " + (end ? "计算 " + seconds(until-start.time_ms)
+                bar.title = caption + "，" + (end ? "计算 " + seconds(until-start.time_ms)
                     : options.live ? "计算中" : "没有退出记录");
                 bar.setAttribute("aria-label", caption);
                 bar.onclick = () => options.pick(job.key,tile);
@@ -138,7 +140,7 @@ function drawTimeline(target, model, options) {
                 point.type = "button";
                 point.className = "timeline-point " + type;
                 point.style.left = left(event.time_ms) + "%";
-                point.title = caption + " · " + description;
+                point.title = caption + "，" + description;
                 point.setAttribute("aria-label",point.title);
                 point.onclick = () => options.pick(job.key,tile);
                 track.append(point);

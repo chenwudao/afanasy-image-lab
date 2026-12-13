@@ -10,6 +10,7 @@ import secrets
 import signal
 import socket
 import tempfile
+import time
 
 import cv2
 import numpy as np
@@ -48,8 +49,8 @@ PRESETS = {
     "sessions": ("双客户端并发与权限", "课程要求",
                  "两个普通账号同时提交鹦鹉与灯塔，测试错误文件拒绝和跨账号访问。",
                  "错误输入不创建作业，两个有效作业都完成，普通账号只能查询和下载自己的作业。"),
-    "load": ("1 / 2 / 4 执行端负载对照", "补充实验",
-             "对同一批 20 个图块、4 个作业，用 1、2、4 个执行端分别跑 FIFO 和优先级，各跑一轮。",
+    "load": ("1 / 2 / 4 / 8 执行端负载对照", "补充实验",
+             "对同一批 20 个图块、4 个作业，用 1、2、4、8 个执行端分别跑 FIFO 和优先级，各跑一轮。",
              "关闭演示延时，报告整批时间、吞吐和高优先级首派等待，自动核对成品。"),
 }
 
@@ -102,9 +103,9 @@ def images(runtime, output):
     start(runtime)
     evidence = []
     for index, width, height, suffix, op, label in (
-        (0, 384, 256, ".png", "gray", "鹦鹉 · 等大分块"),
-        (2, 160, 160, ".png", "invert", "标尺 · 可见边缘"),
-        (4, 65, 63, ".jpg", "invert", "花窗 · 1 像素窄边"),
+        (0, 384, 256, ".png", "gray", "鹦鹉（等大分块）"),
+        (2, 160, 160, ".png", "invert", "标尺（可见边缘）"),
+        (4, 65, 63, ".jpg", "invert", "花窗（1 像素窄边）"),
         (2, 1, 1, ".png", "invert", "单像素"),
     ):
         encoded = sample(index, width, height, suffix)
@@ -121,8 +122,8 @@ def images(runtime, output):
                                     f"{cols} 列 × {rows} 行", f"{edge_w}×{edge_h}", "0"],
                              job=directory.name, tile=cols*rows-1))
         publish(output, ["样图", "尺寸与格式", "分块", "右下块", "差异像素"], evidence)
-        print(f"{width}×{height} {suffix[1:].upper()} · {'灰度' if op == 'gray' else '反色'}"
-              f" · {cols*rows} 块，末块 {edge_w}×{edge_h} · 0 个像素差异")
+        print(f"{width}×{height} {suffix[1:].upper()}，{'灰度' if op == 'gray' else '反色'}"
+              f"，{cols*rows} 块，末块 {edge_w}×{edge_h}，0 个像素差异")
         if op == "gray":
             (output / "result.png").write_bytes(result)
 
@@ -141,12 +142,12 @@ def four_active(directory):
 def priority(runtime, output):
     start(runtime)
     encoded = sample(3, 320, 192)
-    normal, directory = submit_encoded(encoded, "gray", delay_ms=4000, filename="普通 · 赛车")
+    normal, directory = submit_encoded(encoded, "gray", delay_ms=4000, filename="赛车（普通）")
     initial = until("四个 PID 同时计算普通作业", lambda: four_active(directory), 25)
     print("普通作业同时运行的四个 PID：" + "、".join(str(e["pid"]) for e in initial))
     singles = [sample(i, 64, 64) for i in (0, 1)]
     high = [submit_encoded(data, "invert", "high", filename=name)
-            for data, name in zip(singles, ("高优 1 · 鹦鹉", "高优 2 · 灯塔"))]
+            for data, name in zip(singles, ("鹦鹉（急件 1）", "灯塔（急件 2）"))]
     for (job, path), data in zip(high, singles):
         finished(job, path, data, "invert", 64, 64)
     finished(normal, directory, encoded, "gray", 320, 192)
@@ -183,7 +184,7 @@ def recovery(runtime, output):
     from web import create_app
 
     start(runtime)
-    manager, = session_clients(create_app(), ("manager", "admin"))
+    manager, = session_clients(create_app(), ("manager1", "admin"))
     encoded = sample(0, 192, 192)
     evidence = []
     for method, expected_signal in (("管理员接口", signal.SIGTERM), ("Linux 信号", signal.SIGKILL)):
@@ -198,7 +199,7 @@ def recovery(runtime, output):
             require(response.status_code == 200, f"终止接口返回 {response.status_code}")
         else:
             terminate_attempt(directory.name, tile, attempt, pid, signum=expected_signal)
-        print(f"{method} · 已发送终止信号给 PID {pid}（图块 {tile}，第 {attempt} 次）")
+        print(f"{method}，已发送终止信号给 PID {pid}（图块 {tile}，第 {attempt} 次）")
         result = finished(job, directory, encoded, "invert", 192, 192)
         exits = records(directory, f"signal-{int(expected_signal)}")
         requeued = records(directory, "requeued")
@@ -230,7 +231,7 @@ def storage(runtime, output):
         print("镜像满时已提交 0 块，成品未发布。")
 
     print("正在独立小镜像中保留一个空闲块，等待计算进程返回。")
-    job, directory = check_full_image(done, full, pixels=pixels, filename="棋盘格 · 满盘与重启")
+    job, directory = check_full_image(done, full, pixels=pixels, filename="棋盘格（满盘与重启）")
     result = read(directory, "result.png")
     actual = cv2.imdecode(np.frombuffer(result, np.uint8), cv2.IMREAD_GRAYSCALE)
     require(np.array_equal(actual, 255-checker), "棋盘格成品像素不符")
@@ -250,7 +251,7 @@ def sessions(runtime, output):
     from web import create_app
 
     start(runtime)
-    alice, bob, manager = session_clients(create_app(), ("alice", "user"), ("bob", "user"), ("manager", "admin"))
+    alice, bob, manager = session_clients(create_app(), ("user1", "user"), ("user2", "user"), ("manager1", "admin"))
     fixtures = [("鹦鹉.png", 192, 128, sample(0, 192, 128)),
                 ("灯塔.png", 128, 192, sample(1, 128, 192))]
 
@@ -271,7 +272,7 @@ def sessions(runtime, output):
     with ThreadPoolExecutor(max_workers=2) as pool:
         submissions = list(pool.map(upload, (alice, bob), fixtures))
     print("两个普通账号已通过独立会话提交作业。")
-    evidence = [dict(cells=["alice", "无效文件", "拒绝提交", "HTTP 400 · 作业列表为空"])]
+    evidence = [dict(cells=["user1", "无效文件", "拒绝提交", "HTTP 400，作业列表为空"])]
     for index, client in enumerate((alice, bob)):
         own, other = submissions[index], submissions[1 - index]
         require({e["key"] for e in client.get("/api/jobs").json} == {own["key"]}, "作业列表归属错误")
@@ -284,11 +285,11 @@ def sessions(runtime, output):
         result = finished(own["id"], runtime / own["key"], encoded, "invert", width, height)
         response = client.get(f"/api/jobs/{own['key']}/download")
         require(response.status_code == 200 and response.data == result, "本人下载结果不正确")
-        evidence.append(dict(cells=[("alice", "bob")[index], name, "本人可下载", "跨账号访问 HTTP 404"],
+        evidence.append(dict(cells=[("user1", "user2")[index], name, "本人可下载", "跨账号访问 HTTP 404"],
                              job=own["key"]))
     require({e["key"] for e in manager.get("/api/jobs").json} == {job["key"] for job in submissions},
             "管理员未看到两个作业")
-    evidence.append(dict(cells=["manager", "两个作业", "均可查看", "作业总数 2"]))
+    evidence.append(dict(cells=["manager1", "两个作业", "均可查看", "作业总数 2"]))
     publish(output, ["会话", "验证对象", "结果", "实际证据"], evidence)
     print("两个账号均可下载自己的正确成品，跨账号读取被拒绝，管理员可查看两个作业。")
 
@@ -301,11 +302,11 @@ def load(runtime, output):
     inputs = make_inputs(runtime, {"mixed": jobs})
     reports = []
     evidence = []
-    for workers in (1, 2, 4):
+    for workers in (1, 2, 4, 8):
         args = SimpleNamespace(workers=workers, image_blocks=16384, side=64, timeout=90, window_ms=5000)
-        policies = ("priority", "fifo") if workers == 2 else ("fifo", "priority")
+        policies = ("priority", "fifo") if workers in (2, 8) else ("fifo", "priority")
         for policy in policies:
-            print(f"正在测量 {workers} 执行端 · {policy}")
+            print(f"正在测量 {workers} 执行端，{policy}")
             directory = runtime / f"{workers}-{policy}"
             directory.mkdir()
             report = run_trial(args, directory, jobs, inputs, policy)
@@ -325,13 +326,13 @@ def load(runtime, output):
             if not report["ok"]:
                 states = "、".join(row["status"] for row in report["jobs"])
                 detail = report.get("error") or f"作业状态 {states}，同级派发顺序错误 {report['per_job_fifo_violations']} 处"
-                print(f"{workers} 执行端 · {policy} 未通过：{detail}。继续下一组。")
+                print(f"{workers} 执行端，{policy} 未通过：{detail}。继续下一组。")
                 continue
-            print(f"  整批 {stats['batch_makespan_ms']} ms · {stats['jobs_per_second']:.2f} 作业/秒"
-                  f" · 高优先级首派等待中位数 {wait} ms")
+            print(f"  整批 {stats['batch_makespan_ms']} ms，{stats['jobs_per_second']:.2f} 作业/秒"
+                  f"，高优先级首派等待中位数 {wait} ms")
     eligible = sum(report["ok"] for report in reports)
-    require(eligible == len(reports), f"六组中通过 {eligible} 组。完整结果见 JSON。")
-    print("六组均通过逐像素校验。每组一轮，结果适合初步对照。")
+    require(eligible == len(reports), f"八组中通过 {eligible} 组。完整结果见 JSON。")
+    print("八组均通过逐像素校验。每组一轮，结果适合初步对照。")
 
 
 CHECKS = dict(images=images, priority=priority, recovery=recovery, storage=storage, sessions=sessions, load=load)
@@ -355,6 +356,7 @@ def main():
     os.environ["IMAGE_LAB_DEMO_DELAY_MS"] = "0"
     os.environ["IMAGE_LAB_PRESET_ROOT"] = str(output)
     runtime = Path(tempfile.mkdtemp(prefix="cluster-", dir=output))
+    started = time.monotonic()
     status = "failed"
     try:
         CHECKS[args.preset](runtime, output)
@@ -364,7 +366,7 @@ def main():
         raise
     finally:
         shutdown()
-        write_record(output / "status.json", dict(status=status))
+        write_record(output / "status.json", dict(status=status, elapsed_s=round(time.monotonic()-started, 3)))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,8 @@ def submit_image(path, operation, priority="normal", side=64):
     return submit_encoded(Path(path).read_bytes(), operation, priority, side)
 
 
-def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None, filename=None, delay_ms=0, adaptive=False, session_token=None, job_key=None):
+def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None, filename=None, delay_ms=0, adaptive=False, session_token=None, job_key=None, pool=None, backend=None, profile=None, placement=None):
+    begin = time.perf_counter()
     if encoded.startswith(b"\x89PNG\r\n\x1a\n"):
         suffix = "png"
     elif encoded.startswith(b"\xff\xd8\xff"):
@@ -29,15 +30,23 @@ def submit_encoded(encoded, operation, priority="normal", side=64, *, owner=None
                        cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
     if bgr is None:
         raise ValueError("could not decode input image")
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    stream = session_token is not None and os.getenv("TILEFLOW_STREAM")=="1"
+    if stream:
+        # Exclusive decoded array. Reorder channels in place without a second Python RGB string.
+        cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB, dst=bgr)
+        rgb = bgr
+    else:
+        rgb = bgr[:, :, ::-1].copy()
+    if profile is not None:
+        profile['decode_ms'] = (time.perf_counter()-begin)*1000
     height, width = rgb.shape[:2]
-    if adaptive:
+    if adaptive and not (placement and 'cols' in placement):
         if tile_count(width, height, side) > 64:
             delay_ms = 0
         side = adaptive_side(width, height, side)
-    return submit(rgb.tobytes(), width, height, operation, priority, side,
+    return submit(memoryview(rgb).cast("B") if stream else rgb.tobytes(), width, height, operation, priority, side,
                   original=(suffix, encoded), owner=owner, filename=filename, delay_ms=delay_ms,
-                  session_token=session_token, job_key=job_key)
+                  session_token=session_token, job_key=job_key, pool=pool, backend=backend, profile=profile, placement=placement)
 
 
 def export_png(directory, output):

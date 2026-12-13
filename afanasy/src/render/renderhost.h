@@ -84,6 +84,11 @@ public:
 	*/
     void closeTask( const af::MCTaskPos & i_taskpos);
 
+    int imageChild() const {
+        for (auto *task:m_taskprocesses) if(task->isRunning() &&
+            task->getTaskExec()->getServiceType()=="image_tile") return task->childPid();
+        return -1;
+    }
 	bool hasTasks() const { return m_taskprocesses.size(); }
 	int getTasksCount() const { return m_taskprocesses.size(); }
 	inline int getRunningTasksCount() const

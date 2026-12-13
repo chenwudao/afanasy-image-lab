@@ -1,3 +1,9 @@
+#include "../image_lab/render_wake.h"
+#include "image_resident.h"
+#include <chrono>
+#ifdef LINUX
+#include <sys/syscall.h>
+#endif
 /* ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''' *\
  *        .NN.        _____ _____ _____  _    _                 This file is part of CGRU
  *        hMMh       / ____/ ____|  __ \| |  | |       - The Free And Open Source CG Tools Pack.
@@ -163,14 +169,31 @@ int main(int argc, char *argv[])
 	RenderHost * render = RenderHost::getInstance();
 
 	uint64_t cycle = 0;
+#ifdef LINUX
+    const char *workerName = std::getenv("AF_HOSTNAME");
+    image_lab::RenderWake wake(workerName ? workerName : "");
+    auto nextResources = std::chrono::steady_clock::now();
+#endif
 	while( AFRunning)
 	{
 		// Update machine resources:
-		if ((cycle % ResourcesUpdatePeriod) == 0)
+		#ifdef LINUX
+        if (wake.enabled()) {
+            const auto now = std::chrono::steady_clock::now();
+            if (now >= nextResources) {
+                render->getResources();
+                nextResources = now + std::chrono::seconds(ResourcesUpdatePeriod * HeartBeatSec);
+            }
+        } else
+#endif
+        if ((cycle % ResourcesUpdatePeriod) == 0)
 			render->getResources();
 
 		// Let tasks to do their work:
 		render->refreshTasks();
+#ifdef LINUX
+		if (std::getenv("TILEFLOW_RESIDENT")) image_lab::resident().reapIdle();
+#endif
 
 		// Update server (send info and receive an answer):
 		af::Msg * answer = render->updateServer();
@@ -191,7 +214,25 @@ int main(int argc, char *argv[])
 
 		// Sleep till the next heartbeat:
 		if( AFRunning )
-			af::sleep_sec(HeartBeatSec);
+			{
+#ifdef LINUX
+            if (wake.enabled()) {
+                if (std::getenv("TILEFLOW_FAST") && render->hasTasks()) {
+                    int ready=image_lab::resident().readyFd();
+                    int pidfd=-1;
+#ifdef SYS_pidfd_open
+                    int pid=render->imageChild();
+                    if (ready<0 && pid>0) pidfd=syscall(SYS_pidfd_open,pid,0);
+#endif
+                    if (ready<0) ready=pidfd;
+                    wake.wait(ready>=0 ? 100 : 10,ready);
+                    if (pidfd>=0) close(pidfd);
+                } else wake.wait(render->hasTasks() ? 20 : 1000 * HeartBeatSec);
+            }
+            else
+#endif
+                af::sleep_sec(HeartBeatSec);
+        }
 	}
 
 	delete render;

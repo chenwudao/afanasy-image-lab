@@ -1,3 +1,4 @@
+#include "image_wake.h"
 /* ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''' *\
  *        .NN.        _____ _____ _____  _    _                 This file is part of CGRU
  *        hMMh       / ____/ ____|  __ \| |  | |       - The Free And Open Source CG Tools Pack.
@@ -291,6 +292,7 @@ bool JobContainer::registerJob(JobAf * i_job, std::string & o_err, BranchesConta
 		i_job->unLock();
 	}
 
+	if (i_monitors) image_wake::notify();
 	return true;
 }
 

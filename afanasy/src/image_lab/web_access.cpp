@@ -1,3 +1,5 @@
+#include <cerrno>
+#include <system_error>
 #include "web_access.h"
 #include "inode_fs.h"
 #include "tile_store.h"
@@ -229,7 +231,12 @@ uint64_t pixelLimit() {
 void admit(const Principal &user, const Value &req, bool replayable) {
     const auto dir=jobPath(req);
     const auto width=number(req,"width",1,65535), height=number(req,"height",1,65535);
-    const auto side=number(req,"side",1,1024);
+    const auto side=number(req,"side",1,4096);
+    const bool grid=req.HasMember("cols") || req.HasMember("rows");
+    unsigned cols=grid?number(req,"cols",1,width):(width+side-1)/side;
+    unsigned rows=grid?number(req,"rows",1,height):(height+side-1)/side;
+    if (grid && (uint64_t(cols)*rows>4096 || (width+cols-1)/cols>4096 ||
+                 (height+rows-1)/rows>4096)) throw RequestError{40};
     const auto operation=field(req,"operation"), priority=field(req,"priority");
     const auto suffix=field(req,"suffix"), filename=field(req,"filename");
     if (!validOperation(operation) || (priority!="high" && priority!="normal") ||
@@ -256,7 +263,9 @@ void admit(const Principal &user, const Value &req, bool replayable) {
     Writer w(out);
     w.StartObject(); w.Key("owner"); writeString(w,user.name); w.Key("filename"); writeString(w,filename); w.EndObject();
     std::ostringstream spec;
-    spec << width << ' ' << height << ' ' << side << ' ' << operation << ' ' << priority << '\n' << out.GetString();
+    spec << width << ' ' << height << ' ' << side << ' ' << operation << ' ' << priority;
+    if (grid) spec << ' ' << cols << ' ' << rows;
+    spec << '\n' << out.GetString();
     const std::string description=spec.str();
     Disk disk(true,true);
     const Bytes metadata(description.begin(),description.end());
@@ -274,7 +283,7 @@ void admit(const Principal &user, const Value &req, bool replayable) {
     rapidjson::StringBuffer admitted;
     Writer result(admitted);
     result.StartObject();
-    result.Key("tiles"); result.Uint64(((width+side-1)/side)*uint64_t((height+side-1)/side));
+    result.Key("tiles"); result.Uint64(uint64_t(cols)*rows);
     result.Key("priority"); result.Int(priority=="high" ? 100 : 50);
     result.Key("owner"); writeString(result,user.name);
     result.EndObject();
@@ -302,5 +311,9 @@ int webRequest(const std::string &operation) {
         else throw RequestError{40};
         return 0;
     } catch (const RequestError &e) { return e.code; }
+    catch (const std::system_error &e) {
+        if (e.code().value()==ENOSPC) return 47;
+        throw;
+    }
 }
 }

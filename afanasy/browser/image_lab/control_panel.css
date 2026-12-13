@@ -1,0 +1,83 @@
+/* Keep configuration and disk pages within the authenticated workspace. */
+body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools, #jobArticle, #toolsToggle) { display:none; }
+.control-page { grid-column:1/-1; min-width:0; }
+.control-layout,.control-page form { display:grid; gap:18px; min-width:0; }
+.control-layout { grid-template-columns:minmax(0, 1fr) minmax(260px, 310px); align-items:start; }
+.control-page h2 { font-size:17px; }
+.setting-card,.settings-footer { background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:clamp(14px,2vw,24px); min-width:0; }
+#settingGroups { display:grid; gap:18px; }
+.mode-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+.mode-cards label { display:flex; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:16px; gap:12px; cursor:pointer; }
+.mode-cards label:has(:checked) { background:#edf8f4; border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent); }
+.mode-cards strong,.preference strong { color:var(--ink); font-size:14px; font-weight:600; }
+#resourceForm small,#storagePanel small { display:block; color:var(--muted); font-size:12px; line-height:1.65; margin-top:3px; }
+#resourceForm input:is([type=radio],[type=checkbox]) { width:17px; height:17px; min-height:0; margin:2px 0 0; flex:none; accent-color:var(--accent); }
+#resourceForm :is(select,input):disabled { background-color:#f5f7f7; color:#697a7b; opacity:.85; cursor:not-allowed; }
+#settingsGoalRow { max-width:300px; }
+#resourceExplanation,#changeScope { margin:12px 0 0; }
+.preference { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,34%); align-items:center; gap:16px; padding:15px 0; border-top:1px solid var(--line); }
+.preference:first-of-type { margin-top:15px; }
+.preference:last-child { padding-bottom:0; }
+.preference>div>label:not(.number-field){display:flex; gap:10px;align-items:center;cursor:pointer}
+.preference small { padding-left:27px; }
+.preference.chosen strong { color:var(--accent); }
+.field-input { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+.number-field { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; flex:1 1 80px; }
+.number-field input { font-variant-numeric: tabular-nums; }
+.number-field span { min-width:24px; }
+.actual { position:sticky; top:10px; }
+#effectiveSettings>div { display:flex; gap:16px; justify-content:space-between; font-size:13px; padding:10px 0; border-bottom:1px solid var(--line); }
+#effectiveSettings dt { color:var(--muted); }
+#effectiveSettings dd { font-weight:600; text-align:right; }
+.settings-footer { position:sticky; bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 5px 18px #123e3510;z-index:2; }
+#settingsResult { flex:1 1 210px; font-size:13px;color:var(--accent); }
+#settingsResult.warning { color:#a53727; }
+#saveSettings { background:var(--accent); color:white; padding-inline:20px; }
+#diskOverview { margin-bottom:16px; }
+#usageBar,.file-bar { display:flex; gap:2px; height:22px; background:var(--wash); margin:20px 0 12px; border-radius:5px; overflow:hidden; }
+.file-bar { height:10px;margin:12px 0 8px; }
+#diskLegend,.file-legend,#diskNumbers {display:flex; gap:10px 22px; flex-wrap:wrap; font-size:13px; }
+#diskLegend span,.file-legend span { overflow-wrap:anywhere; }
+#diskLegend span:before,.file-legend span:before {content:"";width:9px;height:9px;border-radius:2px;background:var(--key);margin-right:6px;display:inline-block; }
+#diskNumbers {border-top:1px solid var(--line);margin-top:19px;padding-top:15px;column-gap:clamp(26px,5vw,70px);}
+#diskNumbers dt,#storageOwners span { color:var(--muted); }
+#diskNumbers dd { font-weight:600;font-size:17px; margin-top:3px; }
+.storage-layout {grid-template-columns:minmax(225px,285px) minmax(0,1fr);}
+#storageOwners {margin-top:12px;}
+#storageOwners button { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 6px; text-align:left; width:100%; padding:10px; margin:2px 0;border:1px solid transparent; font-size:13px; }
+#storageOwners button strong {overflow-wrap:anywhere;}
+#storageOwners button[aria-pressed=true]{background:var(--tint);border-color:#b3d6cb;}
+.personal-files .storage-layout {grid-template-columns:minmax(0,1fr);}
+#storageSearch {width:min(100%,260px);}
+#storagePanel .heading {flex-wrap:wrap;}
+#storageCount {margin:10px 0;}
+#storageJobs details {border-top:1px solid var(--line);padding:12px 0;}
+#storageJobs summary>span {flex:1;overflow-wrap:anywhere;min-width:0;}
+#storageJobs summary {gap:16px;font-size:14px;}
+#storageJobs .muted {overflow-wrap:anywhere;}
+.file-list {overflow:auto;max-height:320px;margin-top:14px;}
+.file-list table {width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;}
+.file-list :is(th,td) {padding:8px 11px;border-bottom:1px solid var(--line);text-align:right;}
+.file-list :is(th,td):first-child {text-align:left;}
+.file-list th {position:sticky;top:0;color:var(--muted);background:var(--wash);}
+@media(max-width:990px) {
+    .control-layout{grid-template-columns:minmax(0,1fr);}
+    .actual{position:static;}
+    #viewNav{gap:12px;}
+    .mast-inner {column-gap:14px;}
+    .brand b {display:none;}
+}
+@media(max-width:760px) {
+    #viewNav { overflow-x:auto; gap:18px; max-width:100%; }
+    #viewNav button { flex:none; }
+    #settingsScope {font-size:12px;}
+    .mode-cards,.preference { grid-template-columns:minmax(0,1fr);gap:9px; }
+    .mode-cards label{padding:12px;}
+    .field-input{padding-left:27px;}
+    #storageSearch {width:100%;}
+    #storageOwners{display:flex;gap:7px;overflow-x:auto;}
+    #storageOwners button{min-width:180px;}
+    .settings-footer{position:static;padding:12px;}
+    .settings-footer p{flex-basis:100%;}
+    #saveSettings{flex:1;}
+}

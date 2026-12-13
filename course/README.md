@@ -1,12 +1,29 @@
 # A 模块联调
 
+**当前版本** 可在网页的「设置」选择自动或手动资源分配，通过「文件系统」查看作业和账户的磁盘占用。[权限、参数、服务切换与恢复](P3_CONTROL.md)。下文留有历史实验的固定参数和操作方式。通过设置页保存过全局配置后，服务启动优先使用已保存的参数。
+
 主路径为 Afanasy 的 afserver → 四个 afrender → C++ af-image-worker。每张图是一个原生 Job，只有一个 image_tile Block，每块是一条 Task。任务在原管理台可查询。Linux 验收脚本启动真实服务与执行端，再通过 Afanasy 原生客户端提交作业。
 
 四个执行端是默认演示和集成验收配置，单个执行端同一时刻只跑一个块。课程原文、团队验收与实现参数的边界见[项目约束与后续验收](PROJECT_CONSTRAINTS.md)。演示启动器支持 `--workers N`。成对调整执行端、分块、缓存、真实 HTTP 流量或故障策略的命令见[实验说明](EVALUATION.md)。
 
+## 选择服务器资源和分块
+
+[并行实验与恢复报告](P15_RESULTS.md)给出了完整测量条件。重建 afserver、afrender、af-image-worker、af-image-fs 并使用同一版 Web 服务。以下是互斥的启动示例，任选一条在没有其他实例占用的目录和端口运行。
+
+```bash
+# 课堂展示，四个真实执行端，按 2×2 均分
+IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --workers 4 --grid 2x2 --pipeline fast --compute resident
+# 自动检测亲和性、配额和内存，按任务选布局
+IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --cpu-cores auto --workers auto --route auto --goal balanced --compute auto
+# 非标准配置，机器须有至少三个可用核心组
+IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --cpu-cores 3 --workers 6 --grid 3x2 --pipeline fast
+```
+
+不指定 `--cpu-cores` 时保留现有亲和性。固定网格与自动路由分开选择。固定边长可用 `--tile-side N`，自动路由自行选块。旧式路由默认 legacy 流程，自动路由默认 fast。通过 `--pipeline legacy|shared|async|fast` 可分别比较独立暂存、共享输出、后台批量提交和完成事件唤醒。默认演示存储为原有目录，新目录可用 `--image-mib 256` 创建更大的镜像。旧版程序不识别比例网格，使用新网格后不要混用旧程序读写。
+
 ## 在 Linux 重现
 
-依赖 C++ 编译器、CMake 3.14+、Python 3.9+ 与开发头文件、libsqlite3-dev、libssl-dev、libzip-dev、libpng-dev、zlib1g-dev、python3-opencv。进程终止接口使用 Linux pidfd。以下命令从仓库根目录执行。
+依赖 C++ 编译器、CMake 3.14+、Python 3.9+ 与开发头文件、libsqlite3-dev、libssl-dev、libzip-dev、libpng-dev、zlib1g-dev、python3-opencv、python3-pil、python3-requests。进程终止接口使用 Linux pidfd。以下命令从仓库根目录执行。
 
 ```bash
 export AF_GUI=NO AF_POSTGRESQL=NO AF_OSTYPE=linux
@@ -35,12 +52,13 @@ python3 -u course/integration.py
 
 所有进程共用 IMAGE_LAB_ROOT/disk.img。超级块记录版本和容量，两个交替的元数据区各含世代号、CRC、inode 表与空闲块位图。目录由父 inode 编号与子项名称解析。数据块 4096 字节，其中 4 字节指向下一块。写事务持独占文件锁，先分配空闲块，写入并刷盘，再发布新的元数据检查点。空间不足时读者仍看到先前完整的文件和位图。共享读锁允许多个 Worker 同时取数。事件日志及 Afanasy 自身的节点状态仍采用各自的存储。
 
-首次提交会创建 64 MiB 镜像。也可以先运行以下命令，以 4096 字节为单位指定新镜像容量。已有镜像按原容量打开。服务端、执行端、提交端应共享同一私有目录及镜像。本版本使用 Linux 小端格式。
+首次提交会创建 64 MiB 镜像。也可以先运行以下命令，以 4096 字节为单位指定新镜像容量。已有镜像按原容量打开。服务端、执行端、提交端应共享同一私有目录及镜像。本版本使用 Linux 小端格式。新建 v2 镜像使用数据块 CRC32。旧 v1 继续读写，校验会报告缺少数据块校验值。请用同一版程序访问镜像。
 
 ```bash
 export IMAGE_LAB_ROOT="$PWD/course-runtime"
 mkdir -p "$IMAGE_LAB_ROOT"
 af-image-fs init 16384
+af-image-fs verify
 af-image-fs list /
 af-image-fs list "/$JOB_KEY"
 af-image-fs read "/$JOB_KEY/result.png" > recovered.png
@@ -80,7 +98,7 @@ CI 在真实四执行端集群中启用 IMAGE_LAB_BROWSER_TEST=1，使用两个�
 
 ### 一键验收测试
 
-用管理员账号登录，在顶部进入「验收详情」。每个测试的「步骤与判定」可展开查看，直接点击「运行测试」即可使用仓库样图或确定性测试输入。共六项，涵盖图片分块与像素校验、四进程与优先级、进程故障重派、满盘后重试与正常重启导出、双客户端权限隔离、1/2/4 执行端调度负载对照。
+用管理员账号登录，在顶部进入「验收详情」。每个测试的「步骤与判定」可展开查看，直接点击「运行测试」即可使用仓库样图或确定性测试输入。共六项，涵盖图片分块与像素校验、四进程与优先级、进程故障重派、满盘后重试与正常重启导出、双客户端权限隔离、1/2/4/8 执行端调度负载对照。
 
 投屏演示从 384×256 鹦鹉图开始，6 列 4 行都能看清。故障重派用 192×192 鹦鹉图，优先级用 320×192 赛车图并加入两个高优先级单块作业。像素校验仍测试单像素、半宽边缘和 1 像素窄边。窄边可以切换「等格查看窄边」点选，画布仍显示选中图块的实际像素尺寸。样图来自仓库 `dataset/`，来源见 [样图说明](../dataset/README.md)。
 
@@ -241,7 +259,7 @@ python course/image_cli.py submit dataset/kodim05.png --operation median
 
 常规 CMake 构建默认只生成 CPU 实现。在装有 NVIDIA 驱动、CUDA 头文件和 nvcc 的 Linux 机器上，可在原构建命令中添加 `-DIMAGE_LAB_CUDA=ON`，然后重新构建 afserver、afrender、af-image-worker 和 af-image-fs。CUDA 构建将 `image-filter.ptx` 放在 Worker 同一目录，部署时要一起复制。WSL 可指定 `CUDA_DRIVER_INCLUDE` 和 `CUDA_DRIVER_LIB`，也可用 `-DIMAGE_LAB_FILTER_PTX=/absolute/path/image-filter.ptx` 使用提前编译的内核。本次使用 CUDA 12.8 的 `nvcc --ptx -arch=compute_89 neighborhood.cu -o image-filter.ptx` 为 RTX 4060 生成 PTX。
 
-管理员在启动服务时设置 `IMAGE_LAB_BACKEND=cpu`（默认）或 `cuda`。CUDA 设置只对高斯和 Sobel 生效，CUDA 计算成功的图块会记录 `cuda-computed`。CUDA 初始化或执行失败会走原有失败处理。上传的初始块长可用 `IMAGE_LAB_TILE_SIDE`（1–1024，默认 64）配置，自适应分块继续生效。
+默认路由下管理员可以设置 `IMAGE_LAB_BACKEND=cpu`（默认）、`cuda` 或 `auto`。强制 CUDA 只对高斯和 Sobel 生效，失败计入执行尝试。原始分块从 `IMAGE_LAB_TILE_SIDE`（1–4096，默认 64）起步。启用 `--route auto` 后改由资源路由选择候选块长，后端缺省为 auto。显式 cpu 始终使用 CPU。自动路径只尝试符合资源和尺寸条件的高斯，CUDA 初始化或执行失败后回退 CPU。执行事件 `cuda-computed` 表示成功使用 GPU，`cuda-fallback` 表示尝试后回退。
 
 资源对照脚本需要 Linux cgroup v2、用户 systemd、NVIDIA SMI、Python requests 和可从 PATH 找到的四个原生程序。它启动独立端口上的临时集群，并为每组新建磁盘镜像。默认各做两轮，第二轮交换 CPU/CUDA 顺序：
 
@@ -282,3 +300,150 @@ python3 course/submission_boundary_probe.py --output course-runtime/admission-bo
 网页按账号、文件内容、文件名、算子与优先级在当前标签页保留待确认请求号。上传中断后，用相同设置重新提交；收到成功响应后，再次提交同一图片会创建新作业。终端提交会把请求号输出到标准错误，重试时用相同参数并追加 `--request-id 原请求号`。HTTP 客户端可在 `POST /api/jobs` 发送 `Idempotency-Key` 或表单字段 `request_id`，使用 1–128 个字母、数字、连字符或下划线。
 
 Web 数据库以账号和请求号绑定作业键及上传指纹。重复确认返回同一份 201 回执，参数冲突返回 409，原生登记未获确认时返回 503。镜像重试校验原始文件和元数据，调度器按相同作业键复用已有登记。旧客户端在服务端仍待确认期间可按相同输入重试。若成功回执只在 HTTP 传输途中丢失，客户端必须重用显式请求号。恢复需要沿用原 Web 数据库、镜像及调度目录。重试会接续原目录；尚未重试的挂起请求保留输入。
+
+## 答辩复演与实验模式
+
+按本页开头构建 Linux 二进制，确保 PATH 同时包含 afserver、afrender、af-image-fs 和 af-image-worker。另装 python3-requests、python3-pil、libvips-tools 与 time。用新的私有运行目录演示，首次打开网页时从该目录的 setup-code 读取一次性设置码，给 manager 和 user 设密，再注册第二名普通用户。建议先演示四端严格优先。在同一终端执行下列命令，另开终端读取设置码时，使用打印出的完整路径。
+
+```bash
+export IMAGE_LAB_ROOT="$(mktemp -d)"
+echo "$IMAGE_LAB_ROOT/setup-code"
+python3 -u course/console_cluster.py --workers 4 --scheduler priority
+```
+
+用户可批量选图。前面几份已受理时，如中途出现限额，表单只保留未完成的部分。暂停会停止新派发并保留已提交块，继续时接着处理剩余图块。取消使作业停止处理，已完成、已取消或失败作业才开放删除。删除会回收镜像内的原图、图块与成品。管理员终止 PID 属于单次尝试的故障注入，未提交块仍可重派。
+
+```bash
+python3 course/image_cli.py login user
+python3 course/image_cli.py submit dataset/kodim05.png --operation median
+python3 course/image_cli.py watch JOB_KEY --preview
+python3 course/image_cli.py --profile admin login manager
+python3 course/image_cli.py --profile admin slots 2
+python3 course/image_cli.py --profile admin slots 4
+```
+
+终端取消、删除分别为 `cancel JOB_KEY` 和 `delete JOB_KEY`。删除会永久清除该作业数据。slots 在 1 至已启动的执行端数之间调节允许领取新任务的槽位，当前计算正常结束。它不会销毁或新建进程，重启按 --workers 初始化。sjf 使用优先级修正总块数，fair 按所有者轮转、用户内急件优先。详见下方派发规则。
+
+普通 Web 上传默认限制全局 32 份活动或待确认作业，可在启动前用 IMAGE_LAB_MAX_ACTIVE 调整，0 关闭。IMAGE_LAB_USER_UPLOAD_BYTES 限制每名用户通过常规入口累计保留的原始文件字节，默认 0 关闭；不计存量、图块、解码副本与结果。达到上限分别返回 429 和 413。CLI 通过同一 API。IMAGE_LAB_BACKEND=auto 是实验选项，CUDA 构建仅为至少 2048×2048 的高斯任务尝试加速完整 1024×1024 块，手动对照使用 IMAGE_LAB_TILE_SIDE=1024，启用 --route auto 时由路由选块。显式 cpu 仍是默认选项。auto 在驱动调用抛出异常时回退 CPU，操作系统强制结束进程仍依赖调度重派。
+
+### 重做对照
+
+```bash
+python3 course/policy_acceptance.py
+python3 course/joint_matrix.py --rounds 5 --output course-runtime/joint-repeat.json
+python3 course/whole_image_baseline.py --output course-runtime/whole-repeat.json
+```
+
+联合实验用相同输入和第 4 号图块暂存前的同步点。归档运行把四组分在不同 CPU 对上并轮换，复演脚本默认依次运行，减少同时执行的干扰。各条件五轮中位数如下。时间按服务事件计算。
+
+| 模式 | 急件首派等待（秒） | 急件就绪（秒） | 普通批次完成（秒） |
+|---|---:|---:|---:|
+| FIFO，无故障 | 29.420 | 31.432 | 34.718 |
+| FIFO，单次故障 | 29.342 | 31.362 | 35.404 |
+| 严格优先，无故障 | 1.012 | 3.031 | 34.408 |
+| 严格优先，单次故障 | 1.009 | 3.041 | 34.566 |
+
+外部对照为单张反色，编码输入相同，每组 3 轮且逐像素检查。libvips 和 OpenCV 计本地新进程启动、读取、运算与 PNG 写出，Image Lab 计常驻服务从上传到下载。两类峰值分别采用进程最大 RSS 和服务组 memory.peak，不能直接等同。2048² 中位时间分别为 0.364、0.817 和 4.555 秒。实验期间同机还有不同核上的独立任务。
+
+[20 轮联合记录](results/joint-20.json) · [27 轮整图对照](results/whole-image.json) · [英文报告](Image-Lab-Report.docx)
+
+
+## 优先级与运行时策略
+
+管理员在「就绪队列 → 主集群调度策略」切换，也可用终端查询或修改。切换影响后续派发，已经启动的图块继续执行。常规启动按 --scheduler 初始化，默认 priority。隔离验收集群的策略独立。
+
+```bash
+python3 course/image_cli.py --profile admin scheduler
+python3 course/image_cli.py --profile admin scheduler adaptive
+python3 course/image_cli.py --profile admin scheduler priority
+```
+
+| 模式 | 有资格领取当前执行端时如何选块 |
+|---|---|
+| priority | 高优先级先派，同级取最早就绪的块。 |
+| weighted | 两级同时积压时按高、高、高、普通轮转。只有一个级别时不消耗下轮配额。 |
+| sjf | 作业总块数除以权重，普通为 1，急件为 3；成本低者先派，同分按就绪顺序。整数比较使用等价的三倍成本。 |
+| fair | 在有可派发块的用户间循环，每次派一个块；用户内先比优先级，再比就绪序号。旧作业没有用户标记时归入同一兼容组。 |
+| aging | 普通块就绪等待达到阈值后与急件同级，再按就绪顺序比较。重派和服务重启时从重新入队计时。 |
+| adaptive | 先检查是否有普通块等待超时，有则用 aging；否则两级积压用 weighted，单级多用户用 fair，单级单用户用 sjf。 |
+| fifo | 仅作实验对照，按全局就绪顺序派发。 |
+
+启动参数 --aging-ms 默认 30000。轮转按图块次数计；不同图块的 CPU 成本可能不同。自适应依据当前可派发集合逐次决策。管理台的「执行历史」和终端 watch 保留原生派发时的模式、实际规则、优先级、等待时长和就绪序号。旧记录只显示原有信息。队列快照无法预知执行端约束和后续到达，复盘以派发记录为准。
+
+### 验收用例
+
+单端先执行一个受控作业，依次确认甲的 3 块普通作业 A、乙的 2 块普通作业 B、甲的 4 块急件 C 均已入队，再由管理员切换策略并放行。每种策略独立复验，核对实际派发序列、三个输出的像素、管理员权限和旧事件的策略。老化例将阈值缩短到 200 ms，其余测试用 120000 ms 避免意外触发。
+
+```bash
+for mode in priority weighted sjf fair aging adaptive fifo; do
+    python3 course/priority_acceptance.py --policy "$mode" --output "course-runtime/priority-$mode.json"
+done
+```
+
+[七种模式实测记录](results/priority-dispatch.json)
+
+
+## TileFlow 演示账号与回放
+
+在配置好四个原生程序的 Linux 环境中运行 `python3 course/console_cluster.py --demo --workers 4`，打开 http://127.0.0.1:8080 。演示运行目录固定为 `~/.local/share/tileflow-demo`。首次建立时可指定 `--managers N --users M`，两项均支持 1 到 100。重启沿用已有账号，不重写密码或覆盖常规实例的数据库。常规运行仍按 IMAGE_LAB_ROOT 使用独立的首次设密流程。原生进程名和源码目录保留上游 CGRU/Afanasy 标识。
+
+| 演示角色 | 默认账号 | 初始密码 | 工作范围 |
+|---|---|---|---|
+| 管理员 | manager1、manager2 | 123456 | 查看全局队列、工作进程、作业与验收记录，切换策略、调整槽位、终止计算尝试、生成管理员邀请码。删除和取消限本人作业。 |
+| 普通用户 | user1 至 user4 | 123456 | 上传、选算子和优先级、查看本人事件和成品、取消本人作业、删除已结束的本人作业。 |
+
+管理员进入「验收详情 → 测试记录」选择一轮，在证据行查看对应作业、图块和执行尝试。六个自动用例分别覆盖分块、优先级、故障、存储、权限和负载。手动鹦鹉演示单列。负载用例在四种执行端数量下依次对比 FIFO 和严格优先，每档每策略一轮。整轮时间包含启动、预设观察延时、断言、排空和停机；负载表给出单个实验从入队到成品就绪的时间。测试镜像与运行日志保存在演示目录的 preset-runs 下。
+
+
+## 内存与资源
+
+使用最新 Linux 二进制，启动前需安装 python3-pil、python3-requests、python3-flask 和 python3-opencv。管理员登录后进入「内存与资源」。选择「实时用量」查看主集群，以「内存实验」对照内核匿名映射与自研镜像块缓存。实验面板为固定实测回放与交互模拟，主集群实时数据独立展示。普通用户通过自己作业的单块历史查看「读取共享原图」或「从镜像读取原图」。
+
+```bash
+python3 course/console_cluster.py --demo --workers 4 --auto-slots --memory-mib 768 --user-memory-mib 384 --pool-mib 32 --pool-user-mib 16 --cache-policy lru
+python3 course/image_cli.py --profile admin memory
+python3 course/image_cli.py --profile admin slots auto
+python3 course/image_cli.py pause JOB_KEY
+python3 course/image_cli.py resume JOB_KEY
+```
+
+- `--workers` 启动固定数量的常驻执行端，每个端每次只接一个图块并派生计算子进程。自动槽位默认关闭。启用后以约 1 秒为周期，用「就绪块数＋忙碌端数」、启动上限和内存估算上限三者的最小值决定可领任务的前 N 个执行端，至少保留一个。内存估算上限为忙碌数加上剩余预算可放进的槽数，先扣除采样 PSS 和 32 MiB 余量。每槽按 CPU 16 MiB、CUDA 或 auto 128 MiB 估算。这些经验值允许实验校准。扩容在下一次采样生效，收缩须连续 3 次需求偏低，预算紧张时可直接收缩；已运行图块继续执行。管理员手动设置数字后切回固定上限。
+- 上传在解码前检查图片头，临时预算按 6 份 RGB、3 份压缩输入和 1 MiB 固定余量估计，保留到提交适配器返回或失败。服务预算会考虑上一轮 PSS、并发上传预留和原图池，必要时先淘汰池内引用。单用户预算仅覆盖并发上传临时空间。预算设为 0 可关闭对应检查。超额为 HTTP 429；底层 Linux cgroup 可另行设置硬限制。当前机制不保证峰值小于软预算。
+- `--pool-mib 0` 关闭共享池。原图的正式来源仍为镜像，超额输入会绕过缓存，池被清空或进程重启时也可读取原始数据。每个执行尝试保留独立的输出和提交校验。手动测试、历史作业与单独命令行原生提交可能直接走镜像。当前池复用输入，并未实现全局可写结果池或常驻 CUDA 上下文。
+- `--cache-policy lru|fifo|clock` 调整每个镜像句柄的数据块淘汰策略，`IMAGE_LAB_CACHE_BLOCKS` 指定块数。块缓存生命周期是单次加锁事务。管理台的 pread 计数仅指数据块，按启动后累计；采样日志超过 16 MiB 时，启动器在读取完全部记录后清理已汇总的部分。需要完整逐事务日志的性能试验请使用独立测试脚本。
+- 普通用户和管理员都能暂停、继续、取消和删除本人的作业。暂停后允许已派发的块完成；取消后不能继续；删除会释放对应镜像内容。管理员对他人作业的故障注入仍使用精确到单次尝试的 PID 终止接口。
+
+### 复测
+
+以下命令在仓库根目录运行。HTTP 对照需用户 systemd、cgroup v2 及至少两个可用逻辑 CPU。横向实验还需 libvips-tools 和 time。
+
+```bash
+python3 course/memory_trace.py --output course-runtime/memory-trace.json
+python3 course/memory_acceptance.py --rounds 3 --output course-runtime/memory-ablation.json
+python3 course/pause_restart_check.py
+python3 course/whole_image_baseline.py --output course-runtime/memory-whole.json
+```
+
+[指标矩阵、故障矩阵与虚拟页实验](MEMORY_REVIEW.md)
+
+### 资源路由与故障恢复
+
+[四用户持续负载与分块对照](CONTINUOUS_LOAD.md)记录了三种路由及单图前沿复核。管理员在「内存与资源」的「性能对照」选择四用户实验，点击配置查看普通完成与急件首派 P95、吞吐和公平性。自动路由会参考实时在途作业数。默认 `--calibration observe` 采集本实例的耗时，但不修改历史评分。显式 `--calibration apply` 启用限幅修正，`--no-online` 冻结为原有单图策略。实时页显示学习进度，校准不跨 Web 重启。课堂请保留至少 4 个真实执行端，并使用能展示多块同时执行的算例。
+
+[当前 P1 实验与复现](P1_RESULTS.md)覆盖 864 次校准和 2160 次配对验收。管理员在「内存与资源」的「性能对照」查看归档的三种目标与四档执行端，用样本范围和前沿判据筛选。实测选择优先于下方历史 P0 规则，缺少匹配记录、压力保护及 GPU 候选保留原路径。
+
+[进程与校验报告](P01_RESULTS.md)覆盖常驻计算、CPU 与内存、六组故障和五种算子的逐像素验证。重建 afserver、afrender、af-image-worker、af-image-fs 后可在 Linux 运行
+
+```bash
+IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --route auto --goal balanced --workers 4 --compute auto --png auto
+```
+
+管理员在「内存与资源」调整自动分块目标。可选 `eco`、`balanced`、`performance`。应用后新作业使用新目标，已派发的块不会被强停。启用自动路由时默认 `--compute auto`，用本地实测表选择作业级并发上限、分块和进程复用。原有 legacy 路由默认 `--compute isolated`，每次启动独立进程。`resident` 仅复用明确选为 CPU 的任务进程。CUDA 路径继续独立。PNG 支持 `auto`、`fast`、`compact`、`store`，均无损。默认使用新传输，`--legacy-io` 用于原路径对照。完成后选择「校验成品」，服务重新读取原始上传文件，独立复算并报告有差异的像素数量。
+
+[P0 单图实验](P0_SINGLE.md)记录各阶段耗时与 1/2/4/8 端横向对照。管理台启动器默认开启任务通知，`--legacy-heartbeat` 可单独回退至定时心跳。P0 的自动路由对长边不超过 1024 的图片使用一个任务。在资源充足、没有观察到排队积压时，灰度和反色可放宽至 2048。多用户课堂演示若要稳定展示分块，请保留默认 legacy 路由。
+
+在上述构建环境中，用 `IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --workers 4 --route auto` 强制 CPU 并自动选块长。CUDA 构建可改用 `IMAGE_LAB_BACKEND=auto`。打开管理员的「内存与资源」查看 CPU、内存、显存、槽位和恢复记录。自动模式会提前开启首批槽位。已登记作业不改块长。手动设置槽位优先。默认 `--route legacy` 仍使用原来的尺寸规则。`--scheduler adaptive` 单独决定队列中下一个派发的图块。
+
+启动器先校验镜像，再拉起调度器、执行端和 Web。单个子服务异常退出时会有限重启。整组恢复需要外部托管，可参考 [systemd 用户服务示例](tileflow.service.example)。这是独立服务，使用正式设密流程。按实际位置修改工作目录和 PATH，确认端口与私有存储目录独享，再将模板作为用户单元安装。模板开启异常退出保护、1 GiB 硬限额和 768 MiB 应用软预算。服务组异常退出后用单槽 CPU 恢复。检查日志、内存和镜像后，在停止服务并确认目录无其他实例占用的前提下，为同一启动命令临时加一次 `--reset-protection` 解除保护。不要永久保留此参数。
+
+详见[资源路由、故障验收和复现命令](RESOURCE_ROUTING.md)。

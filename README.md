@@ -1,6 +1,20 @@
-# Afanasy Image Lab
+# TileFlow · 图块工坊
+
+[资源设置、文件系统视图、CPU 与 GPU 复测](course/P3_CONTROL.md)
+
+[并行效率与恢复验收](course/P15_RESULTS.md) · [CPU 和执行端交叉矩阵](course/results/p15-matrix.md) · [按服务器配置启动](course/README.md#选择服务器资源和分块)
+
+[四用户连续负载测试与在线校准](course/CONTINUOUS_LOAD.md)
+
+[真实样本与帕累托前沿](course/P1_RESULTS.md) · [P0 性能复测与故障恢复](course/P01_RESULTS.md) · [常驻 CPU、分块目标与成品校验](course/README.md#资源路由与故障恢复)
 
 基于 CGRU/Afanasy 的单机 Linux 并行图像处理与故障恢复课设。用户上传图片，观察各图块的处理过程，再下载完整结果。管理员可以终止忙碌的计算进程，追踪受影响图块如何重新入队并完成。
+
+在已构建的 Linux 环境运行 `python3 course/console_cluster.py --demo`，打开 http://127.0.0.1:8080 。首次启动单独建立演示库，默认管理员 manager1、manager2，普通用户 user1 至 user4，统一密码 123456。常规实例保留首次设密流程。详见[演示账号与回放](course/README.md#tileflow-演示账号与回放)。
+
+管理员可进入「内存与资源」观察服务驻留量、共享原图命中和执行槽位，并逐步比较镜像块缓存策略。[指标与故障矩阵](course/MEMORY_REVIEW.md) · [内存配置](course/README.md#内存与资源)
+
+在已构建的 Linux 环境用 `python3 course/console_cluster.py --demo --workers 4 --route auto` 试用按资源分块。默认课堂模式保留原有分块与严格优先级。[分块、执行端、内存和恢复的实测对照](course/RESOURCE_ROUTING.md) · [后续计划](course/NEXT_STEPS.md)
 
 ## 多用户运行与实验
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 
 #include "../libafanasy/name_af.h"
 #include "../libafanasy/job.h"
@@ -32,6 +33,7 @@ public:
 
 	bool isValidConstructed() const;
 	bool hasImageRequestKey() const;
+    const std::string &imageDecision() const { return m_image_decision; }
 
 	void deleteNode( RenderContainer * renders, MonitorContainer * monitoring);        ///< Set job node to zombie.
 
@@ -166,6 +168,8 @@ private:
 	void initStoreDirs();
 
 	std::vector<uint64_t> m_image_ready_order;
+    std::vector<std::chrono::steady_clock::time_point> m_image_ready_since;
+    std::string m_image_decision;
 	bool isImageJob() const;
 	void refreshImageQueue();
 	std::string m_image_finalize_dir;

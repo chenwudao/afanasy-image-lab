@@ -1,0 +1,20 @@
+[
+  {
+    "boundary": "before_native_registration",
+    "client_retries": 0,
+    "native_job_count": 1,
+    "host_job_dirs": 1,
+    "mirror_job_count": 1,
+    "orphan_keys": 0,
+    "pixel_differences": 0
+  },
+  {
+    "boundary": "after_native_registration",
+    "client_retries": 0,
+    "native_job_count": 1,
+    "host_job_dirs": 1,
+    "mirror_job_count": 1,
+    "orphan_keys": 0,
+    "pixel_differences": 0
+  }
+]

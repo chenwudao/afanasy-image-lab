@@ -37,6 +37,7 @@ public:
 	void stop();
 	void close();
 
+	int childPid() const { return m_pid; }
 	inline bool isRunning() const { return m_pid != 0;}
 	inline bool isClosed()  const { return m_closed;}
 	inline bool isZombie()  const { return m_zombie;}
@@ -80,6 +81,7 @@ private:
 	std::string m_cmd;
 	std::string m_wdir;
 	pid_t m_pid;
+	bool m_resident = false;
 
 	int m_commands_launched;
 	int64_t m_command_launch_time;

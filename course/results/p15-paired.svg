@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="595" viewBox="0 0 1140 595" role="img">
+<title>不同 CPU 与执行端配置下，网格数量对端到端耗时的影响</title>
+<rect width="1140" height="595" fill="#f7f9f8"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#173438">
+<text x="32" y="46" font-size="26" font-weight="700" fill="#173438" text-anchor="start">一张图切成几块，端到端更快？</text>
+<text x="32" y="79" font-size="15" font-weight="400" fill="#496569" text-anchor="start">每行固定 CPU 核心组数与执行端数。颜色越深，完成时间越短。每行最快值加粗，单位为毫秒。</text>
+<rect x="25" y="104" width="350" height="398" rx="11" fill="white" stroke="#d7e2e1"/>
+<text x="41" y="142" font-size="19" font-weight="600" fill="#173438" text-anchor="start">中值滤波</text>
+<text x="41" y="172" font-size="14" font-weight="400" fill="#526973" text-anchor="start">1792 × 1580</text>
+<text x="140" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">整图</text>
+<text x="202" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">2 块</text>
+<text x="264" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">4 块</text>
+<text x="326" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">8 块</text>
+<text x="37" y="258" font-size="14" font-weight="400" fill="#173438" text-anchor="start">1 核 1 端</text>
+<rect x="110" y="224" width="59" height="56" rx="4" fill="#d9e9e5"/>
+<text x="140" y="258" font-size="16" font-weight="700" fill="#173438" text-anchor="middle">648</text>
+<rect x="172" y="224" width="59" height="56" rx="4" fill="#d9e9e5"/>
+<text x="202" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">680</text>
+<rect x="234" y="224" width="59" height="56" rx="4" fill="#eff5f3"/>
+<text x="264" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">790</text>
+<rect x="296" y="224" width="59" height="56" rx="4" fill="#eff5f3"/>
+<text x="326" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">987</text>
+<text x="37" y="323" font-size="14" font-weight="400" fill="#173438" text-anchor="start">2 核 2 端</text>
+<rect x="110" y="289" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="140" y="323" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">527</text>
+<rect x="172" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="202" y="323" font-size="16" font-weight="700" fill="white" text-anchor="middle">413</text>
+<rect x="234" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="264" y="323" font-size="16" font-weight="400" fill="white" text-anchor="middle">459</text>
+<rect x="296" y="289" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="326" y="323" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">511</text>
+<text x="37" y="388" font-size="14" font-weight="400" fill="#173438" text-anchor="start">4 核 4 端</text>
+<rect x="110" y="354" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="140" y="388" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">521</text>
+<rect x="172" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="202" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">419</text>
+<rect x="234" y="354" width="59" height="56" rx="4" fill="#066a5d"/>
+<text x="264" y="388" font-size="16" font-weight="700" fill="white" text-anchor="middle">362</text>
+<rect x="296" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="326" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">383</text>
+<text x="37" y="453" font-size="14" font-weight="400" fill="#173438" text-anchor="start">8 核 8 端</text>
+<rect x="110" y="419" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="140" y="453" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">575</text>
+<rect x="172" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="202" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">439</text>
+<rect x="234" y="419" width="59" height="56" rx="4" fill="#066a5d"/>
+<text x="264" y="453" font-size="16" font-weight="700" fill="white" text-anchor="middle">337</text>
+<rect x="296" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="326" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">392</text>
+<rect x="395" y="104" width="350" height="398" rx="11" fill="white" stroke="#d7e2e1"/>
+<text x="411" y="142" font-size="19" font-weight="600" fill="#173438" text-anchor="start">高斯模糊</text>
+<text x="411" y="172" font-size="14" font-weight="400" fill="#526973" text-anchor="start">1792 × 1195</text>
+<text x="510" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">整图</text>
+<text x="572" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">2 块</text>
+<text x="634" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">4 块</text>
+<text x="696" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">8 块</text>
+<text x="407" y="258" font-size="14" font-weight="400" fill="#173438" text-anchor="start">1 核 1 端</text>
+<rect x="480" y="224" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="510" y="258" font-size="16" font-weight="700" fill="#173438" text-anchor="middle">621</text>
+<rect x="542" y="224" width="59" height="56" rx="4" fill="#d9e9e5"/>
+<text x="572" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">657</text>
+<rect x="604" y="224" width="59" height="56" rx="4" fill="#eff5f3"/>
+<text x="634" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">792</text>
+<rect x="666" y="224" width="59" height="56" rx="4" fill="#eff5f3"/>
+<text x="696" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">875</text>
+<text x="407" y="323" font-size="14" font-weight="400" fill="#173438" text-anchor="start">2 核 2 端</text>
+<rect x="480" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="510" y="323" font-size="16" font-weight="400" fill="white" text-anchor="middle">496</text>
+<rect x="542" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="572" y="323" font-size="16" font-weight="700" fill="white" text-anchor="middle">465</text>
+<rect x="604" y="289" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="634" y="323" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">505</text>
+<rect x="666" y="289" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="696" y="323" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">562</text>
+<text x="407" y="388" font-size="14" font-weight="400" fill="#173438" text-anchor="start">4 核 4 端</text>
+<rect x="480" y="354" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="510" y="388" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">516</text>
+<rect x="542" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="572" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">457</text>
+<rect x="604" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="634" y="388" font-size="16" font-weight="700" fill="white" text-anchor="middle">430</text>
+<rect x="666" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="696" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">486</text>
+<text x="407" y="453" font-size="14" font-weight="400" fill="#173438" text-anchor="start">8 核 8 端</text>
+<rect x="480" y="419" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="510" y="453" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">510</text>
+<rect x="542" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="572" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">480</text>
+<rect x="604" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="634" y="453" font-size="16" font-weight="700" fill="white" text-anchor="middle">412</text>
+<rect x="666" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="696" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">476</text>
+<rect x="765" y="104" width="350" height="398" rx="11" fill="white" stroke="#d7e2e1"/>
+<text x="781" y="142" font-size="19" font-weight="600" fill="#173438" text-anchor="start">反色</text>
+<text x="781" y="172" font-size="14" font-weight="400" fill="#526973" text-anchor="start">1792 × 1195</text>
+<text x="880" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">整图</text>
+<text x="942" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">2 块</text>
+<text x="1004" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">4 块</text>
+<text x="1066" y="210" font-size="14" font-weight="500" fill="#526973" text-anchor="middle">8 块</text>
+<text x="777" y="258" font-size="14" font-weight="400" fill="#173438" text-anchor="start">1 核 1 端</text>
+<rect x="850" y="224" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="880" y="258" font-size="16" font-weight="700" fill="#173438" text-anchor="middle">536</text>
+<rect x="912" y="224" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="942" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">548</text>
+<rect x="974" y="224" width="59" height="56" rx="4" fill="#d9e9e5"/>
+<text x="1004" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">698</text>
+<rect x="1036" y="224" width="59" height="56" rx="4" fill="#eff5f3"/>
+<text x="1066" y="258" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">862</text>
+<text x="777" y="323" font-size="14" font-weight="400" fill="#173438" text-anchor="start">2 核 2 端</text>
+<rect x="850" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="880" y="323" font-size="16" font-weight="400" fill="white" text-anchor="middle">434</text>
+<rect x="912" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="942" y="323" font-size="16" font-weight="700" fill="white" text-anchor="middle">432</text>
+<rect x="974" y="289" width="59" height="56" rx="4" fill="#378478"/>
+<text x="1004" y="323" font-size="16" font-weight="400" fill="white" text-anchor="middle">482</text>
+<rect x="1036" y="289" width="59" height="56" rx="4" fill="#a8cdc4"/>
+<text x="1066" y="323" font-size="16" font-weight="400" fill="#173438" text-anchor="middle">506</text>
+<text x="777" y="388" font-size="14" font-weight="400" fill="#173438" text-anchor="start">4 核 4 端</text>
+<rect x="850" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="880" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">433</text>
+<rect x="912" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="942" y="388" font-size="16" font-weight="700" fill="white" text-anchor="middle">420</text>
+<rect x="974" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="1004" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">424</text>
+<rect x="1036" y="354" width="59" height="56" rx="4" fill="#378478"/>
+<text x="1066" y="388" font-size="16" font-weight="400" fill="white" text-anchor="middle">453</text>
+<text x="777" y="453" font-size="14" font-weight="400" fill="#173438" text-anchor="start">8 核 8 端</text>
+<rect x="850" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="880" y="453" font-size="16" font-weight="700" fill="white" text-anchor="middle">410</text>
+<rect x="912" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="942" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">423</text>
+<rect x="974" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="1004" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">427</text>
+<rect x="1036" y="419" width="59" height="56" rx="4" fill="#378478"/>
+<text x="1066" y="453" font-size="16" font-weight="400" fill="white" text-anchor="middle">451</text>
+<text x="32" y="540" font-size="15" font-weight="400" fill="#173438" text-anchor="start">每组在同一已预热的服务中轮换四种布局，各跑四轮，取中位数。计时从 HTTP 上传到下载完成。</text>
+<text x="32" y="569" font-size="14" font-weight="400" fill="#526973" text-anchor="start">CPU 按 Linux 可见拓扑每组选择一个逻辑 CPU。样本较少，接近的测量值不代表稳定排名。</text>
+</g></svg>

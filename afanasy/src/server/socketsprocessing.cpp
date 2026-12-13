@@ -1,3 +1,4 @@
+#include "image_wake.h"
 /* ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''' *\
  *        .NN.        _____ _____ _____  _    _                 This file is part of CGRU
  *        hMMh       / ____/ ____|  __ \| |  | |       - The Free And Open Source CG Tools Pack.
@@ -807,8 +808,10 @@ void SocketsProcessing::doProc()
 
 	if( si->processMsg( m_threadargs))
 		m_queue_io->pushSI( si);
-	else
+	else {
 		m_queue_run->pushSI( si);
+		image_wake::notify();
+	}
 }
 
 void SocketsProcessing::processRun()

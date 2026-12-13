@@ -1,0 +1,20 @@
+[
+  {
+    "missing_ptx": false,
+    "counts": {
+      "cuda-computed": 4,
+      "cuda-fallback": 0,
+      "committed": 4
+    },
+    "wrong_pixels": 0
+  },
+  {
+    "missing_ptx": true,
+    "counts": {
+      "cuda-computed": 0,
+      "cuda-fallback": 4,
+      "committed": 4
+    },
+    "wrong_pixels": 0
+  }
+]

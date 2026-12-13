@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 from pathlib import Path
+from queue import Queue
 import secrets
 import tempfile
 from unittest.mock import patch
@@ -14,16 +15,17 @@ import numpy as np
 
 import integration
 from image_store import fs
-from web import account, create_app
+from web import account, create_app, reconcile_prepared, retry_unconfirmed
 
 
-def observe(root, boundary, explicit=True, restart=False):
+def observe(root, boundary, explicit=True, restart=False, abandoned=False):
     integration.start(root, workers=2)
     import af
 
     password = secrets.token_urlsafe(24)
     account("tester", password, "user")
-    client = create_app().test_client()
+    recovery = Queue() if abandoned else None
+    client = create_app(recovery=recovery).test_client()
     headers = {"X-Image-Lab": "1"}
     login = client.post("/api/login", json={"name": "tester", "password": password}, headers=headers)
     assert login.status_code == 200
@@ -52,10 +54,28 @@ def observe(root, boundary, explicit=True, restart=False):
     before = [j["id"] for j in af.Cmd().getJobList() if j["name"].startswith("Image ")]
     assert len(before) == int(boundary == "after_native_registration")
     assert fs("list", "/").decode().splitlines() == [initial.json["key"]]
+    if abandoned:
+        key = initial.json["key"]
+        assert recovery.qsize() == 1
+        recovery.put(None)
+        retry_unconfirmed(recovery)
+        endpoint = "/api/jobs/" + key
+        integration.until("orphan completion", lambda: client.get(endpoint).json["complete"], 30)
+        result = client.get(endpoint + "/download")
+        np.testing.assert_array_equal(cv2.imdecode(np.frombuffer(result.data, np.uint8), 1),
+                                      np.zeros((32, 32, 3), np.uint8))
+        assert [j["name"] for j in af.Cmd().getJobList() if j["name"].startswith("Image ")] == ["Image " + key]
+        assert [j["key"] for j in client.get("/api/jobs").json] == [key]
+        assert fs("list", "/").decode().splitlines() == [key]
+        assert {p.name for p in root.iterdir() if p.is_dir() and len(p.name)==32} == {key}
+        return dict(boundary=boundary, client_retries=0, native_job_count=1, host_job_dirs=1,
+                    mirror_job_count=1, orphan_keys=0, pixel_differences=0)
     # Recreate the web app/session and restart the native cluster on the same store.
     if restart:
         integration.shutdown()
         integration.start(root, workers=2)
+        reconcile_prepared()
+        assert len([j for j in af.Cmd().getJobList() if j["name"].startswith("Image ")])==1
     client = create_app().test_client()
     assert client.post("/api/login", json={"name":"tester","password":password}, headers=headers).status_code == 200
     if explicit and not restart:
@@ -108,13 +128,15 @@ def observe(root, boundary, explicit=True, restart=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--abandoned", action="store_true", help="recover without a client retry")
     args = parser.parse_args()
     results = []
     for boundary in ("before_native_registration", "after_native_registration"):
-        for explicit, restart in ((True,False),(False,False),(True,True),(False,True)):
+        modes = [(True,False)] if args.abandoned else [(True,False),(False,False),(True,True),(False,True)]
+        for explicit, restart in modes:
             with tempfile.TemporaryDirectory() as folder:
                 try:
-                    results.append(observe(Path(folder), boundary, explicit, restart))
+                    results.append(observe(Path(folder), boundary, explicit, restart, args.abandoned))
                 finally:
                     integration.shutdown()
     args.output.parent.mkdir(exist_ok=True, parents=True)

@@ -2,7 +2,7 @@
 
 const workerPalette = ["#17659e", "#6942a6", "#177765", "#9b5a12", "#96516f", "#41632c", "#74543c", "#405385"];
 const workerLabels = {
-    idle:"空闲", offline:"离线", busy:"占用中", dispatched:"等待启动", running:"计算中",
+    idle:"空闲", paused:"已暂停派发", offline:"离线", busy:"占用中", dispatched:"等待启动", running:"计算中",
     finishing:"等待提交", done:"已提交", failed:"异常退出", recorded:"已记录", unobserved:"未参与",
 };
 
@@ -93,7 +93,7 @@ function renderWorkerCards(target, rows, options) {
                 title.title = title.textContent;
                 task.append(title);
             }
-            const link = create("button","图块 "+row.tile+(row.attempt ? " · 第 "+row.attempt+" 次" : ""));
+            const link = create("button","图块 "+row.tile+(row.attempt ? "（第 "+row.attempt+" 次）" : ""));
             link.type = "button";
             link.className = "worker-tile-link";
             link.dataset.workerAction = row.worker+"/tile";

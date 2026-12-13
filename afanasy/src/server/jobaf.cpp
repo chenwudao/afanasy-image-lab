@@ -14,6 +14,8 @@
 	This is a server side of an Afanasy job.
 */
 #include "jobaf.h"
+#include "image_schedule.h"
+#include <fstream>
 #ifdef LINUX
 #include "../image_lab/tile_store.h"
 #endif
@@ -999,12 +1001,14 @@ void JobAf::refreshImageQueue()
 	// Job updates and the solver run on the server's main run cycle.
 	static uint64_t sequence = 0;
 	m_image_ready_order.resize(m_blocks_data[0]->getTasksNum());
+    m_image_ready_since.resize(m_image_ready_order.size());
 	for (size_t t = 0; t < m_image_ready_order.size(); ++t)
 	{
 		if (!(m_progress->tp[0][t]->state & AFJOB::STATE_READY_MASK))
 			m_image_ready_order[t] = 0;
 		else if (!m_image_ready_order[t]) {
 			m_image_ready_order[t] = ++sequence;
+            m_image_ready_since[t] = image_schedule::Clock::now();
 #ifdef LINUX
 			const auto &env = m_blocks_data[0]->getEnvironment();
 			auto key = env.find("IMAGE_JOB_KEY");
@@ -1020,51 +1024,70 @@ void JobAf::refreshImageQueue()
 
 bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
 {
-	// The solver probes several jobs for a slot. Advance the shared quota only
-	// when a dispatch succeeds and both classes were eligible on this render.
-	static unsigned highStreak = 0;
-	constexpr unsigned highQuota = 3;
-	constexpr int highPriority = 100;
-	JobAf *winner = NULL;
-	int tile = -1;
-	uint64_t oldest = 0;
-	int bestPriority = 0;
-	const char *setting = std::getenv("IMAGE_LAB_SCHEDULER");
-	const std::string policy = setting ? setting : "priority";
-	const bool weighted = policy == "weighted";
-	bool normalReady = false;
-	for (JobContainerIt it(ms_jobs); it.job(); it.next())
-	{
-		JobAf *job = it.job();
-		if (!job->isImageJob() || job->m_image_ready_order.empty() || !job->canRun() || !job->canRunOn(render))
-			continue;
-		if (!job->m_user->canRun() || !job->m_user->canRunOn(render) ||
-		    !job->m_branch_srv->canRun() || !job->m_branch_srv->canRunOn(render))
-			continue;
-		const bool high = job->getPriority() == highPriority;
-		int priority = policy == "fifo" ? 0 : job->getPriority();
-		if (weighted && highStreak == highQuota && !high)
-			priority = highPriority + 1;
-		for (size_t t = 0; t < job->m_image_ready_order.size(); ++t)
-		{
-			uint64_t order = job->m_image_ready_order[t];
-			if (!order || job->m_blocks[0]->m_tasks[t]->avoidHostsCheck(render->getName()))
-				continue;
-			if (!high) normalReady = true;
-			if (!winner || priority > bestPriority || (priority == bestPriority && order < oldest))
-			{
-				winner = job;
-				tile = int(t);
-				oldest = order;
-				bestPriority = priority;
-			}
-		}
-	}
-	if (winner != this || !solveTaskOnRender(render, 0, tile, monitoring)) return false;
-	if (weighted && !render->isOffline())
-		highStreak = normalReady && getPriority() == highPriority ? highStreak + 1 : 0;
-	if (!render->isOffline()) m_image_ready_order[tile] = 0;
-	return true;
+    // A lower limit drains excess slots without interrupting running attempts.
+    if (const char *root = std::getenv("IMAGE_LAB_ROOT")) {
+        const std::string name = render->getName();
+        const std::string prefix = "image-render-";
+        if (name.compare(0, prefix.size(), prefix) == 0) {
+            unsigned limit = 0;
+            std::ifstream config(std::string(root) + "/active-slots");
+            if ((config >> limit) && limit > 0 &&
+                std::strtoul(name.c_str()+prefix.size(), nullptr, 10) >= limit)
+                return false;
+        }
+    }
+	static image_schedule::Scheduler scheduler;
+    static const int64_t threshold = []() -> int64_t {
+        const char *value = std::getenv("IMAGE_LAB_AGING_MS");
+        return value ? std::max(1, std::atoi(value)) : 30000;
+    }();
+    const auto now = image_schedule::Clock::now();
+    std::vector<image_schedule::Candidate> ready;
+    std::vector<std::pair<JobAf *, int>> targets;
+    for (JobContainerIt it(ms_jobs); it.job(); it.next()) {
+        JobAf *job = it.job();
+        if (!job->isImageJob() || job->m_image_ready_order.empty() || !job->canRun() || !job->canRunOn(render))
+            continue;
+        if (!job->m_user->canRun() || !job->m_user->canRunOn(render) ||
+            !job->m_branch_srv->canRun() || !job->m_branch_srv->canRunOn(render))
+            continue;
+        const auto &env = job->m_blocks_data[0]->getEnvironment();
+        // Leave idle renders available to other jobs once this job reaches its cap.
+        auto limit = env.find("IMAGE_JOB_SLOTS");
+        if (limit != env.end()) {
+            int cap = std::atoi(limit->second.c_str());
+            if (cap > 0 && job->getRunningTasksNum() >= cap) continue;
+        }
+        auto owner = env.find("IMAGE_OWNER_ID");
+        // Only the oldest eligible tile per job can win under any supported rule.
+        uint64_t oldest = 0;
+        int tile = -1;
+        for (size_t t=0; t<job->m_image_ready_order.size(); ++t) {
+            const auto order = job->m_image_ready_order[t];
+            if (!order || (oldest && order>=oldest) || job->m_blocks[0]->m_tasks[t]->avoidHostsCheck(render->getName()))
+                continue;
+            oldest=order;
+            tile=int(t);
+        }
+        if (tile<0) continue;
+        auto age=std::chrono::duration_cast<std::chrono::milliseconds>(now-job->m_image_ready_since[tile]);
+        ready.push_back({oldest,age.count(),job->m_blocks_data[0]->getTasksNum(),job->getPriority()==100,
+                         owner==env.end() ? "local" : owner->second});
+        targets.emplace_back(job,tile);
+    }
+    if (ready.empty()) return false;
+    const auto decision=scheduler.choose(ready,image_schedule::policy(),threshold);
+    const auto &target=targets[decision.index];
+    if (target.first!=this) return false;
+    const auto &candidate=ready[decision.index];
+    m_image_decision=decision.record(candidate);
+    const bool sent=solveTaskOnRender(render,0,target.second,monitoring);
+    m_image_decision.clear();
+    if (sent && !render->isOffline()) {
+        scheduler.dispatched(decision,candidate);
+        m_image_ready_order[target.second]=0;
+    }
+    return sent;
 }
 
 bool JobAf::solveOnRender( RenderAf * i_render, MonitorContainer * i_monitoring)

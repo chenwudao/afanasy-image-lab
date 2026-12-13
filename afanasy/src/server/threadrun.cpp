@@ -1,3 +1,4 @@
+#include "image_wake.h"
 /* ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''' *\
  *        .NN.        _____ _____ _____  _    _                 This file is part of CGRU
  *        hMMh       / ____/ ____|  __ \| |  | |       - The Free And Open Source CG Tools Pack.
@@ -176,7 +177,7 @@ void threadRunCycle( void * i_args)
 	// Sleeping
 	//
 	AFINFO("ThreadRun::run: sleeping...")
-	   af::sleep_sec( 1);
+	   if (image_wake::enabled()) image_wake::wait(); else af::sleep_sec(1);
 
 	cycle++;
 	}// - while running

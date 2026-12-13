@@ -22,6 +22,7 @@ public:
     ~Disk();
     Disk(const Disk &) = delete;
     Disk &operator=(const Disk &) = delete;
+    bool isDirectory(const std::string &path) const;
     bool exists(const std::string &path) const;
     uint64_t size(const std::string &path) const;
     Bytes read(const std::string &path) const;
@@ -34,8 +35,11 @@ public:
     std::vector<std::string> list(const std::string &path) const;
     void mkdir(const std::string &path);
     void put(const std::string &path, const Bytes &data);
+    void putBuffer(const std::string &path, const unsigned char *data, size_t size);
     void erase(const std::string &path);
     void rename(const std::string &from, const std::string &to);
+    unsigned verify();
+    std::string inventory() const;
     void save();
     void discardChanges();
     static void backup(const std::string &destination);

@@ -13,7 +13,7 @@ from workload_benchmark import storage_metrics
 
 def benchmark(root):
     sequence = "AABACABACABDDDCA"
-    env = dict(os.environ, IMAGE_LAB_ROOT=str(root))
+    env = dict(os.environ, IMAGE_LAB_ROOT=str(root), IMAGE_LAB_CACHE_POLICY="lru")
     def cli(*args, data=None):
         subprocess.run(["af-image-fs", *args], env=env, input=data, check=True)
     cli("init", "32")

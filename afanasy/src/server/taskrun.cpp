@@ -1,6 +1,8 @@
+#include "../image_lab/render_wake.h"
 #include "taskrun.h"
 #ifdef LINUX
 #include "../image_lab/tile_store.h"
+#include "image_writer.h"
 #endif
 
 #include "../libafanasy/blockdata.h"
@@ -76,12 +78,20 @@ TaskRun::TaskRun( Task * runningTask,
 #ifdef LINUX
 		static uint64_t dispatchSequence = 0;
 		auto key = m_exec->getEnv().find("IMAGE_JOB_KEY");
+		if (key != m_exec->getEnv().end() && image_lab::output::enabled()) {
+			try { inbox.openFor(key->second,m_tasknum,m_progress->starts_count); }
+			catch (const std::exception &e) { AF_ERR << e.what(); }
+		}
 		if (key != m_exec->getEnv().end())
-			image_lab::observe(key->second, m_tasknum, m_progress->starts_count, "dispatched", ++dispatchSequence, 0, render->getName());
+			image_lab::observe(key->second, m_tasknum, m_progress->starts_count, "dispatched", ++dispatchSequence, 0, render->getName(), m_block->m_job->imageDecision());
 #endif
 	}
 	m_exec->setProgress( m_progress);
    render->setTask( m_exec, monitoring);
+#ifdef LINUX
+   if (std::getenv("TILEFLOW_WAKE"))
+       image_lab::RenderWake(render->getName(), false).notify();
+#endif
    m_task->v_monitor( monitoring );
    m_task->v_store();
    m_task->appendTaskLog( std::string("SESSION #") + af::itos( m_progress->starts_count) + ": Starting on \"" + render->getName() + "\"");
@@ -216,7 +226,19 @@ void TaskRun::update(const af::MCTaskUp& taskup, RenderContainer * renders, Moni
 				const char *testTile = std::getenv("IMAGE_LAB_TEST_CRASH_TILE");
 				if (testTile && std::to_string(m_tasknum)==testTile)
 					image_lab::crashCheckpoint("before-confirm");
-				image_lab::commit(dir, m_tasknum, m_exec->getNumber());
+				if (image_lab::output::enabled()) {
+					outputKey=m_exec->getEnv().at("IMAGE_JOB_KEY");
+					image_lab::PendingTile item{m_tasknum,m_exec->getNumber(),inbox.take()};
+					const char *mode=std::getenv("TILEFLOW_PIPELINE");
+					if (mode && std::string(mode)!="shared") {
+						image_lab::observe(outputKey,m_tasknum,item.attempt,"saving");
+						pending=image_lab::ImageWriter::instance().submit(outputKey,std::move(item));
+						releaseRender(renders,monitoring);
+						m_hostId=0;
+						return;
+					}
+					image_lab::commitGroup(dir,{item});
+				} else image_lab::commit(dir, m_tasknum, m_exec->getNumber());
 				image_lab::observe(m_exec->getEnv().at("IMAGE_JOB_KEY"), m_tasknum, m_exec->getNumber(), "committed");
 			}
 			catch (const std::exception &e)
@@ -317,6 +339,22 @@ void TaskRun::update(const af::MCTaskUp& taskup, RenderContainer * renders, Moni
 bool TaskRun::refresh( time_t currentTime, RenderContainer * renders, MonitorContainer * monitoring, int & errorHostId)
 {
 	if( m_zombie ) return false;
+#ifdef LINUX
+	if (pending.valid()) {
+		if (pending.wait_for(std::chrono::seconds(0))!=std::future_status::ready) return false;
+		try {
+			pending.get();
+			m_progress->state |= AFJOB::STATE_DONE_MASK;
+			finish("Tile saved",renders,monitoring);
+		} catch (const std::exception &e) {
+			image_lab::observe(outputKey,m_tasknum,m_progress->starts_count,"commit_failed");
+			m_progress->state |= AFJOB::STATE_ERROR_MASK;
+			++m_progress->errors_count;
+			finish(std::string("Tile save failed: ")+e.what(),renders,monitoring);
+		}
+		return true;
+	}
+#endif
 	
 	if( NULL == m_exec)
 	{
@@ -358,6 +396,14 @@ bool TaskRun::refresh( time_t currentTime, RenderContainer * renders, MonitorCon
 
 void TaskRun::stop(const std::string & message, RenderContainer * renders, MonitorContainer * monitoring, uint32_t i_state)
 {
+#ifdef LINUX
+	if (pending.valid()) {
+		pending.wait();
+		int unused=-1;
+		refresh(time(NULL),renders,monitoring,unused);
+		return;
+	}
+#endif
 //printf("TaskRun::stop: %s[%d][%d] HostID=%d: %s\n", m_block->m_job->getName().c_str(), m_block->m_data->getBlockNum(), m_tasknum, m_hostId, message.c_str());
    if( m_zombie ) return;
    if( m_stopTime ) return;
@@ -393,6 +439,15 @@ void TaskRun::finish( const std::string & message, RenderContainer * renders, Mo
 	m_progress->state = m_progress->state & (~AFJOB::STATE_RUNNING_MASK);
 	m_progress->activity.clear();
 
+	releaseRender(renders,monitoring);
+	m_task->v_monitor(monitoring);
+	m_task->v_store();
+	m_task->appendTaskLog(message);
+	m_zombie=true;
+}
+
+void TaskRun::releaseRender(RenderContainer * renders,MonitorContainer * monitoring)
+{
 	if((m_hostId != 0) && m_exec)
 	{
 		RenderContainerIt rendersIt( renders);
@@ -411,11 +466,6 @@ void TaskRun::finish( const std::string & message, RenderContainer * renders, Mo
 		m_exec = NULL;
    }
 
-   m_task->v_monitor( monitoring );
-   m_task->v_store();
-
-	m_task->appendTaskLog(message);
-	m_zombie = true;
 }
 
 int TaskRun::v_getRunningRenderID( std::string & o_error) const

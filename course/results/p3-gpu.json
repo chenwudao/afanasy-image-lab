@@ -1,0 +1,5642 @@
+[
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 12.610004999999092,
+    "decode_ms": 8.96024500000081,
+    "register_ms": 100.28739699999889,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 261.5681,
+    "to_dispatch_ms": 261.39486000000034,
+    "execution_ms": 332.9167500000003,
+    "visibility_ms": 38.88778999999931,
+    "download_ms": 21.456872,
+    "wall_ms": 654.656272,
+    "cpu_ms": 310.2960000000001,
+    "peak_mib": 120.1171875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.825078,
+      "persist": 5.712284
+    },
+    "mean_tile_ms": {
+      "read": 0.7902180000019143,
+      "compute": 12.388837999998941,
+      "stage": 0.06783899999936693,
+      "reap": 0.24657700000170735,
+      "ack": 29.720499999999447
+    },
+    "launch_ms": 289.70277799999894,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.635585000001612,
+    "decode_ms": 6.540610999998364,
+    "register_ms": 25.78058199999944,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 64.855613,
+    "to_dispatch_ms": 63.94048800000019,
+    "execution_ms": 99.1884519999985,
+    "visibility_ms": 1.9768700000012984,
+    "download_ms": 20.918087,
+    "wall_ms": 186.023897,
+    "cpu_ms": 124.23099999999998,
+    "peak_mib": 121.95703125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.544058,
+      "persist": 2.814968
+    },
+    "mean_tile_ms": {
+      "read": 0.5976510000000417,
+      "compute": 12.383092000000033,
+      "stage": 0.07643199999802164,
+      "reap": 0.1601810000029218,
+      "ack": 26.030617999997048
+    },
+    "launch_ms": 59.94047800000044,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.066693000002402,
+    "decode_ms": 6.568088999998167,
+    "register_ms": 8.419373999998925,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 46.969229,
+    "to_dispatch_ms": 44.23326900000029,
+    "execution_ms": 54.98579400000017,
+    "visibility_ms": 2.183360999999536,
+    "download_ms": 21.302174,
+    "wall_ms": 122.704598,
+    "cpu_ms": 102.86300000000014,
+    "peak_mib": 122.56640625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.34697,
+      "persist": 3.0145
+    },
+    "mean_tile_ms": {
+      "read": 0.46646099999998114,
+      "compute": 12.508966999997938,
+      "stage": 0.08249499999874388,
+      "reap": 0.18360800000300515,
+      "ack": 26.12291600000026
+    },
+    "launch_ms": 15.621347000000242,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.313796000000707,
+    "decode_ms": 6.5626519999995026,
+    "register_ms": 36.40485100000035,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 77.046399,
+    "to_dispatch_ms": 81.0688310000005,
+    "execution_ms": 92.98595199999909,
+    "visibility_ms": 7.826191000000421,
+    "download_ms": 18.031794,
+    "wall_ms": 199.912768,
+    "cpu_ms": 134.21700000000004,
+    "peak_mib": 122.56640625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.706527,
+      "persist": 3.543114
+    },
+    "mean_tile_ms": {
+      "read": 0.8806559999975434,
+      "compute": 16.555404999999155,
+      "stage": 0.0841870000003837,
+      "reap": 0.12050000000090222,
+      "ack": 26.22975299999962
+    },
+    "launch_ms": 49.115451000001485,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.973471999999873,
+    "decode_ms": 6.385576999999643,
+    "register_ms": 10.343456999997613,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 55.933744,
+    "to_dispatch_ms": 52.80906000000323,
+    "execution_ms": 80.61892599999919,
+    "visibility_ms": 14.715021999997589,
+    "download_ms": 15.115708,
+    "wall_ms": 163.258716,
+    "cpu_ms": 107.90800000000011,
+    "peak_mib": 122.56640625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 16.923639,
+      "persist": 3.23151
+    },
+    "mean_tile_ms": {
+      "read": 0.6742269999995187,
+      "compute": 5.239174999998795,
+      "stage": 0.1334770000030403,
+      "reap": 0.12713399999847752,
+      "ack": 24.16675100000066
+    },
+    "launch_ms": 50.2781619999987,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.173116000003034,
+    "decode_ms": 6.76601099999985,
+    "register_ms": 13.510240999998757,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 52.596917,
+    "to_dispatch_ms": 50.21727699999974,
+    "execution_ms": 47.10840100000132,
+    "visibility_ms": 6.916887999998934,
+    "download_ms": 16.522321,
+    "wall_ms": 120.764887,
+    "cpu_ms": 93.41500000000025,
+    "peak_mib": 122.56640625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 16.068961,
+      "persist": 2.861912
+    },
+    "mean_tile_ms": {
+      "read": 0.47475199999826145,
+      "compute": 4.787408000000141,
+      "stage": 0.047761999998328974,
+      "reap": 0.13973400000031688,
+      "ack": 22.284794000002876
+    },
+    "launch_ms": 19.373951000001398,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.537692000002096,
+    "decode_ms": 6.517135999999368,
+    "register_ms": 10.382181999997186,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 49.339773,
+    "to_dispatch_ms": 46.8641400000015,
+    "execution_ms": 55.753272999998444,
+    "visibility_ms": 46.192037000000056,
+    "download_ms": 19.550376,
+    "wall_ms": 168.359826,
+    "cpu_ms": 114.76499999999979,
+    "peak_mib": 122.74609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 16.235674,
+      "persist": 2.505832
+    },
+    "mean_tile_ms": {
+      "read": 0.7090439999992668,
+      "compute": 4.7592250000016065,
+      "stage": 0.05078700000012759,
+      "reap": 0.10267099999691709,
+      "ack": 22.20974500000011
+    },
+    "launch_ms": 27.921801000000414,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.624074000001315,
+    "decode_ms": 6.600263999999356,
+    "register_ms": 8.489707999999041,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 49.906847,
+    "to_dispatch_ms": 47.403205000002345,
+    "execution_ms": 49.11232999999993,
+    "visibility_ms": 6.740456999997733,
+    "download_ms": 21.908747,
+    "wall_ms": 125.164739,
+    "cpu_ms": 99.56500000000013,
+    "peak_mib": 122.74609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 16.820663,
+      "persist": 2.43641
+    },
+    "mean_tile_ms": {
+      "read": 0.5356790000005276,
+      "compute": 4.709560999999667,
+      "stage": 0.04960600000049453,
+      "reap": 0.10814699999900768,
+      "ack": 23.09452600000077
+    },
+    "launch_ms": 20.614810999999463,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 23.627448999999245,
+    "decode_ms": 26.816531000001476,
+    "register_ms": 40.94636800000018,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 134.428547,
+    "to_dispatch_ms": 134.93776900000012,
+    "execution_ms": 214.022401000002,
+    "visibility_ms": 4.9504679999978976,
+    "download_ms": 34.10198,
+    "wall_ms": 388.012618,
+    "cpu_ms": 302.9459999999999,
+    "peak_mib": 145.71484375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 73.278689,
+      "persist": 14.346601
+    },
+    "mean_tile_ms": {
+      "read": 4.217022999997425,
+      "compute": 52.93580000000293,
+      "stage": 0.11825999999928172,
+      "reap": 0.14848200000051293,
+      "ack": 91.67738699999973
+    },
+    "launch_ms": 64.92544900000212,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 21.23150399999929,
+    "decode_ms": 24.012806999998304,
+    "register_ms": 19.908777000001265,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 98.203505,
+    "to_dispatch_ms": 96.59315300000162,
+    "execution_ms": 199.08617900000172,
+    "visibility_ms": 16.96746899999664,
+    "download_ms": 34.301541,
+    "wall_ms": 346.948342,
+    "cpu_ms": 293.96299999999974,
+    "peak_mib": 147.47265625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 71.180951,
+      "persist": 7.516423
+    },
+    "mean_tile_ms": {
+      "read": 3.541794000000664,
+      "compute": 51.121712000000116,
+      "stage": 0.12373500000103377,
+      "reap": 15.637048999997205,
+      "ack": 82.474046000003
+    },
+    "launch_ms": 46.1878429999997,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.709239999997408,
+    "decode_ms": 24.077900000001762,
+    "register_ms": 10.104354999999288,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 88.60408,
+    "to_dispatch_ms": 85.09882300000027,
+    "execution_ms": 183.19933700000183,
+    "visibility_ms": 2.5578229999978817,
+    "download_ms": 34.767887,
+    "wall_ms": 305.62387,
+    "cpu_ms": 277.8330000000002,
+    "peak_mib": 148.01953125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 73.48452,
+      "persist": 7.868396
+    },
+    "mean_tile_ms": {
+      "read": 2.782476999997016,
+      "compute": 51.61426100000244,
+      "stage": 0.14281099999789149,
+      "reap": 0.12707000000227708,
+      "ack": 85.11542399999962
+    },
+    "launch_ms": 43.417294000002585,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.68394400000173,
+    "decode_ms": 24.02936700000069,
+    "register_ms": 17.69249199999834,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 97.350287,
+    "to_dispatch_ms": 95.24570699999822,
+    "execution_ms": 173.00433899999916,
+    "visibility_ms": 5.005533000002629,
+    "download_ms": 41.175245,
+    "wall_ms": 314.430824,
+    "cpu_ms": 271.757,
+    "peak_mib": 148.01953125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 72.084752,
+      "persist": 7.317742
+    },
+    "mean_tile_ms": {
+      "read": 2.047963000000891,
+      "compute": 50.85857500000202,
+      "stage": 0.1354780000001483,
+      "reap": 0.11193199999979697,
+      "ack": 83.84611799999766
+    },
+    "launch_ms": 36.00427299999865,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.374343000001403,
+    "decode_ms": 23.528687999998965,
+    "register_ms": 19.68797900000041,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 99.497744,
+    "to_dispatch_ms": 98.86565500000142,
+    "execution_ms": 123.38194300000032,
+    "visibility_ms": 5.940634999998252,
+    "download_ms": 23.659605,
+    "wall_ms": 251.847838,
+    "cpu_ms": 206.1499999999996,
+    "peak_mib": 148.01953125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 60.738066,
+      "persist": 6.067426
+    },
+    "mean_tile_ms": {
+      "read": 1.6166359999988344,
+      "compute": 18.542881000001216,
+      "stage": 0.11859700000059092,
+      "reap": 0.10172199999942677,
+      "ack": 70.6555100000005
+    },
+    "launch_ms": 32.34659699999975,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.813512999999006,
+    "decode_ms": 23.94657800000033,
+    "register_ms": 78.63879399999973,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 162.575995,
+    "to_dispatch_ms": 158.04118400000152,
+    "execution_ms": 154.165012999998,
+    "visibility_ms": 4.675873000000479,
+    "download_ms": 24.001808,
+    "wall_ms": 340.883878,
+    "cpu_ms": 234.4949999999999,
+    "peak_mib": 148.140625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 59.569897,
+      "persist": 6.370258
+    },
+    "mean_tile_ms": {
+      "read": 2.518078000000969,
+      "compute": 23.224357999999484,
+      "stage": 0.1468989999993937,
+      "reap": 0.18234300000040093,
+      "ack": 70.2511599999998
+    },
+    "launch_ms": 57.84217499999795,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.419066999999956,
+    "decode_ms": 23.77629099999723,
+    "register_ms": 23.62002099999927,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 105.509869,
+    "to_dispatch_ms": 102.0528430000013,
+    "execution_ms": 212.51303499999995,
+    "visibility_ms": 13.814318999998761,
+    "download_ms": 24.182819,
+    "wall_ms": 352.563016,
+    "cpu_ms": 256.7129999999995,
+    "peak_mib": 148.140625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 60.059683,
+      "persist": 6.930084
+    },
+    "mean_tile_ms": {
+      "read": 2.5599809999985155,
+      "compute": 20.217045000001235,
+      "stage": 0.11884500000087428,
+      "reap": 0.17669799999930547,
+      "ack": 71.73236600000018
+    },
+    "launch_ms": 117.70809999999983,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 21.995775000000606,
+    "decode_ms": 24.58273199999894,
+    "register_ms": 24.236211000001617,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 111.637614,
+    "to_dispatch_ms": 110.6972769999993,
+    "execution_ms": 124.91424700000061,
+    "visibility_ms": 6.458083000000073,
+    "download_ms": 25.42813,
+    "wall_ms": 267.497737,
+    "cpu_ms": 212.0519999999999,
+    "peak_mib": 148.43359375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 60.50814,
+      "persist": 6.374535
+    },
+    "mean_tile_ms": {
+      "read": 1.5007169999989856,
+      "compute": 18.546014999999898,
+      "stage": 0.11053900000115391,
+      "reap": 0.10751999999774853,
+      "ack": 70.54234500000166
+    },
+    "launch_ms": 34.10711100000117,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 58.841640000000694,
+    "decode_ms": 96.97615900000045,
+    "register_ms": 42.36421899999954,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 272.786619,
+    "to_dispatch_ms": 269.50276099999974,
+    "execution_ms": 547.2267680000004,
+    "visibility_ms": 7.014546999999766,
+    "download_ms": 105.028823,
+    "wall_ms": 928.772899,
+    "cpu_ms": 860.0579999999995,
+    "peak_mib": 212.22265625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 256.672832,
+      "persist": 61.841526
+    },
+    "mean_tile_ms": {
+      "read": 9.439332000001741,
+      "compute": 193.90609299999778,
+      "stage": 0.3013950000022305,
+      "reap": 0.272289999997156,
+      "ack": 323.1115950000021
+    },
+    "launch_ms": 20.196062999999413,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 67.8078339999999,
+    "decode_ms": 96.01006200000128,
+    "register_ms": 15.809469000000576,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 249.44265,
+    "to_dispatch_ms": 246.3595349999996,
+    "execution_ms": 513.7819980000022,
+    "visibility_ms": 9.762365999998224,
+    "download_ms": 97.933545,
+    "wall_ms": 867.837444,
+    "cpu_ms": 867.6830000000004,
+    "peak_mib": 216.58203125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 263.60683,
+      "persist": 21.70434
+    },
+    "mean_tile_ms": {
+      "read": 8.455793999997695,
+      "compute": 195.9686959999999,
+      "stage": 0.3073739999999816,
+      "reap": 0.12701100000049337,
+      "ack": 288.7321970000012
+    },
+    "launch_ms": 20.190926000002946,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 49.532362000000774,
+    "decode_ms": 96.72148299999961,
+    "register_ms": 45.70766299999818,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 262.189351,
+    "to_dispatch_ms": 255.81334100000095,
+    "execution_ms": 543.6551829999989,
+    "visibility_ms": 5.479613000000086,
+    "download_ms": 86.651408,
+    "wall_ms": 891.599545,
+    "cpu_ms": 869.0240000000005,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 257.945104,
+      "persist": 21.789979
+    },
+    "mean_tile_ms": {
+      "read": 5.869056999999884,
+      "compute": 197.91687199999797,
+      "stage": 0.31982500000231084,
+      "reap": 0.10530399999697693,
+      "ack": 283.2116500000011
+    },
+    "launch_ms": 56.232475000000704,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 53.00998200000251,
+    "decode_ms": 98.27521500000103,
+    "register_ms": 8.953876999999721,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 226.613388,
+    "to_dispatch_ms": 224.11705100000108,
+    "execution_ms": 554.3041369999992,
+    "visibility_ms": 6.1886249999997744,
+    "download_ms": 95.041701,
+    "wall_ms": 879.651514,
+    "cpu_ms": 857.9280000000011,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 257.424333,
+      "persist": 48.172515
+    },
+    "mean_tile_ms": {
+      "read": 8.526377999998658,
+      "compute": 196.41199600000255,
+      "stage": 0.2653150000005553,
+      "reap": 0.19721599999684258,
+      "ack": 309.4678410000015
+    },
+    "launch_ms": 39.43539099999907,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 48.08100800000048,
+    "decode_ms": 99.5348430000007,
+    "register_ms": 7.475345999999661,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 221.174271,
+    "to_dispatch_ms": 217.55605900000228,
+    "execution_ms": 367.90553799999907,
+    "visibility_ms": 6.736190999998598,
+    "download_ms": 52.179846,
+    "wall_ms": 644.377634,
+    "cpu_ms": 618.1049999999999,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 214.078971,
+      "persist": 53.365554
+    },
+    "mean_tile_ms": {
+      "read": 5.060653000000457,
+      "compute": 74.9881639999985,
+      "stage": 0.2980070000012347,
+      "reap": 0.1616909999975178,
+      "ack": 271.5154670000011
+    },
+    "launch_ms": 15.881556000000273,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 51.14536199999975,
+    "decode_ms": 96.27976200000177,
+    "register_ms": 10.611202999999847,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 227.87501,
+    "to_dispatch_ms": 224.6905450000013,
+    "execution_ms": 328.65390299999854,
+    "visibility_ms": 5.505527000000143,
+    "download_ms": 58.84344,
+    "wall_ms": 617.693415,
+    "cpu_ms": 608.4350000000001,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 211.739893,
+      "persist": 16.524071
+    },
+    "mean_tile_ms": {
+      "read": 6.29867600000216,
+      "compute": 75.03180699999939,
+      "stage": 0.30550900000162073,
+      "reap": 0.14282800000000861,
+      "ack": 231.72249399999782
+    },
+    "launch_ms": 15.152588999997533,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 52.67149899999879,
+    "decode_ms": 97.45833099999857,
+    "register_ms": 8.716074999998824,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 225.169502,
+    "to_dispatch_ms": 221.93007399999988,
+    "execution_ms": 364.5714130000015,
+    "visibility_ms": 5.135030999998662,
+    "download_ms": 53.937645,
+    "wall_ms": 645.574163,
+    "cpu_ms": 617.7980000000005,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 211.763707,
+      "persist": 41.422679
+    },
+    "mean_tile_ms": {
+      "read": 5.626122000001487,
+      "compute": 74.22869699999865,
+      "stage": 0.3216390000015963,
+      "reap": 0.12890599999809638,
+      "ack": 256.66768800000136
+    },
+    "launch_ms": 27.598361000000295,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 44.7143080000032,
+    "decode_ms": 87.3530049999971,
+    "register_ms": 22.347089999996683,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      525
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 215.171414,
+    "to_dispatch_ms": 212.18834200000128,
+    "execution_ms": 340.6330689999959,
+    "visibility_ms": 4.882612000002837,
+    "download_ms": 60.274196,
+    "wall_ms": 617.978219,
+    "cpu_ms": 599.3259999999996,
+    "peak_mib": 239.59375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 202.018174,
+      "persist": 40.779203
+    },
+    "mean_tile_ms": {
+      "read": 4.937427000000753,
+      "compute": 68.35825900000054,
+      "stage": 0.31211599999733153,
+      "reap": 0.11028100000112318,
+      "ack": 246.23876099999688
+    },
+    "launch_ms": 20.67622499999925,
+    "wrong_pixels": 0,
+    "mode": "cpu",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 13.132914000003382,
+    "decode_ms": 13.37624599999998,
+    "register_ms": 38.77773699999665,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      1488
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 288.116451,
+    "to_dispatch_ms": 316.35778800000116,
+    "execution_ms": 740.5748880000028,
+    "visibility_ms": 24.87614999999596,
+    "download_ms": 17.378255,
+    "wall_ms": 1099.187081,
+    "cpu_ms": 575.5140000000001,
+    "peak_mib": 198.97265625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 17.598823,
+      "persist": 5.387438
+    },
+    "mean_tile_ms": {
+      "read": 0.8620710000031977,
+      "compute": 447.2390039999955,
+      "stage": 0.055160000003525056,
+      "reap": 5.018024999997579,
+      "ack": 26.914146000002802
+    },
+    "launch_ms": 260.48648200000025,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 8.200925000004133,
+    "decode_ms": 5.857913999996356,
+    "register_ms": 24.276070999995625,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      1561
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 61.133072,
+    "to_dispatch_ms": 59.40415999999823,
+    "execution_ms": 303.91511999999784,
+    "visibility_ms": 14.155894000003912,
+    "download_ms": 17.364541,
+    "wall_ms": 394.839715,
+    "cpu_ms": 262.94600000000014,
+    "peak_mib": 202.19140625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 17.443459,
+      "persist": 2.888716
+    },
+    "mean_tile_ms": {
+      "read": 0.8494730000020354,
+      "compute": 241.10016899999755,
+      "stage": 0.05544299999746727,
+      "reap": 14.32297500000277,
+      "ack": 23.621663999998418
+    },
+    "launch_ms": 23.9653959999996,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 7.894113000006087,
+    "decode_ms": 5.986274000001401,
+    "register_ms": 8.285678999996549,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      1616
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 41.164285,
+    "to_dispatch_ms": 39.10210999999981,
+    "execution_ms": 388.53653199999826,
+    "visibility_ms": 42.25653900000191,
+    "download_ms": 23.838702,
+    "wall_ms": 493.733883,
+    "cpu_ms": 347.461,
+    "peak_mib": 202.19140625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.286277,
+      "persist": 2.842925
+    },
+    "mean_tile_ms": {
+      "read": 1.496912999995402,
+      "compute": 295.48216700000194,
+      "stage": 0.04989600000408245,
+      "reap": 7.911834999998973,
+      "ack": 24.649947999998403
+    },
+    "launch_ms": 58.94577299999946,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 11.455331999997043,
+    "decode_ms": 6.336625999999512,
+    "register_ms": 20.938786999998626,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      1677
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 72.842022,
+    "to_dispatch_ms": 69.60082600000169,
+    "execution_ms": 507.0413170000029,
+    "visibility_ms": 34.26916199999539,
+    "download_ms": 23.733401,
+    "wall_ms": 634.644706,
+    "cpu_ms": 405.3589999999998,
+    "peak_mib": 202.703125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.985846,
+      "persist": 2.814391
+    },
+    "mean_tile_ms": {
+      "read": 0.8964340000020457,
+      "compute": 395.67866499999946,
+      "stage": 0.05537400000321213,
+      "reap": 7.117583999999624,
+      "ack": 26.021684999999707
+    },
+    "launch_ms": 77.27157499999885,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 12.502916000002529,
+    "decode_ms": 6.700342000002024,
+    "register_ms": 19.06972199999757,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      1745
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 66.295143,
+    "to_dispatch_ms": 64.70459799999662,
+    "execution_ms": 458.48762700000225,
+    "visibility_ms": 39.23253500000112,
+    "download_ms": 17.897774,
+    "wall_ms": 580.322534,
+    "cpu_ms": 352.6959999999999,
+    "peak_mib": 203.28125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 15.84831,
+      "persist": 2.774227
+    },
+    "mean_tile_ms": {
+      "read": 0.6770220000034897,
+      "compute": 385.94432699999743,
+      "stage": 0.06153199999971548,
+      "reap": 6.988098000001628,
+      "ack": 22.54696100000001
+    },
+    "launch_ms": 42.269686999999976,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 8.528054999999313,
+    "decode_ms": 6.549827999997149,
+    "register_ms": 17.499735999997768,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      1813
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 61.185279,
+    "to_dispatch_ms": 58.53419200000644,
+    "execution_ms": 384.1022459999949,
+    "visibility_ms": 27.512334999998643,
+    "download_ms": 17.401256,
+    "wall_ms": 487.550029,
+    "cpu_ms": 309.15999999999985,
+    "peak_mib": 203.28125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 17.186791,
+      "persist": 2.545888
+    },
+    "mean_tile_ms": {
+      "read": 1.0556240000005346,
+      "compute": 305.08958500000153,
+      "stage": 0.06281599999783793,
+      "reap": 11.335501000001386,
+      "ack": 24.266007999998692
+    },
+    "launch_ms": 42.292711999994935,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.423059000004287,
+    "decode_ms": 6.73046600000049,
+    "register_ms": 11.739106000000277,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      1875
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 50.221215,
+    "to_dispatch_ms": 47.99398400000064,
+    "execution_ms": 335.0151249999981,
+    "visibility_ms": 5.090574000001311,
+    "download_ms": 17.589836,
+    "wall_ms": 405.689519,
+    "cpu_ms": 278.0699999999996,
+    "peak_mib": 203.82421875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.422207,
+      "persist": 2.597627
+    },
+    "mean_tile_ms": {
+      "read": 1.1013599999932921,
+      "compute": 278.25569400000677,
+      "stage": 0.060490999996545725,
+      "reap": 8.30757199999789,
+      "ack": 26.46401799999876
+    },
+    "launch_ms": 20.825990000004822,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 11.47847000000013,
+    "decode_ms": 6.851129000004619,
+    "register_ms": 28.6027880000006,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      1933
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 71.184394,
+    "to_dispatch_ms": 72.48392600000079,
+    "execution_ms": 452.3851849999992,
+    "visibility_ms": 35.116881000000035,
+    "download_ms": 20.752014,
+    "wall_ms": 580.738006,
+    "cpu_ms": 368.85600000000005,
+    "peak_mib": 203.82421875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.071524,
+      "persist": 2.980194
+    },
+    "mean_tile_ms": {
+      "read": 1.6472959999955492,
+      "compute": 361.78900400000566,
+      "stage": 0.0823099999979604,
+      "reap": 9.359747000002244,
+      "ack": 24.944722000000183
+    },
+    "launch_ms": 54.562105999997584,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 26.626428999996676,
+    "decode_ms": 27.42234099999763,
+    "register_ms": 18.543126000004406,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      1994
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 106.029223,
+    "to_dispatch_ms": 106.75383499999589,
+    "execution_ms": 472.86196400000335,
+    "visibility_ms": 24.20089100000075,
+    "download_ms": 37.224671,
+    "wall_ms": 641.041361,
+    "cpu_ms": 441.96599999999984,
+    "peak_mib": 219.04296875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 76.674479,
+      "persist": 9.464466
+    },
+    "mean_tile_ms": {
+      "read": 2.916354000000865,
+      "compute": 345.4667800000025,
+      "stage": 0.10637000000133412,
+      "reap": 4.8380919999981415,
+      "ack": 90.05715500000224
+    },
+    "launch_ms": 29.4772129999983,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.73522900000546,
+    "decode_ms": 24.82893400000563,
+    "register_ms": 13.863888999999574,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      2062
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 101.810704,
+    "to_dispatch_ms": 99.91129399999772,
+    "execution_ms": 468.26308699999936,
+    "visibility_ms": 27.167859000002863,
+    "download_ms": 43.564275,
+    "wall_ms": 638.906515,
+    "cpu_ms": 436.7510000000001,
+    "peak_mib": 224.58203125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 72.601906,
+      "persist": 6.455423
+    },
+    "mean_tile_ms": {
+      "read": 3.4347449999986566,
+      "compute": 330.6406510000015,
+      "stage": 0.1147350000028382,
+      "reap": 7.753508000001602,
+      "ack": 83.28418199999578
+    },
+    "launch_ms": 43.035265999998956,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.368696999997326,
+    "decode_ms": 24.16158599999818,
+    "register_ms": 17.442778999999575,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      2130
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 99.33864,
+    "to_dispatch_ms": 97.64597599999979,
+    "execution_ms": 415.55144400000427,
+    "visibility_ms": 37.61615999999594,
+    "download_ms": 42.232943,
+    "wall_ms": 593.046523,
+    "cpu_ms": 405.5429999999998,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 73.225777,
+      "persist": 7.861485
+    },
+    "mean_tile_ms": {
+      "read": 2.965553000001819,
+      "compute": 281.94663999999466,
+      "stage": 0.13702200000261655,
+      "reap": 10.989487999999255,
+      "ack": 84.75495000000228
+    },
+    "launch_ms": 34.757791000003635,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.772043999999767,
+    "decode_ms": 25.102650000000892,
+    "register_ms": 20.08996600000046,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      2194
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 101.331325,
+    "to_dispatch_ms": 100.17244200000277,
+    "execution_ms": 432.4074049999981,
+    "visibility_ms": 14.985436999999138,
+    "download_ms": 46.179469,
+    "wall_ms": 593.744753,
+    "cpu_ms": 416.11500000000046,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 71.97163,
+      "persist": 9.313415
+    },
+    "mean_tile_ms": {
+      "read": 2.6734030000006896,
+      "compute": 299.47334299999784,
+      "stage": 0.1951100000005681,
+      "reap": 5.082095999998273,
+      "ack": 85.32956299999933
+    },
+    "launch_ms": 39.65389000000141,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.231232000000432,
+    "decode_ms": 23.456093999996597,
+    "register_ms": 10.276980000000435,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      2258
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 89.157498,
+    "to_dispatch_ms": 85.92928500000562,
+    "execution_ms": 494.93618699999934,
+    "visibility_ms": 6.242963999995027,
+    "download_ms": 25.715151,
+    "wall_ms": 612.823587,
+    "cpu_ms": 428.3380000000001,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 62.872787,
+      "persist": 6.78281
+    },
+    "mean_tile_ms": {
+      "read": 2.8105170000053477,
+      "compute": 385.8180599999978,
+      "stage": 0.12283300000126474,
+      "reap": 14.137106999995012,
+      "ack": 73.40886500000488
+    },
+    "launch_ms": 18.638804999995045,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.58978299999592,
+    "decode_ms": 23.679418999996926,
+    "register_ms": 8.566801000000623,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      2328
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 82.023266,
+    "to_dispatch_ms": 80.62669299999834,
+    "execution_ms": 396.8872080000001,
+    "visibility_ms": 4.393499000001555,
+    "download_ms": 27.080221,
+    "wall_ms": 508.987621,
+    "cpu_ms": 377.73400000000026,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 61.993461,
+      "persist": 6.285546
+    },
+    "mean_tile_ms": {
+      "read": 2.916985999996541,
+      "compute": 280.3600379999989,
+      "stage": 0.1380840000056196,
+      "reap": 12.615013999995426,
+      "ack": 72.37081200000102
+    },
+    "launch_ms": 28.486274000002595,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.832008000001622,
+    "decode_ms": 23.47475599999882,
+    "register_ms": 26.12072400000187,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      2388
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 101.625186,
+    "to_dispatch_ms": 100.099003000003,
+    "execution_ms": 443.1154150000002,
+    "visibility_ms": 7.266724999996768,
+    "download_ms": 23.121368,
+    "wall_ms": 573.602511,
+    "cpu_ms": 385.04700000000014,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 60.734933,
+      "persist": 7.29137
+    },
+    "mean_tile_ms": {
+      "read": 3.0715720000007423,
+      "compute": 321.0694330000042,
+      "stage": 0.14319199999590637,
+      "reap": 5.497023000003537,
+      "ack": 72.12280499999906
+    },
+    "launch_ms": 41.211389999996754,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.385149000003764,
+    "decode_ms": 23.643771999999785,
+    "register_ms": 8.40597499999518,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      2456
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 85.772954,
+    "to_dispatch_ms": 88.35157800000161,
+    "execution_ms": 470.93507800000225,
+    "visibility_ms": 19.630546999996113,
+    "download_ms": 25.675749,
+    "wall_ms": 604.592952,
+    "cpu_ms": 401.82699999999994,
+    "peak_mib": 224.9609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 60.998922,
+      "persist": 5.788043
+    },
+    "mean_tile_ms": {
+      "read": 3.1287630000006175,
+      "compute": 301.269773,
+      "stage": 0.14042499999777647,
+      "reap": 6.544082000000344,
+      "ack": 70.83116600000358
+    },
+    "launch_ms": 89.02086899999995,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 61.103562999996086,
+    "decode_ms": 98.44871899999674,
+    "register_ms": 19.269456000003515,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      2520
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 255.046802,
+    "to_dispatch_ms": 253.71510899999703,
+    "execution_ms": 727.2651350000015,
+    "visibility_ms": 5.331510000001458,
+    "download_ms": 108.582933,
+    "wall_ms": 1094.894687,
+    "cpu_ms": 911.4660000000008,
+    "peak_mib": 258.57421875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 263.250204,
+      "persist": 30.784143
+    },
+    "mean_tile_ms": {
+      "read": 10.27353900000162,
+      "compute": 361.77825999999914,
+      "stage": 0.33614200000010896,
+      "reap": 12.348188999996637,
+      "ack": 299.031213000002
+    },
+    "launch_ms": 43.49779200000194,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 53.14800800000086,
+    "decode_ms": 96.66518899999943,
+    "register_ms": 20.39097899999831,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      2608
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 239.392664,
+    "to_dispatch_ms": 237.1549060000034,
+    "execution_ms": 668.9697569999989,
+    "visibility_ms": 5.907758999997668,
+    "download_ms": 90.64939,
+    "wall_ms": 1002.681812,
+    "cpu_ms": 869.8440000000005,
+    "peak_mib": 271.24609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 251.627603,
+      "persist": 21.507627
+    },
+    "mean_tile_ms": {
+      "read": 11.7787410000019,
+      "compute": 327.84323900000163,
+      "stage": 0.6324800000002142,
+      "reap": 7.165006999995967,
+      "ack": 276.6724450000038
+    },
+    "launch_ms": 44.87784499999543,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 58.38057399999741,
+    "decode_ms": 101.68220599999955,
+    "register_ms": 17.59055200000148,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      2694
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 255.184768,
+    "to_dispatch_ms": 249.48991899999965,
+    "execution_ms": 664.3192419999978,
+    "visibility_ms": 4.893251000002579,
+    "download_ms": 87.059551,
+    "wall_ms": 1005.761963,
+    "cpu_ms": 862.7319999999994,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 243.904693,
+      "persist": 22.34503
+    },
+    "mean_tile_ms": {
+      "read": 13.382262999999512,
+      "compute": 324.0945569999967,
+      "stage": 0.5496429999984684,
+      "reap": 7.514695000005304,
+      "ack": 269.6868419999955
+    },
+    "launch_ms": 49.09124200000224,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 55.29653899999687,
+    "decode_ms": 94.27733100000069,
+    "register_ms": 26.051803999997958,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      2782
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 250.08242,
+    "to_dispatch_ms": 250.39104800000496,
+    "execution_ms": 783.3581489999997,
+    "visibility_ms": 6.94867199999544,
+    "download_ms": 96.27935,
+    "wall_ms": 1136.977219,
+    "cpu_ms": 907.7120000000001,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 245.610216,
+      "persist": 23.500911
+    },
+    "mean_tile_ms": {
+      "read": 10.0745059999972,
+      "compute": 420.3708670000051,
+      "stage": 0.4429919999965932,
+      "reap": 14.031537000002572,
+      "ack": 272.6510930000004
+    },
+    "launch_ms": 65.78715399999783,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 52.84921500000195,
+    "decode_ms": 94.48877100000175,
+    "register_ms": 15.055949999997154,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      2870
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 231.270579,
+    "to_dispatch_ms": 227.37317500000063,
+    "execution_ms": 686.7111860000005,
+    "visibility_ms": 5.5887839999988955,
+    "download_ms": 56.665809,
+    "wall_ms": 976.338954,
+    "cpu_ms": 816.815,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 210.01584,
+      "persist": 17.253159
+    },
+    "mean_tile_ms": {
+      "read": 12.192801999997755,
+      "compute": 405.35020000000077,
+      "stage": 0.4333150000020396,
+      "reap": 6.092687999996997,
+      "ack": 231.8666480000029
+    },
+    "launch_ms": 30.775532999999996,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 54.580784999998855,
+    "decode_ms": 95.38057800000388,
+    "register_ms": 18.033088000002806,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      2954
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 245.402048,
+    "to_dispatch_ms": 243.315631999998,
+    "execution_ms": 726.9869239999971,
+    "visibility_ms": 7.476086000004898,
+    "download_ms": 56.055963,
+    "wall_ms": 1033.834605,
+    "cpu_ms": 844.0219999999989,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 222.266738,
+      "persist": 17.825018
+    },
+    "mean_tile_ms": {
+      "read": 10.456815000005008,
+      "compute": 414.580105999994,
+      "stage": 0.5330170000015642,
+      "reap": 9.811233000000357,
+      "ack": 243.64782299999933
+    },
+    "launch_ms": 47.95792999999685,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 51.95539900000057,
+    "decode_ms": 100.48970799999779,
+    "register_ms": 30.79962599999675,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3044
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 256.328151,
+    "to_dispatch_ms": 252.2845840000009,
+    "execution_ms": 628.7437470000004,
+    "visibility_ms": 7.192255999998679,
+    "download_ms": 56.674579,
+    "wall_ms": 944.895166,
+    "cpu_ms": 773.5620000000001,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 217.466804,
+      "persist": 21.140173
+    },
+    "mean_tile_ms": {
+      "read": 10.348978000001807,
+      "compute": 340.1342169999989,
+      "stage": 0.7060810000039055,
+      "reap": 6.8777699999991455,
+      "ack": 242.4944269999978
+    },
+    "launch_ms": 28.18227399999887,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 56.75414699999948,
+    "decode_ms": 96.63884199999728,
+    "register_ms": 72.49401199999994,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "isolated",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3124
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 301.425935,
+    "to_dispatch_ms": 296.8117659999989,
+    "execution_ms": 659.4033539999946,
+    "visibility_ms": 5.4240010000065695,
+    "download_ms": 51.826798,
+    "wall_ms": 1013.465919,
+    "cpu_ms": 814.432,
+    "peak_mib": 297.40625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 213.479632,
+      "persist": 19.488507
+    },
+    "mean_tile_ms": {
+      "read": 15.863460000000487,
+      "compute": 340.2599530000007,
+      "stage": 0.3293349999948987,
+      "reap": 7.514732000003278,
+      "ack": 237.64194699999643
+    },
+    "launch_ms": 57.7939269999988,
+    "wrong_pixels": 0,
+    "mode": "cuda",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.984007999994105,
+    "decode_ms": 8.936665000000232,
+    "register_ms": 147.88018500000533,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 484.997976,
+    "to_dispatch_ms": 486.0716360000006,
+    "execution_ms": 1013.2523000000001,
+    "visibility_ms": 2.246110999999246,
+    "download_ms": 19.052303,
+    "wall_ms": 1520.62235,
+    "cpu_ms": 667.702,
+    "peak_mib": 202.6875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.935504,
+      "persist": 4.082458
+    },
+    "mean_tile_ms": {
+      "read": 1.348772999997891,
+      "compute": 364.88518900000054,
+      "stage": 0.061664000000746455,
+      "reap": 0.15445699999690987,
+      "ack": 27.078233000000182
+    },
+    "launch_ms": 619.7239840000038,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.950766000000556,
+    "decode_ms": 6.303467999998702,
+    "register_ms": 20.201013000004764,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 62.919615,
+    "to_dispatch_ms": 60.45352100000309,
+    "execution_ms": 70.59680099999969,
+    "visibility_ms": 32.61797399999722,
+    "download_ms": 22.733982,
+    "wall_ms": 186.402278,
+    "cpu_ms": 128.069,
+    "peak_mib": 204.55859375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 21.748207,
+      "persist": 3.176615
+    },
+    "mean_tile_ms": {
+      "read": 0.9426230000026408,
+      "compute": 1.16503499999817,
+      "stage": 0.08019800000329269,
+      "reap": 0.26400399999693036,
+      "ack": 29.47258900000452
+    },
+    "launch_ms": 38.672351999994135,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.670815999996307,
+    "decode_ms": 6.608462000002646,
+    "register_ms": 29.06505100000345,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 72.443099,
+    "to_dispatch_ms": 69.50369099999807,
+    "execution_ms": 93.7178619999977,
+    "visibility_ms": 10.06091100000424,
+    "download_ms": 19.448241,
+    "wall_ms": 192.730705,
+    "cpu_ms": 119.98499999999979,
+    "peak_mib": 204.55859375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.709907,
+      "persist": 3.175186
+    },
+    "mean_tile_ms": {
+      "read": 0.6802330000064103,
+      "compute": 0.9752709999957005,
+      "stage": 0.051613000003271736,
+      "reap": 0.09692999999970198,
+      "ack": 26.815780999997514
+    },
+    "launch_ms": 65.0980339999951,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 10.1523169999993,
+    "decode_ms": 6.658446000002982,
+    "register_ms": 19.89738200000346,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 562645,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 62.756551,
+    "to_dispatch_ms": 59.690786999999546,
+    "execution_ms": 50.07984900000156,
+    "visibility_ms": 5.776806999998897,
+    "download_ms": 18.028821,
+    "wall_ms": 133.576264,
+    "cpu_ms": 96.51300000000029,
+    "peak_mib": 204.76171875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.076187,
+      "persist": 2.771467
+    },
+    "mean_tile_ms": {
+      "read": 0.6027739999990445,
+      "compute": 0.8879709999964689,
+      "stage": 0.11809300000459189,
+      "reap": 0.1507629999978235,
+      "ack": 26.017437000002246
+    },
+    "launch_ms": 22.302811000001384,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 11.116145999999105,
+    "decode_ms": 7.00317900000158,
+    "register_ms": 15.54307499999652,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 57.522465,
+    "to_dispatch_ms": 56.578097999998135,
+    "execution_ms": 54.8477950000015,
+    "visibility_ms": 47.30178000000038,
+    "download_ms": 18.470459,
+    "wall_ms": 177.198132,
+    "cpu_ms": 120.22099999999992,
+    "peak_mib": 205.39453125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 18.638772,
+      "persist": 2.503532
+    },
+    "mean_tile_ms": {
+      "read": 0.8373759999958565,
+      "compute": 1.2606130000058329,
+      "stage": 0.07989899999665795,
+      "reap": 0.20584300000336953,
+      "ack": 25.854381999997713
+    },
+    "launch_ms": 26.609682000002067,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.979437000005476,
+    "decode_ms": 6.443950000004861,
+    "register_ms": 16.54401299999364,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 54.968332,
+    "to_dispatch_ms": 52.571695999999065,
+    "execution_ms": 107.80044500000076,
+    "visibility_ms": 41.80315800000017,
+    "download_ms": 18.275126,
+    "wall_ms": 220.450425,
+    "cpu_ms": 140.6830000000001,
+    "peak_mib": 205.39453125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 20.181342,
+      "persist": 2.722024
+    },
+    "mean_tile_ms": {
+      "read": 1.1816249999974389,
+      "compute": 1.5202639999988605,
+      "stage": 0.12646099999983562,
+      "reap": 0.24668599999858998,
+      "ack": 27.613882000005106
+    },
+    "launch_ms": 77.11152700000093,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.23728099999721,
+    "decode_ms": 6.4184590000024855,
+    "register_ms": 27.85131800000329,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 68.342353,
+    "to_dispatch_ms": 67.3195560000022,
+    "execution_ms": 68.44170899999881,
+    "visibility_ms": 31.341072999999,
+    "download_ms": 16.233668,
+    "wall_ms": 183.336006,
+    "cpu_ms": 122.40099999999998,
+    "peak_mib": 205.39453125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 17.079431,
+      "persist": 2.420861
+    },
+    "mean_tile_ms": {
+      "read": 0.9363620000003721,
+      "compute": 1.5227359999989858,
+      "stage": 0.07656499999575317,
+      "reap": 0.19331800000509247,
+      "ack": 24.433647999998357
+    },
+    "launch_ms": 41.27908000000025,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.30797099999836,
+    "decode_ms": 6.410422999998389,
+    "register_ms": 25.020937000000743,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 251873,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 1,
+    "upload_ms": 66.150679,
+    "to_dispatch_ms": 65.85249499999918,
+    "execution_ms": 78.15798299999733,
+    "visibility_ms": 30.92358100000348,
+    "download_ms": 19.818486,
+    "wall_ms": 194.752545,
+    "cpu_ms": 131.54500000000002,
+    "peak_mib": 205.4609375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 19.640517,
+      "persist": 3.01779
+    },
+    "mean_tile_ms": {
+      "read": 0.7415060000057565,
+      "compute": 1.6510239999988698,
+      "stage": 0.13702000000193948,
+      "reap": 0.29134099999646423,
+      "ack": 27.50839499999711
+    },
+    "launch_ms": 47.82869699999719,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.045762000009404,
+    "decode_ms": 25.19580699998869,
+    "register_ms": 43.81693099999495,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 129.172882,
+    "to_dispatch_ms": 125.64492799999425,
+    "execution_ms": 174.30437900000106,
+    "visibility_ms": 8.739324000004672,
+    "download_ms": 34.231697,
+    "wall_ms": 342.920328,
+    "cpu_ms": 254.55000000000007,
+    "peak_mib": 227.12890625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 71.566952,
+      "persist": 9.49724
+    },
+    "mean_tile_ms": {
+      "read": 3.756905000002007,
+      "compute": 10.300329999998212,
+      "stage": 0.15736499999911757,
+      "reap": 0.179509000001417,
+      "ack": 85.75947499999893
+    },
+    "launch_ms": 74.15079500000138,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.502376999999683,
+    "decode_ms": 22.874177999995027,
+    "register_ms": 9.587373999991655,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 87.284562,
+    "to_dispatch_ms": 84.94565200000216,
+    "execution_ms": 104.66033299999981,
+    "visibility_ms": 27.816275999998027,
+    "download_ms": 38.053023,
+    "wall_ms": 255.475284,
+    "cpu_ms": 218.13199999999978,
+    "peak_mib": 230.3984375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 70.090546,
+      "persist": 6.749246
+    },
+    "mean_tile_ms": {
+      "read": 2.1629939999984344,
+      "compute": 2.329669999999169,
+      "stage": 0.09944199999881675,
+      "reap": 0.10749900000519119,
+      "ack": 81.00676199999725
+    },
+    "launch_ms": 18.953966000000946,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.991954999999507,
+    "decode_ms": 22.882318000000623,
+    "register_ms": 77.33400700000459,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 157.445786,
+    "to_dispatch_ms": 155.88299600000028,
+    "execution_ms": 135.92836199999874,
+    "visibility_ms": 4.726335000000972,
+    "download_ms": 36.719989,
+    "wall_ms": 333.257682,
+    "cpu_ms": 232.00299999999973,
+    "peak_mib": 230.71484375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 71.219377,
+      "persist": 9.996078
+    },
+    "mean_tile_ms": {
+      "read": 3.1248080000004848,
+      "compute": 3.5706460000001243,
+      "stage": 0.15050499999779277,
+      "reap": 0.17424100000062026,
+      "ack": 85.48803100000077
+    },
+    "launch_ms": 43.420130999998946,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.356098000007705,
+    "decode_ms": 23.498476000000323,
+    "register_ms": 29.071840000000293,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 2076998,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 108.07324,
+    "to_dispatch_ms": 103.46811300000263,
+    "execution_ms": 114.93275500000163,
+    "visibility_ms": 20.07332099999573,
+    "download_ms": 37.397395,
+    "wall_ms": 275.871584,
+    "cpu_ms": 212.00699999999983,
+    "peak_mib": 230.7265625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 69.712043,
+      "persist": 12.076714
+    },
+    "mean_tile_ms": {
+      "read": 1.3946890000079293,
+      "compute": 2.259552999996231,
+      "stage": 0.09731300000566989,
+      "reap": 0.13333699999202508,
+      "ack": 85.60335400000622
+    },
+    "launch_ms": 25.44450899999356,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 20.06209999998987,
+    "decode_ms": 23.238445999993473,
+    "register_ms": 12.501579000002039,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 91.023408,
+    "to_dispatch_ms": 88.57158399999025,
+    "execution_ms": 149.33002100000158,
+    "visibility_ms": 33.40634900000816,
+    "download_ms": 25.402928,
+    "wall_ms": 296.710882,
+    "cpu_ms": 225.34700000000018,
+    "peak_mib": 230.7890625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 62.236052,
+      "persist": 6.369771
+    },
+    "mean_tile_ms": {
+      "read": 2.309839000008651,
+      "compute": 2.7580999999918276,
+      "stage": 0.11737300000095274,
+      "reap": 0.13829099999566097,
+      "ack": 73.57512100000167
+    },
+    "launch_ms": 70.43129700000281,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 21.773107000001346,
+    "decode_ms": 23.871322999994504,
+    "register_ms": 7.698257000001263,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 85.458779,
+    "to_dispatch_ms": 82.64372899998853,
+    "execution_ms": 100.76971200000844,
+    "visibility_ms": 33.08686000000304,
+    "download_ms": 28.747969,
+    "wall_ms": 245.24827,
+    "cpu_ms": 199.23100000000017,
+    "peak_mib": 230.7890625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 59.274584,
+      "persist": 6.824175
+    },
+    "mean_tile_ms": {
+      "read": 1.4875230000034207,
+      "compute": 2.2053279999963706,
+      "stage": 0.09691000000748318,
+      "reap": 0.10173499998927582,
+      "ack": 69.69932700000936
+    },
+    "launch_ms": 27.178889000002528,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.062415000007604,
+    "decode_ms": 22.77006599999254,
+    "register_ms": 8.452326999986326,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 86.997688,
+    "to_dispatch_ms": 84.60012799999095,
+    "execution_ms": 88.42679700000735,
+    "visibility_ms": 4.450829000001704,
+    "download_ms": 23.838972,
+    "wall_ms": 201.316726,
+    "cpu_ms": 181.79600000000028,
+    "peak_mib": 230.7890625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 59.253648,
+      "persist": 5.665473
+    },
+    "mean_tile_ms": {
+      "read": 1.610331000003498,
+      "compute": 1.9183110000012675,
+      "stage": 0.09450900000229012,
+      "reap": 0.11192299998947419,
+      "ack": 68.44864300001063
+    },
+    "launch_ms": 16.24308000000019,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.081357000004573,
+    "decode_ms": 23.691618000000858,
+    "register_ms": 7.339988999987668,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 942073,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 1,
+    "upload_ms": 83.25215,
+    "to_dispatch_ms": 80.06348399999843,
+    "execution_ms": 91.31250700000965,
+    "visibility_ms": 4.767437999991927,
+    "download_ms": 22.962914,
+    "wall_ms": 199.106343,
+    "cpu_ms": 184.2239999999995,
+    "peak_mib": 230.9296875,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 58.297385,
+      "persist": 5.639597
+    },
+    "mean_tile_ms": {
+      "read": 1.5056499999918742,
+      "compute": 1.9569160000100965,
+      "stage": 0.09829899999022018,
+      "reap": 0.09731399999873247,
+      "ack": 67.63314100001298
+    },
+    "launch_ms": 20.02118700000574,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 54.35893300000316,
+    "decode_ms": 91.32898199999318,
+    "register_ms": 22.261825999990492,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 235.360941,
+    "to_dispatch_ms": 239.0152960000123,
+    "execution_ms": 382.7358319999912,
+    "visibility_ms": 5.012985999996431,
+    "download_ms": 105.697649,
+    "wall_ms": 732.461763,
+    "cpu_ms": 635.1839999999997,
+    "peak_mib": 294.78125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 252.265706,
+      "persist": 81.537551
+    },
+    "mean_tile_ms": {
+      "read": 11.62827400000242,
+      "compute": 10.017726999998558,
+      "stage": 0.2836740000057034,
+      "reap": 0.1575639999937266,
+      "ack": 338.31889599999704
+    },
+    "launch_ms": 22.329696999993757,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 50.000662000002194,
+    "decode_ms": 92.92136199999845,
+    "register_ms": 23.860576999993555,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 237.470588,
+    "to_dispatch_ms": 233.4780940000055,
+    "execution_ms": 386.29191600000195,
+    "visibility_ms": 9.158618999992541,
+    "download_ms": 98.291752,
+    "wall_ms": 727.220381,
+    "cpu_ms": 634.2590000000001,
+    "peak_mib": 298.40234375,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 249.631548,
+      "persist": 68.593438
+    },
+    "mean_tile_ms": {
+      "read": 11.812960999988718,
+      "compute": 12.911575000005541,
+      "stage": 0.28580900000815745,
+      "reap": 0.1715049999911571,
+      "ack": 322.2204020000063
+    },
+    "launch_ms": 38.889664000002085,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 53.561768999998094,
+    "decode_ms": 95.11057199999584,
+    "register_ms": 15.820912999998882,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 228.72936,
+    "to_dispatch_ms": 229.32214200000453,
+    "execution_ms": 344.316359000004,
+    "visibility_ms": 5.2761569999914855,
+    "download_ms": 97.886929,
+    "wall_ms": 676.801587,
+    "cpu_ms": 628.514,
+    "peak_mib": 321.515625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 244.317464,
+      "persist": 46.207557
+    },
+    "mean_tile_ms": {
+      "read": 5.343439000003855,
+      "compute": 20.094407999989926,
+      "stage": 0.37790000000677537,
+      "reap": 0.11765499999455642,
+      "ack": 294.0371310000046
+    },
+    "launch_ms": 24.34582600000431,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 60.26372099999833,
+    "decode_ms": 100.8895070000051,
+    "register_ms": 20.461702000005744,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 7362423,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 257.404414,
+    "to_dispatch_ms": 252.59803599999577,
+    "execution_ms": 339.9087450000079,
+    "visibility_ms": 6.684187999996311,
+    "download_ms": 108.185701,
+    "wall_ms": 707.37667,
+    "cpu_ms": 637.7959999999998,
+    "peak_mib": 321.515625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 253.531096,
+      "persist": 24.019506
+    },
+    "mean_tile_ms": {
+      "read": 5.932444000005489,
+      "compute": 23.17834800000128,
+      "stage": 0.3383119999925839,
+      "reap": 0.13260599999921396,
+      "ack": 280.9600080000091
+    },
+    "launch_ms": 29.367027000000235,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 53.5908720000009,
+    "decode_ms": 103.52029300000254,
+    "register_ms": 9.692752000006521,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 236.510563,
+    "to_dispatch_ms": 231.88738799998828,
+    "execution_ms": 285.1068990000058,
+    "visibility_ms": 16.298564000005968,
+    "download_ms": 51.515152,
+    "wall_ms": 584.808003,
+    "cpu_ms": 560.6729999999995,
+    "peak_mib": 321.515625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 211.05474,
+      "persist": 20.670661
+    },
+    "mean_tile_ms": {
+      "read": 6.136496000006446,
+      "compute": 19.368410999988555,
+      "stage": 0.31380600000557024,
+      "reap": 0.1423849999991944,
+      "ack": 235.24721000000136
+    },
+    "launch_ms": 23.89859100000467,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 55.34796999999969,
+    "decode_ms": 98.96049600000367,
+    "register_ms": 14.708682000005524,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 247.933401,
+    "to_dispatch_ms": 244.3912479999999,
+    "execution_ms": 325.77966000000015,
+    "visibility_ms": 9.715176999999926,
+    "download_ms": 54.982618,
+    "wall_ms": 634.868703,
+    "cpu_ms": 592.1190000000003,
+    "peak_mib": 321.6640625,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 210.112033,
+      "persist": 61.342844
+    },
+    "mean_tile_ms": {
+      "read": 5.705665000001318,
+      "compute": 18.59256099999766,
+      "stage": 0.33759399999689776,
+      "reap": 0.12544699999853037,
+      "ack": 275.1715899999981
+    },
+    "launch_ms": 25.84680300000764,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 57.29233899999997,
+    "decode_ms": 96.97640299999932,
+    "register_ms": 24.824904000013248,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 250.851073,
+    "to_dispatch_ms": 246.88349300000118,
+    "execution_ms": 308.1316200000001,
+    "visibility_ms": 5.746788999998671,
+    "download_ms": 53.407076,
+    "wall_ms": 614.168978,
+    "cpu_ms": 568.9820000000001,
+    "peak_mib": 321.73828125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 212.378163,
+      "persist": 17.713118
+    },
+    "mean_tile_ms": {
+      "read": 6.655037999997148,
+      "compute": 19.315044000002672,
+      "stage": 0.3768930000078399,
+      "reap": 0.20716399999218993,
+      "ack": 234.417094000004
+    },
+    "launch_ms": 47.16038699999626,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 55.137239000004,
+    "decode_ms": 100.045398000006,
+    "register_ms": 25.6528479999929,
+    "cuda_tiles": 1,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cuda",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 1,
+      "tiles": 1
+    },
+    "shared_tiles": 1,
+    "batched_tiles": 0,
+    "overlapped": false,
+    "grid": [
+      1,
+      1
+    ],
+    "peak_concurrent": 1,
+    "png_bytes": 3197961,
+    "pids": [
+      3309
+    ],
+    "mask": "0,2,4,6",
+    "side": 2048,
+    "tiles": 1,
+    "upload_ms": 263.238514,
+    "to_dispatch_ms": 260.53085799999826,
+    "execution_ms": 325.9891950000019,
+    "visibility_ms": 6.728626999999847,
+    "download_ms": 48.172611,
+    "wall_ms": 641.421291,
+    "cpu_ms": 574.7990000000005,
+    "peak_mib": 321.73828125,
+    "workers_used": 1,
+    "final_ms": {
+      "assemble": 212.500165,
+      "persist": 43.40005
+    },
+    "mean_tile_ms": {
+      "read": 6.85815499999444,
+      "compute": 18.580503000004683,
+      "stage": 0.3302739999926416,
+      "reap": 0.1756160000077216,
+      "ack": 259.85459699999774
+    },
+    "launch_ms": 40.1900500000047,
+    "wrong_pixels": 0,
+    "mode": "pool",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 26.91476399999715,
+    "decode_ms": 16.338562999990813,
+    "register_ms": 117.13149300000225,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 562645,
+    "pids": [
+      4204,
+      4205,
+      4209,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 390.021353,
+    "to_dispatch_ms": 391.13879799999995,
+    "execution_ms": 338.8914999999979,
+    "visibility_ms": 2.521911000002092,
+    "download_ms": 20.491095,
+    "wall_ms": 753.043304,
+    "cpu_ms": 513.312,
+    "peak_mib": 132.77734375,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 19.702619,
+      "persist": 4.755286
+    },
+    "mean_tile_ms": {
+      "read": 0.9807425000035437,
+      "compute": 4.2246684999990975,
+      "stage": 0.07472924999819952,
+      "reap": 0.16822450000108802,
+      "ack": 18.0140035000004
+    },
+    "launch_ms": 286.6854082499958,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.783745000007116,
+    "decode_ms": 6.937544000010121,
+    "register_ms": 18.33774899999696,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 3,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 562645,
+    "pids": [
+      4209,
+      4204,
+      4210,
+      4205
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 61.801958,
+    "to_dispatch_ms": 59.849176999996416,
+    "execution_ms": 75.58043400000315,
+    "visibility_ms": 30.110521000000432,
+    "download_ms": 20.047307,
+    "wall_ms": 185.587439,
+    "cpu_ms": 165.41300000000004,
+    "peak_mib": 133.31640625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 27.914248,
+      "persist": 3.177315
+    },
+    "mean_tile_ms": {
+      "read": 1.1912767499998154,
+      "compute": 3.377297749997524,
+      "stage": 0.044341749999148306,
+      "reap": 0.10349674999815761,
+      "ack": 13.972221250005532
+    },
+    "launch_ms": 24.21100099999967,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.22111399999892,
+    "decode_ms": 6.327636999998276,
+    "register_ms": 23.308798000002184,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 562645,
+    "pids": [
+      4204,
+      4210,
+      4209,
+      4205
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 65.246517,
+    "to_dispatch_ms": 65.0393069999991,
+    "execution_ms": 71.05291399999987,
+    "visibility_ms": 26.060488000001016,
+    "download_ms": 18.366701,
+    "wall_ms": 180.51941,
+    "cpu_ms": 133.74400000000009,
+    "peak_mib": 134.12109375,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 18.878812,
+      "persist": 3.177766
+    },
+    "mean_tile_ms": {
+      "read": 0.3713820000011765,
+      "compute": 3.14944000000105,
+      "stage": 0.038511249997100094,
+      "reap": 0.22709799999938696,
+      "ack": 25.42317775000265
+    },
+    "launch_ms": 28.88124550000066,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.57035599999756,
+    "decode_ms": 6.5772810000055415,
+    "register_ms": 7.825087000000508,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 562645,
+    "pids": [
+      4209,
+      4210,
+      4204,
+      4205
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 45.459466,
+    "to_dispatch_ms": 43.2299459999922,
+    "execution_ms": 55.11579999999958,
+    "visibility_ms": 2.167444000008217,
+    "download_ms": 18.430696,
+    "wall_ms": 118.943886,
+    "cpu_ms": 117.90299999999965,
+    "peak_mib": 134.453125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 19.024594,
+      "persist": 3.636378
+    },
+    "mean_tile_ms": {
+      "read": 0.33225799999854644,
+      "compute": 3.079663749998872,
+      "stage": 0.04679050000049756,
+      "reap": 0.069030250000651,
+      "ack": 25.991560250000475
+    },
+    "launch_ms": 19.748137250000582,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.035263000001237,
+    "decode_ms": 6.275807000008626,
+    "register_ms": 12.212306999998646,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 251873,
+    "pids": [
+      4205,
+      4204,
+      4210,
+      4209
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 48.80165,
+    "to_dispatch_ms": 47.36870199999248,
+    "execution_ms": 45.1275500000047,
+    "visibility_ms": 9.872793000002815,
+    "download_ms": 15.378116,
+    "wall_ms": 117.747161,
+    "cpu_ms": 107.39600000000004,
+    "peak_mib": 134.453125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 16.34297,
+      "persist": 2.323534
+    },
+    "mean_tile_ms": {
+      "read": 0.31273575000159326,
+      "compute": 1.2199407499974768,
+      "stage": 0.038503749998199055,
+      "reap": 0.07331124999836902,
+      "ack": 21.97718000000168
+    },
+    "launch_ms": 16.7489650000025,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.007564999990336,
+    "decode_ms": 6.435605999996596,
+    "register_ms": 8.412715000005733,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 251873,
+    "pids": [
+      4210,
+      4205,
+      4209,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 44.322759,
+    "to_dispatch_ms": 42.474465999999666,
+    "execution_ms": 46.96519800000533,
+    "visibility_ms": 6.444127999995004,
+    "download_ms": 14.442249,
+    "wall_ms": 110.326041,
+    "cpu_ms": 104.35499999999998,
+    "peak_mib": 134.65625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 16.920631,
+      "persist": 2.584787
+    },
+    "mean_tile_ms": {
+      "read": 0.34221174999765935,
+      "compute": 1.2508627499992144,
+      "stage": 0.037373749997641426,
+      "reap": 0.07477200000357698,
+      "ack": 23.292288750002626
+    },
+    "launch_ms": 16.788031000003684,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 9.538497000008306,
+    "decode_ms": 6.341872999996667,
+    "register_ms": 28.157468000003405,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 3,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 251873,
+    "pids": [
+      4205,
+      4209,
+      4204,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 67.801321,
+    "to_dispatch_ms": 64.1090189999959,
+    "execution_ms": 56.970742000004975,
+    "visibility_ms": 42.38857499999912,
+    "download_ms": 22.78219,
+    "wall_ms": 186.250526,
+    "cpu_ms": 138.19399999999993,
+    "peak_mib": 134.65625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 17.430783,
+      "persist": 2.077554
+    },
+    "mean_tile_ms": {
+      "read": 0.2799525000009453,
+      "compute": 1.1191587500034075,
+      "stage": 0.031305749995226506,
+      "reap": 0.09815175000403542,
+      "ack": 10.13456750000114
+    },
+    "launch_ms": 19.55949674999647,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 512,
+    "h": 512,
+    "sha256": "f66f02738360e2bb76bc8e5da4ab1834826274ec4744240553a7626fa71d2172",
+    "admit_ms": 8.832913000006215,
+    "decode_ms": 6.360206999985962,
+    "register_ms": 10.769969999998352,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 251873,
+    "pids": [
+      4205,
+      4209,
+      4210,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 256,
+    "tiles": 4,
+    "upload_ms": 50.881314,
+    "to_dispatch_ms": 47.64773199999763,
+    "execution_ms": 61.3454919999931,
+    "visibility_ms": 33.756499000009256,
+    "download_ms": 15.960151,
+    "wall_ms": 158.709874,
+    "cpu_ms": 121.93500000000013,
+    "peak_mib": 135.6640625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 17.454189,
+      "persist": 2.360926
+    },
+    "mean_tile_ms": {
+      "read": 1.0752632500007167,
+      "compute": 1.204560499998479,
+      "stage": 0.038836499999888474,
+      "reap": 0.12921849999838741,
+      "ack": 23.1689332499991
+    },
+    "launch_ms": 27.11438674999954,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.519347999988668,
+    "decode_ms": 25.493924999992146,
+    "register_ms": 25.177960000007715,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 2076998,
+    "pids": [
+      4205,
+      4209,
+      4204,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 112.508,
+    "to_dispatch_ms": 110.80166399999871,
+    "execution_ms": 129.2219780000014,
+    "visibility_ms": 6.043433999999877,
+    "download_ms": 35.741056,
+    "wall_ms": 281.808132,
+    "cpu_ms": 286.1530000000001,
+    "peak_mib": 156.828125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 71.007396,
+      "persist": 8.913196
+    },
+    "mean_tile_ms": {
+      "read": 0.8775372500022058,
+      "compute": 13.34595574999912,
+      "stage": 0.06716050000250107,
+      "reap": 0.1496194999999716,
+      "ack": 84.28278549999959
+    },
+    "launch_ms": 22.2789799999955,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 19.136461000002214,
+    "decode_ms": 22.718969999999672,
+    "register_ms": 35.48200199999485,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 2076998,
+    "pids": [
+      4204,
+      4210,
+      4209,
+      4205
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 113.751181,
+    "to_dispatch_ms": 112.9461869999941,
+    "execution_ms": 131.91659200000868,
+    "visibility_ms": 8.76855699999723,
+    "download_ms": 33.958235,
+    "wall_ms": 287.589571,
+    "cpu_ms": 293.41799999999995,
+    "peak_mib": 158.31640625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 69.661205,
+      "persist": 5.494627
+    },
+    "mean_tile_ms": {
+      "read": 0.585914249997586,
+      "compute": 13.785570250005549,
+      "stage": 0.07000749999861,
+      "reap": 0.10031674999845563,
+      "ack": 42.94847875000414
+    },
+    "launch_ms": 26.56402049999815,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 17.87776599999802,
+    "decode_ms": 23.279817000002367,
+    "register_ms": 20.673498999997264,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 2076998,
+    "pids": [
+      4210,
+      4205,
+      4204,
+      4209
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 92.845153,
+    "to_dispatch_ms": 90.85653399999137,
+    "execution_ms": 117.26453899999615,
+    "visibility_ms": 13.15898800001247,
+    "download_ms": 35.419807,
+    "wall_ms": 256.699868,
+    "cpu_ms": 266.33400000000006,
+    "peak_mib": 159.3515625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 69.032153,
+      "persist": 7.227906
+    },
+    "mean_tile_ms": {
+      "read": 0.673015749991464,
+      "compute": 11.876256000003195,
+      "stage": 0.15456525000627153,
+      "reap": 0.13583149999612942,
+      "ack": 80.14736400000038
+    },
+    "launch_ms": 15.442822000004526,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 21.16828799999837,
+    "decode_ms": 23.616333999996186,
+    "register_ms": 20.595960999997942,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 2076998,
+    "pids": [
+      4210,
+      4205,
+      4204,
+      4209
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 101.255063,
+    "to_dispatch_ms": 107.73918999999296,
+    "execution_ms": 149.17154399999708,
+    "visibility_ms": 28.689617000009946,
+    "download_ms": 36.082357,
+    "wall_ms": 321.682708,
+    "cpu_ms": 330.28599999999966,
+    "peak_mib": 159.3515625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 69.311847,
+      "persist": 6.596445
+    },
+    "mean_tile_ms": {
+      "read": 0.7817025000003923,
+      "compute": 16.931637249999767,
+      "stage": 0.08845800000199233,
+      "reap": 0.11630700000023353,
+      "ack": 43.59554824999941
+    },
+    "launch_ms": 34.069293249998736,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.037894000002552,
+    "decode_ms": 22.73221800000158,
+    "register_ms": 20.715688999999315,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 942073,
+    "pids": [
+      4204,
+      4209,
+      4205,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 100.903685,
+    "to_dispatch_ms": 98.75978199999372,
+    "execution_ms": 110.48525700000755,
+    "visibility_ms": 22.313348999998738,
+    "download_ms": 25.06659,
+    "wall_ms": 256.624978,
+    "cpu_ms": 239.75400000000047,
+    "peak_mib": 159.3515625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 59.284087,
+      "persist": 6.17678
+    },
+    "mean_tile_ms": {
+      "read": 0.7004624999972293,
+      "compute": 5.869283500007441,
+      "stage": 0.10253474999262835,
+      "reap": 0.15786500000103842,
+      "ack": 69.71447149999949
+    },
+    "launch_ms": 26.77470025000366,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.178210000002082,
+    "decode_ms": 23.064245000000483,
+    "register_ms": 9.650938999996583,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 942073,
+    "pids": [
+      4205,
+      4210,
+      4209,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 82.96346,
+    "to_dispatch_ms": 81.41368800000055,
+    "execution_ms": 98.04972199999611,
+    "visibility_ms": 33.216956000003336,
+    "download_ms": 23.147711,
+    "wall_ms": 235.828077,
+    "cpu_ms": 224.17599999999993,
+    "peak_mib": 159.42578125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 59.259241,
+      "persist": 6.835545
+    },
+    "mean_tile_ms": {
+      "read": 0.6487075000004552,
+      "compute": 4.545044250000501,
+      "stage": 0.06281475000287173,
+      "reap": 0.15175949999684235,
+      "ack": 69.50843900000109
+    },
+    "launch_ms": 18.690253000000666,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.021930000003294,
+    "decode_ms": 23.389348000009136,
+    "register_ms": 14.849397000006093,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 942073,
+    "pids": [
+      4209,
+      4210,
+      4205,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 88.221907,
+    "to_dispatch_ms": 86.74237200000789,
+    "execution_ms": 94.28432299999986,
+    "visibility_ms": 1.9310509999922374,
+    "download_ms": 21.677466,
+    "wall_ms": 204.635212,
+    "cpu_ms": 211.46699999999984,
+    "peak_mib": 159.58203125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 58.572046,
+      "persist": 5.910548
+    },
+    "mean_tile_ms": {
+      "read": 0.6157127500009665,
+      "compute": 4.705117249995965,
+      "stage": 0.048836750003829366,
+      "reap": 0.08946225000181585,
+      "ack": 67.63367424999888
+    },
+    "launch_ms": 16.86366049999924,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 1024,
+    "h": 1024,
+    "sha256": "e9389f92fa6552223ee43323166d56e84e8e6b487db57b1d5c27036eff5e7389",
+    "admit_ms": 18.2948730000021,
+    "decode_ms": 22.681988000002207,
+    "register_ms": 27.527218000003018,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 942073,
+    "pids": [
+      4205,
+      4209,
+      4210,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 512,
+    "tiles": 4,
+    "upload_ms": 102.945614,
+    "to_dispatch_ms": 103.69908800000849,
+    "execution_ms": 123.30050800000026,
+    "visibility_ms": 12.51005499999124,
+    "download_ms": 28.721463,
+    "wall_ms": 268.231114,
+    "cpu_ms": 252.99799999999982,
+    "peak_mib": 159.58203125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 59.046833,
+      "persist": 4.986572
+    },
+    "mean_tile_ms": {
+      "read": 0.6789499999977124,
+      "compute": 6.600578000005044,
+      "stage": 0.10239899999578483,
+      "reap": 0.14744300000165822,
+      "ack": 40.56317900000067
+    },
+    "launch_ms": 31.97413074999713,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 60.94725600000572,
+    "decode_ms": 99.81303200000013,
+    "register_ms": 18.071324999993976,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 2,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 7362423,
+    "pids": [
+      4205,
+      4210,
+      4209,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 243.078872,
+    "to_dispatch_ms": 241.539878999989,
+    "execution_ms": 402.7095740000077,
+    "visibility_ms": 4.98195400000327,
+    "download_ms": 98.873169,
+    "wall_ms": 748.104576,
+    "cpu_ms": 935.3249999999997,
+    "peak_mib": 219.9609375,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 261.640877,
+      "persist": 29.66749
+    },
+    "mean_tile_ms": {
+      "read": 3.8225997499976074,
+      "compute": 63.03162474999772,
+      "stage": 0.1424532500022906,
+      "reap": 0.13102900000012596,
+      "ack": 157.33387724999557
+    },
+    "launch_ms": 21.407899500005442,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 49.150138000001675,
+    "decode_ms": 91.37716799999396,
+    "register_ms": 14.923088000003304,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 7362423,
+    "pids": [
+      4204,
+      4205,
+      4210,
+      4209
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 230.239474,
+    "to_dispatch_ms": 227.41588000000047,
+    "execution_ms": 351.06038100000296,
+    "visibility_ms": 4.958974999996599,
+    "download_ms": 91.52802,
+    "wall_ms": 674.963256,
+    "cpu_ms": 830.2050000000003,
+    "peak_mib": 227.0859375,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 249.079286,
+      "persist": 13.451319
+    },
+    "mean_tile_ms": {
+      "read": 2.772694999992382,
+      "compute": 51.5496695000038,
+      "stage": 0.15427674999591545,
+      "reap": 0.1040419999990263,
+      "ack": 140.35767100000157
+    },
+    "launch_ms": 18.599075250003807,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 59.016276999997785,
+    "decode_ms": 97.43423500000858,
+    "register_ms": 16.542280000010123,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 3,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 7362423,
+    "pids": [
+      4209,
+      4205,
+      4210,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 249.661379,
+    "to_dispatch_ms": 246.21767400001409,
+    "execution_ms": 348.0890919999947,
+    "visibility_ms": 5.5161379999912015,
+    "download_ms": 91.109204,
+    "wall_ms": 690.932108,
+    "cpu_ms": 828.1280000000004,
+    "peak_mib": 250.41015625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 245.790728,
+      "persist": 12.017364
+    },
+    "mean_tile_ms": {
+      "read": 2.0324007500021253,
+      "compute": 50.47463725000125,
+      "stage": 0.11451999999917462,
+      "reap": 0.2145860000018729,
+      "ack": 76.8807504999968
+    },
+    "launch_ms": 14.312283499999467,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "gaussian",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 50.46631099999388,
+    "decode_ms": 117.52305800000329,
+    "register_ms": 17.93052400000761,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 2,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 7362423,
+    "pids": [
+      4210,
+      4205,
+      4209,
+      4204
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 256.564023,
+    "to_dispatch_ms": 253.1027380000014,
+    "execution_ms": 366.28407300000254,
+    "visibility_ms": 21.51858499999605,
+    "download_ms": 94.384748,
+    "wall_ms": 735.290144,
+    "cpu_ms": 825.9800000000004,
+    "peak_mib": 250.41015625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 254.019467,
+      "persist": 12.177906
+    },
+    "mean_tile_ms": {
+      "read": 2.3664124999959313,
+      "compute": 52.25306274999821,
+      "stage": 0.11621350000132225,
+      "reap": 0.12507499999628635,
+      "ack": 78.47045250000156
+    },
+    "launch_ms": 21.434509250007977,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 51.810438000003955,
+    "decode_ms": 95.84811900001,
+    "register_ms": 11.371206999996275,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 3197961,
+    "pids": [
+      4204,
+      4209,
+      4210,
+      4205
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 230.008151,
+    "to_dispatch_ms": 225.71472899999935,
+    "execution_ms": 280.7493519999989,
+    "visibility_ms": 15.313220000001706,
+    "download_ms": 48.688662,
+    "wall_ms": 570.465963,
+    "cpu_ms": 620.0050000000008,
+    "peak_mib": 250.41015625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 212.651557,
+      "persist": 17.874577
+    },
+    "mean_tile_ms": {
+      "read": 1.8537914999978966,
+      "compute": 18.946816750001744,
+      "stage": 0.11478449999776785,
+      "reap": 0.12051025000255322,
+      "ack": 233.9252039999992
+    },
+    "launch_ms": 19.79720725000152,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 0
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 48.75171799999123,
+    "decode_ms": 99.01959100000113,
+    "register_ms": 12.346082999997066,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 3197961,
+    "pids": [
+      4209,
+      4204,
+      4205,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 234.799609,
+    "to_dispatch_ms": 231.47228099999484,
+    "execution_ms": 354.47206800000276,
+    "visibility_ms": 7.84092000000237,
+    "download_ms": 52.20382,
+    "wall_ms": 645.989089,
+    "cpu_ms": 657.7529999999996,
+    "peak_mib": 250.41015625,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 209.253488,
+      "persist": 54.31722
+    },
+    "mean_tile_ms": {
+      "read": 2.8998837499930232,
+      "compute": 28.919616749997658,
+      "stage": 0.1132080000024871,
+      "reap": 0.16300200000114273,
+      "ack": 139.46976449999784
+    },
+    "launch_ms": 33.16824300000735,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 1
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 49.23819199999002,
+    "decode_ms": 94.27564799999288,
+    "register_ms": 10.379116999999383,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 3,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 3197961,
+    "pids": [
+      4205,
+      4204,
+      4209,
+      4210
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 223.3621,
+    "to_dispatch_ms": 220.45542500000738,
+    "execution_ms": 280.1233249999932,
+    "visibility_ms": 21.374859999999444,
+    "download_ms": 46.879933,
+    "wall_ms": 568.833543,
+    "cpu_ms": 644.4539999999996,
+    "peak_mib": 250.5078125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 210.671206,
+      "persist": 7.120907
+    },
+    "mean_tile_ms": {
+      "read": 2.7277467499952763,
+      "compute": 21.045908499996585,
+      "stage": 0.12960525000744383,
+      "reap": 0.15816199999608216,
+      "ack": 69.55523050000193
+    },
+    "launch_ms": 16.236745499998506,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 2
+  },
+  {
+    "op": "sobel",
+    "w": 2048,
+    "h": 2048,
+    "sha256": "63c4f9b2e50b9229ef4315dfa19093b458da84618de5930fc22ec5ed10666c6e",
+    "admit_ms": 54.41634199999612,
+    "decode_ms": 93.7792069999972,
+    "register_ms": 14.943729999998823,
+    "cuda_tiles": 0,
+    "cpu_fallback": 0,
+    "decision": {
+      "backend": "cpu",
+      "compute": "resident",
+      "goal": "balanced",
+      "mode": "grid",
+      "planned_slots": 4,
+      "tiles": 4
+    },
+    "shared_tiles": 4,
+    "batched_tiles": 4,
+    "overlapped": false,
+    "grid": [
+      2,
+      2
+    ],
+    "peak_concurrent": 4,
+    "png_bytes": 3197961,
+    "pids": [
+      4204,
+      4210,
+      4205,
+      4209
+    ],
+    "mask": "0,2,4,6",
+    "side": 1024,
+    "tiles": 4,
+    "upload_ms": 231.159235,
+    "to_dispatch_ms": 229.14587100000062,
+    "execution_ms": 338.18214499999885,
+    "visibility_ms": 11.46719700000051,
+    "download_ms": 62.822832,
+    "wall_ms": 641.618045,
+    "cpu_ms": 664.0010000000008,
+    "peak_mib": 250.5078125,
+    "workers_used": 4,
+    "final_ms": {
+      "assemble": 210.461006,
+      "persist": 65.684813
+    },
+    "mean_tile_ms": {
+      "read": 3.427150999999867,
+      "compute": 20.86250624999957,
+      "stage": 0.12046399999962887,
+      "reap": 0.16313200000149664,
+      "ack": 147.27863024999897
+    },
+    "launch_ms": 21.426042499999312,
+    "wrong_pixels": 0,
+    "mode": "cpu4",
+    "rep": 3
+  }
+]

@@ -37,6 +37,7 @@ extern void (*fp_setupChildProcess)( void);
 #include "renderhost.h"
 #ifdef LINUX
 #include "../image_lab/tile_store.h"
+#include "image_resident.h"
 #endif
 #include "parserhost.h"
 
@@ -216,6 +217,26 @@ void TaskProcess::launchCommand()
 
 	m_commands_launched++;
 	m_command_launch_time = time(NULL);
+#ifdef LINUX
+	m_resident = !m_doing_post && std::getenv("TILEFLOW_RESIDENT")
+		&& m_taskexec->getServiceType() == "image_tile";
+	if (m_resident) {
+		const auto &env = m_taskexec->getEnv();
+		auto field = [&](const std::string &key, const std::string &fallback) {
+			auto it = env.find(key);
+			return it == env.end() ? fallback : it->second;
+		};
+		std::string backend = field("IMAGE_LAB_BACKEND", "cpu");
+		// CUDA reuse is opt-in. CPU-only deployments do not load the CUDA driver.
+		if ((backend=="cpu" || std::getenv("TILEFLOW_GPU_POOL_MIB")) && field("IMAGE_COMPUTE","resident") == "resident") {
+			m_pid = image_lab::resident().start(field("IMAGE_JOB_KEY","-") + " " +
+				std::to_string(m_taskexec->getTaskNum()) + " " + field("IMAGE_ATTEMPT","0")
+				+ " " + field("IMAGE_DEMO_DELAY_MS","0") + " " + backend);
+			if (m_pid > 0) return;
+		}
+		m_resident = false;
+	}
+#endif
 
 	#ifdef WINNT
 	DWORD priority = NORMAL_PRIORITY_CLASS;
@@ -343,6 +364,7 @@ TaskProcess::~TaskProcess()
 
 void TaskProcess::closeHandles()
 {
+	if (m_resident) return;
 	if( m_commands_launched < 1 )
 		return;
 
@@ -423,7 +445,11 @@ void TaskProcess::refresh()
 	}
 #else
 
-	pid = waitpid( m_pid, &status, WNOHANG);
+#ifdef LINUX
+	if (m_resident) pid = image_lab::resident().poll(status);
+	else
+#endif
+		pid = waitpid( m_pid, &status, WNOHANG);
 #endif
 
 	if( pid == 0 )
@@ -484,6 +510,7 @@ void TaskProcess::close()
 
 void TaskProcess::readProcess( const std::string & i_mode)
 {
+	if (m_resident) return;
 	AF_DEBUG << this;
 
 	if( m_render->noOutputRedirection()) return;
@@ -777,7 +804,8 @@ void TaskProcess::stop()
 
 	// Trying to terminate() first, and only if no response after some time, then perform kill()
 #ifdef UNIX
-	killpg( getpgid( m_pid), SIGTERM);
+	if (m_resident) kill(m_pid, SIGTERM);
+	else killpg( getpgid( m_pid), SIGTERM);
 #else
 	CloseHandle( m_hjob );
 #endif
@@ -793,7 +821,8 @@ void TaskProcess::killProcess()
 		AF_WARN << "KILLING NOT TERMINATED TASK.";
 
 #ifdef UNIX
-	killpg( getpgid( m_pid), SIGKILL);
+	if (m_resident) kill(m_pid, SIGKILL);
+	else killpg( getpgid( m_pid), SIGKILL);
 #else
 	CloseHandle( m_hjob );
 #endif

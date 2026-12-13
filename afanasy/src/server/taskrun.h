@@ -2,6 +2,10 @@
 
 #include "../libafanasy/name_af.h"
 #include "../libafanasy/taskexec.h"
+#ifdef LINUX
+#include "../image_lab/shared_output.h"
+#include <future>
+#endif
 
 class Block;
 class RenderAf;
@@ -72,6 +76,12 @@ protected:
 	int64_t * m_running_capacity_counter;
 
 private:
+#ifdef LINUX
+   image_lab::output::Inbox inbox;
+   std::future<void> pending;
+   std::string outputKey;
+#endif
+   void releaseRender(RenderContainer*, MonitorContainer*);
 	int32_t * m_running_tasks_counter;
 
    uint32_t m_stopTime;         ///< Time, when running task was asked to stop.

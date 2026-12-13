@@ -1,6 +1,8 @@
 #include "tile_store.h"
 #include "append_record.h"
 #include "inode_fs.h"
+#include "png_output.h"
+#include "shared_output.h"
 #include <png.h>
 
 #include <algorithm>
@@ -48,9 +50,22 @@ static Tile describe(const Bytes &manifest, int tile) {
     unsigned side = 0;
     std::istringstream in(std::string(manifest.begin(),manifest.end()));
     check(bool(in >> t.width >> t.height >> side >> t.operation), "invalid manifest");
-    check(t.width && t.height && t.width <= 65535 && t.height <= 65535 && side && side <= 1024, "invalid dimensions");
+    check(t.width && t.height && t.width <= 65535 && t.height <= 65535 && side && side <= 4096, "invalid dimensions");
     check(validOperation(t.operation), "invalid operation");
     unsigned cols = (t.width + side - 1) / side;
+    t.cols=cols;
+    t.rows=(t.height+side-1)/side;
+    std::string priority;
+    if (in>>priority>>t.cols>>t.rows) {
+        check(t.cols && t.rows && t.cols<=t.width && t.rows<=t.height &&
+              uint64_t(t.cols)*t.rows<=4096 && tile>=0 && unsigned(tile)<t.cols*t.rows,"invalid grid");
+        auto x=tile%t.cols,y=tile/t.cols;
+        t.x=x*t.width/t.cols; t.y=y*t.height/t.rows;
+        t.w=(x+1)*t.width/t.cols-t.x; t.h=(y+1)*t.height/t.rows-t.y;
+        return t;
+    }
+    t.cols=cols;
+    t.rows=(t.height+side-1)/side;
     check(tile >= 0 && unsigned(tile) / cols < (t.height + side - 1) / side, "tile outside image");
     t.x = (unsigned(tile) % cols) * side;
     t.y = (unsigned(tile) / cols) * side;
@@ -114,26 +129,123 @@ void stage(const std::string &dir, int tile, int attempt, const Bytes &rgb) {
     disk.save();
 }
 
+static Bytes encodeCanvas(const Tile &first,const Bytes &canvas,uint32_t freeBlocks);
 static Bytes assemble(Disk &disk,const std::string &base,const Bytes &manifest,unsigned count) {
     Tile first=describe(manifest,0);
-    Bytes canvas(size_t(first.width)*first.height*3);
+    const bool baseline = std::getenv("TILEFLOW_PROFILE") && std::getenv("TILEFLOW_REFERENCE_PNG");
+    const bool single = !baseline && count == 1 && first.width == first.w && first.height == first.h;
+    Bytes canvas(single ? 0 : size_t(first.width)*first.height*3);
     for (unsigned i=0;i<count;++i) {
         Tile t=describe(manifest,i);
         Bytes rgb=disk.read(prefix(base,i)+".rgb");
         check(rgb.size()==t.bytes(),"incorrect committed tile length");
+        if (single) {
+            canvas.swap(rgb);
+            break;
+        }
         for (unsigned row=0;row<t.h;++row) {
             size_t dst=(size_t(t.y+row)*t.width+t.x)*3;
             std::copy_n(rgb.data()+size_t(row)*t.w*3,t.w*3,canvas.data()+dst);
         }
     }
+    return encodeCanvas(first,canvas,disk.freeBlocks());
+}
+static Bytes encodeCanvas(const Tile &first,const Bytes &canvas,uint32_t freeBlocks) {
+    const bool baseline = std::getenv("TILEFLOW_PROFILE") && std::getenv("TILEFLOW_REFERENCE_PNG");
     png_image img{};
     img.version=PNG_IMAGE_VERSION; img.width=first.width; img.height=first.height; img.format=PNG_FORMAT_RGB;
-    size_t length=0;
-    check(png_image_write_to_memory(&img,nullptr,&length,0,canvas.data(),0,nullptr)!=0,"PNG sizing failed");
+    // A size query encodes the whole image. Use libpng's documented bound instead.
+    size_t length=PNG_IMAGE_PNG_SIZE_MAX(img);
+    if (baseline) {
+        length = 0;
+        check(png_image_write_to_memory(&img,nullptr,&length,0,canvas.data(),0,nullptr)!=0,"PNG sizing failed");
+    }
     Bytes png(length);
+    const char *setting = std::getenv("TILEFLOW_PNG");
+    const std::string mode = setting ? setting : "compact";
+    if (!baseline && mode!="compact" && length<=uint64_t(freeBlocks)*4092) {
+        if (mode=="store" || (mode=="auto" && noisy(canvas))) {
+            PngBuffer out{png.data(),length,0};
+            if (encodeStored(img,canvas,out)) {
+                png.resize(out.used);
+                return png;
+            }
+        }
+        img.flags |= PNG_IMAGE_FLAG_FAST;
+    }
     check(png_image_write_to_memory(&img,png.data(),&length,0,canvas.data(),0,nullptr)!=0,"PNG encoding failed");
     png.resize(length);
     return png;
+}
+
+// The writer is the only publisher. No running worker maps a previously
+// committed tile. Recheck the reservation after encoding outside the disk lock.
+void commitGroup(const std::string &dir,const std::vector<PendingTile> &group) {
+    const auto base=imageDir(dir);
+    Bytes manifest, canvas, png;
+    Tile first{};
+    uint32_t freeBlocks=0;
+    uint64_t start=0,assembled=0;
+    auto validate=[&](Disk &disk) {
+        const auto attempts=attemptTable(disk,base);
+        for (const auto &item:group) {
+            check(item.attempt>0 && attemptAt(attempts,item.tile)==item.attempt,
+                  "stale shared output");
+            check(!disk.exists(prefix(base,item.tile)+".rgb"),"tile already published");
+            check(item.pixels && item.pixels->size==describe(manifest,item.tile).bytes(),
+                  "shared output extent mismatch");
+        }
+    };
+    {
+        Disk snapshot;
+        start=snapshot.metricTimeNs();
+        manifest=snapshot.read(base+"/manifest");
+        first=describe(manifest,0);
+        validate(snapshot);
+        const auto total=first.cols*first.rows;
+        std::vector<const unsigned char *> blocks(total,nullptr);
+        freeBlocks=snapshot.freeBlocks();
+        for (const auto &item:group) {
+            check(!blocks[item.tile],"duplicate result in batch");
+            blocks[item.tile]=item.pixels->data;
+            auto need=(item.pixels->size+4091)/4092;
+            freeBlocks=freeBlocks>need?freeBlocks-need:0;
+        }
+        bool last=true;
+        for(unsigned i=0;i<total;++i)
+            if(!blocks[i] && !snapshot.exists(prefix(base,i)+".rgb")) { last=false; break; }
+        if(last) {
+            canvas.resize(size_t(first.width)*first.height*3);
+            for(unsigned i=0;i<total;++i) {
+                Tile t=describe(manifest,i);
+                Bytes saved;
+                const auto *src=blocks[i];
+                if(!src) {
+                    saved=snapshot.read(prefix(base,i)+".rgb");
+                    check(saved.size()==t.bytes(),"corrupt saved tile");
+                    src=saved.data();
+                }
+                for(unsigned y=0;y<t.h;y++)
+                    std::memcpy(canvas.data()+3*(size_t(t.y+y)*t.width+t.x),
+                                src+3*size_t(y)*t.w,3*t.w);
+            }
+        }
+    }
+    if(!canvas.empty()) {
+        crashCheckpoint("before-stitch");
+        png=encodeCanvas(first,canvas,freeBlocks);
+    }
+    Disk disk(true);
+    assembled=disk.metricTimeNs();
+    check(disk.read(base+"/manifest")==manifest,"manifest changed");
+    validate(disk);
+    for(const auto &item:group)
+        disk.putBuffer(prefix(base,item.tile)+".rgb",item.pixels->data,item.pixels->size);
+    if(!png.empty()) disk.put(base+"/result.png",png);
+    crashCheckpoint("before-publish");
+    disk.save();
+    if(!png.empty()) disk.recordFinalImage(base,start,assembled);
+    crashCheckpoint("after-publish");
 }
 
 static void publishImage(Disk &disk, const std::string &base, const Bytes &manifest,
@@ -179,7 +291,7 @@ void migrateCompleted(const std::string &key) {
         auto name="original."+suffix;
         if (access((legacy+"/"+name).c_str(),F_OK)==0) disk.put(base+"/"+name,load(name));
     }
-    unsigned count=((first.width+first.w-1)/first.w)*((first.height+first.h-1)/first.h);
+    unsigned count=first.cols*first.rows;
     for (unsigned i=0;i<count;++i) {
         auto name="tile-"+std::to_string(i)+".rgb";
         auto rgb=load(name);
@@ -191,7 +303,7 @@ void migrateCompleted(const std::string &key) {
 
 static unsigned countTiles(const Bytes &manifest) {
     auto t=describe(manifest,0);
-    return ((t.width+t.w-1)/t.w)*((t.height+t.h-1)/t.h);
+    return t.cols*t.rows;
 }
 
 void crashCheckpoint(const char *point) {
@@ -199,6 +311,7 @@ void crashCheckpoint(const char *point) {
     if (!selected || std::strcmp(selected,point)!=0) return;
     const char *marker=std::getenv("IMAGE_LAB_TEST_CRASH_MARKER");
     check(marker && *marker,"missing crash test marker");
+    if (access(marker,F_OK)==0) return; // Fire only once across supervised restarts.
     File markerFile(open(marker,O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC,0600));
     raise(SIGSTOP); // The integration test verifies the state then kills afserver.
 }
@@ -247,7 +360,7 @@ void commit(const std::string &dir, int tile, int attempt) {
     check(disk.size(staged)==t.bytes(),"partial staged tile");
     disk.rename(staged,final);
     auto first=describe(manifest,0);
-    unsigned total=((first.width+first.w-1)/first.w)*((first.height+first.h-1)/first.h);
+    unsigned total=first.cols*first.rows;
     auto names=disk.list(base);
     size_t committed=std::count_if(names.begin(),names.end(),[](const std::string &n) {
         return n.compare(0,5,"tile-")==0 && n.size()>4 && n.compare(n.size()-4,4,".rgb")==0;
@@ -258,7 +371,7 @@ void commit(const std::string &dir, int tile, int attempt) {
     crashCheckpoint("before-stitch");
     publishImage(disk,base,manifest,total,tile,attempt);
 }
-void event(const std::string &dir, int tile, int attempt, const std::string &state, int pid, uint64_t dispatchSequence, const std::string &worker) {
+void event(const std::string &dir, int tile, int attempt, const std::string &state, int pid, uint64_t dispatchSequence, const std::string &worker, const std::string &decision) {
     auto now = std::chrono::system_clock::now().time_since_epoch();
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
     std::ostringstream line;
@@ -268,14 +381,26 @@ void event(const std::string &dir, int tile, int attempt, const std::string &sta
         for (char ch : worker)
             line << (ch == '\t' || ch == '\n' || ch == '\r' ? ' ' : ch);
     }
+    if (!decision.empty()) line << '\t' << decision;
     line << '\n';
     auto record = line.str();
     File log(open((dir+"/events.tsv").c_str(), O_WRONLY | O_CREAT | O_APPEND, 0600));
     if (!appendRecord(log.fd,record.data(),record.size()))
         throw std::system_error(errno, std::generic_category(), "append event log");
+    // Wall time is for the UI. WSL time corrections must not distort benchmarks.
+    if (std::getenv("TILEFLOW_PROFILE") || std::getenv("TILEFLOW_ONLINE")) {
+        const auto stamp = std::chrono::steady_clock::now().time_since_epoch();
+        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(stamp).count();
+        auto sample = std::to_string(ns) + record.substr(record.find('\t'));
+        int trace=open((dir+"/profile.tsv").c_str(), O_WRONLY | O_CREAT | O_APPEND, 0600);
+        const bool ok=trace>=0 && appendRecord(trace,sample.data(),sample.size());
+        if (trace>=0) close(trace);
+        if (!ok && std::getenv("TILEFLOW_PROFILE"))
+            throw std::runtime_error("append profile log");
+    }
 }
-void observe(const std::string &key, int tile, int attempt, const std::string &state, uint64_t sequence, int pid, const std::string &worker) {
-    try { event(jobDirectory(key),tile,attempt,state,pid,sequence,worker); }
+void observe(const std::string &key, int tile, int attempt, const std::string &state, uint64_t sequence, int pid, const std::string &worker, const std::string &decision) {
+    try { event(jobDirectory(key),tile,attempt,state,pid,sequence,worker,decision); }
     catch (const std::exception &e) { std::cerr << "image event: " << e.what() << '\n'; }
 }
 }

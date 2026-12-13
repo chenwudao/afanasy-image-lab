@@ -1,3 +1,4 @@
+#include "image_schedule.h"
 /* ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''' *\
  *        .NN.        _____ _____ _____  _    _                 This file is part of CGRU
  *        hMMh       / ____/ ____|  __ \| |  | |       - The Free And Open Source CG Tools Pack.
@@ -86,8 +87,8 @@ int main(int argc, char *argv[])
 	if( ENV.isHelpMode()) return 0;
 	if (const char *policy = std::getenv("IMAGE_LAB_SCHEDULER")) {
 		const std::string value(policy);
-		if (value != "priority" && value != "fifo" && value != "weighted") {
-			AF_ERR << "IMAGE_LAB_SCHEDULER must be priority, fifo or weighted";
+		if (!image_schedule::valid(value)) {
+			AF_ERR << "IMAGE_LAB_SCHEDULER must be priority, fifo, weighted, sjf, fair, aging or adaptive";
 			return 1;
 		}
 	}
