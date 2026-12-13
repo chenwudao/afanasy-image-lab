@@ -36,6 +36,7 @@ RANGES = {
     "decode": (8, 1048576),
     "cacheBlocks": (0, 262144),
     "maxActive": (1, 4096),
+    "ownerActive": (0, 4096),
     "uploadQuota": (0, 1048576),
     "aging": (1, 2147483647),
     "gpuPool": (0, 1024),
@@ -166,6 +167,7 @@ def boot(args, store, hardware):
         IMAGE_LAB_BACKEND=m.get("backend", "cpu"),
         IMAGE_LAB_CACHE_BLOCKS=str(m.get("cacheBlocks", 64)),
         IMAGE_LAB_MAX_ACTIVE=str(m.get("maxActive", 32)),
+        IMAGE_LAB_OWNER_ACTIVE=str(m.get("ownerActive", 0)),
         IMAGE_LAB_USER_UPLOAD_BYTES=str(m.get("uploadQuota", 0) * MIB),
         TILEFLOW_WORKER_AS_MIB=str(m.get("virtual", 0)),
     )

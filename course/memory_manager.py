@@ -221,6 +221,7 @@ def memory_sample(pids):
                 major=int(fields[9]) + int(fields[10]),
                 processes=1,
             )
+            totals.update(open_fds=sum(1 for _ in (proc / "fd").iterdir()))
             for thread in (proc / "task").iterdir():
                 for child in (thread / "children").read_text().split():
                     if (Path("/proc") / child / "comm").read_text().strip() in (
@@ -249,6 +250,7 @@ class Monitor:
         self.offset = path.stat().st_size if path.exists() else 0
         self.io = Counter()
         self.history = []
+        self.fd_peak = 0
         self.target = cap
         self.shrink_count = 0
         if automatic:
@@ -278,6 +280,10 @@ class Monitor:
                             accesses=int(cells[9]),
                             hits=int(cells[10]),
                             preads=int(cells[11]),
+                            metadata_preads=int(cells[12]),
+                            reads=int(cells[2] == b"read"),
+                            writes=int(cells[2] == b"write"),
+                            persist_ns=int(cells[7]),
                             lock_wait_ns=int(cells[3]) if cells[2] == b"write" else 0,
                         )
                     except ValueError:
@@ -320,7 +326,9 @@ class Monitor:
         if self.limit and mem.get("pss", 0) > self.limit:
             atomic_text(self.root / "trim-pool", "1")
         self.history = (self.history + [mem.get("pss", 0)])[-60:]
+        self.fd_peak = max(self.fd_peak, mem.get("open_fds", 0))
         mem.update(
+            fd_peak=self.fd_peak,
             samples=self.history,
             peak=max(self.history),
             time_ms=int(time.time() * 1000),

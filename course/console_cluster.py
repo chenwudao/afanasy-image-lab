@@ -151,6 +151,7 @@ def main():
         gpuPool=args.gpu_pool_mib,
         cacheBlocks=int(os.getenv("IMAGE_LAB_CACHE_BLOCKS", "64")),
         maxActive=int(os.getenv("IMAGE_LAB_MAX_ACTIVE", "32")),
+        ownerActive=int(os.getenv("IMAGE_LAB_OWNER_ACTIVE", "0")),
         uploadQuota=int(os.getenv("IMAGE_LAB_USER_UPLOAD_BYTES", "0")) // MIB,
         workers=args.workers,
         cpu=sizing["visible_cores"],

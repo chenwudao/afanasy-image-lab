@@ -9,10 +9,11 @@
 <script defer src="/assets/memory.js"></script>
 <script defer src="/assets/performance.js"></script>
 <link rel="stylesheet" href="/assets/control_panel.css">
-<script defer src="/assets/control_panel.js"></script></head>
+<script defer src="/assets/control_panel.js"></script><link rel="stylesheet" href="/assets/studio.css">
+<script defer src="/assets/replay.js"></script></head>
 <body data-view="workbench"><header class="mast"><div class="mast-inner">
 <div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>TileFlow <b>图块工坊</b></span></div>
-<nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">实验工作台</button><button id="memoryNav" type="button" hidden>内存与资源</button><button id="reportNav" type="button" hidden>验收详情</button><button id="storageNav" type="button">文件系统</button><button id="settingsNav" type="button">设置</button></nav>
+<nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">图像处理</button><button id="archiveNav" type="button">作业记录</button><button id="memoryNav" type="button" hidden>内存与资源</button><button id="reportNav" type="button" hidden>实验中心</button><button id="storageNav" type="button">文件系统</button><button id="settingsNav" type="button">设置</button></nav>
 <span id="projectionLabel" hidden>投影视图</span><span id="identity"></span><button id="logout" hidden>退出登录</button>
 </div></header>
 <main><form id="login"><h1>登录工作台</h1><dl id="demoCredentials" hidden></dl><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
@@ -21,9 +22,9 @@
 <p id="notice" role="status"></p>
 <div id="console" hidden>
 <div id="workbenchHead" class="page-head">
-<div class="overview"><h1>作业概览</h1>
-<dl class="metrics" aria-label="常规作业统计"><div><dt>常规作业</dt><dd id="jobCount">—</dd></div><div><dt>运行中</dt><dd id="activeCount">—</dd></div><div><dt>已完成</dt><dd id="completeCount">—</dd></div></dl></div>
-<div id="demoActions" hidden><button id="manualDemo" type="button" hidden><img id="demoSample" alt="">启动样图演示</button></div>
+<div class="overview"><h1 id="workspaceTitle">图像处理</h1>
+<dl class="metrics" aria-label="常规作业统计"><div><dt>作业数</dt><dd id="jobCount">—</dd></div><div><dt>运行中</dt><dd id="activeCount">—</dd></div><div><dt>已完成</dt><dd id="completeCount">—</dd></div></dl></div>
+<div id="demoActions" hidden><button type="button" id="goLabs">实验回放与系统自测 <span aria-hidden="true">↗</span></button></div>
 </div>
 <section id="settingsPanel" class="control-page" hidden aria-labelledby="settingsTitle">
 <div class="page-head"><h1 tabindex="-1" id="settingsTitle">资源设置</h1><span class="muted" id="settingsScope"></span></div>
@@ -130,11 +131,37 @@
 <p>次缺页可在内存中解决，主缺页需要 I/O。此处为采样进程及已回收子进程的计数，进程退出会改变统计范围。</p></details></section>
 </div></section>
 <section id="presetPanel" aria-labelledby="reportHeading" hidden>
-<div class="page-head"><h1 id="reportHeading" tabindex="-1">验收详情</h1><button id="returnWorkbench" type="button">返回工作台</button></div>
-<div class="report-layout">
-<div class="catalog"><h2>测试项目</h2><p class="muted">每次运行使用独立集群和磁盘镜像。</p><div id="presetCards" class="preset-grid"></div></div>
+<div class="page-head"><div><h1 id="reportHeading" tabindex="-1">实验中心</h1>
+<p class="muted">回放已保存的实验，或在独立环境中验证本机表现。</p></div><button id="returnWorkbench" type="button">返回工作台</button></div>
+<nav class="lab-tabs" aria-label="实验类型"><button id="browseLab" aria-pressed="true">实验回放</button><button id="runLab" aria-pressed="false">系统自测与记录</button></nav>
+<div id="library">
+<div class="library-tools">
+<label>评价维度<select id="dimension"><option value="">所有维度</option></select></label>
+<label>核心实验<select id="studyGroup"><option value="">全部实验组</option></select></label>
+<label class="check-users"><input id="multi" type="checkbox">仅多用户</label>
+<label>查找实验<input type="search" id="searchLab" placeholder="名称、算子或文件名"></label>
+</div>
+<div class="lab-grid">
+<div class="lab-list"><h2>案例库 <span id="caseCount"></span></h2><nav id="caseList" aria-label="选择实验"></nav></div>
+<section class="viewer" aria-label="实验回放">
+<p id="replayMessage" role="status">正在读取归档…</p>
+<div id="player" hidden>
+<div class="heading"><span id="replayGroup"></span><button id="retryCase" type="button">去本机自测</button></div>
+<h2 id="caseTitle" tabindex="-1"></h2><p id="caseQuestion"></p>
+<div class="track-head"><label>记录组<select id="track"></select></label><button type="button" id="detailTrack" hidden>逐次测量</button><span id="frameNo"></span></div>
+<div class="transport"><button type="button" id="play">播放</button><button type="button" id="prev">上一步</button><input id="seek" type="range" aria-label="定位记录" min="0" value="0"><button type="button" id="next">下一步</button></div>
+<div id="frameMetrics"></div>
+<section id="waitChart" aria-label="首派等待对照" hidden></section>
+<div class="frame-table" tabindex="0"><table aria-label="回放数据"><thead id="frameHead"></thead><tbody id="frameBody"></tbody></table></div>
+<details id="detailFrame"><summary>当前记录的完整数据</summary><pre id="frameRaw"></pre></details>
+<div id="labSources"></div>
+</div></section></div></div>
+<div class="report-layout" id="liveLab" hidden>
+<div class="catalog"><h2>选择自测项目</h2><p class="muted">运行会启动独立进程和磁盘镜像，使用本机 CPU 和存储。一次运行一项。</p><div id="presetCards" class="preset-grid"></div>
+<section class="manual-lab"><h3>在主集群手动演示</h3><p class="muted">提交带观察延时的常规样图，回到图像处理页后，可选中忙碌进程并观察恢复。</p>
+<button id="manualDemo" type="button" hidden><img id="demoSample" alt="">启动样图演示</button></section></div>
 <div class="record-sheet">
-<div id="reportEmpty"><h2>暂无验收记录</h2><p>运行一项测试后，可查看校验结果和日志。</p></div>
+<div id="reportEmpty"><h2>还没有本机测试记录</h2><p>选择一项测试，展开步骤与判定，点击运行后在这里查看结果。</p></div>
 <section id="presetResult" hidden aria-labelledby="presetResultTitle">
 <div class="result-tools"><label>测试记录<select id="presetHistory" aria-label="测试记录"></select></label></div>
 <div class="heading report-title"><h2 id="presetResultTitle">测试结果</h2><span id="presetStatus" role="status"></span></div>
@@ -168,14 +195,19 @@
 </select></label>
 <p id="policyHint" class="muted" role="status"></p>
 <label id="queueScopeLabel" hidden>队列来源<select id="queueScope"><option value="test">当前测试</option><option value="regular">全局作业</option></select></label>
-<p id="queueSummary" class="muted"></p>
+<p id="queueWait" role="status" hidden></p><p id="queueSummary" class="muted"></p>
 <details id="queueDetails"><summary>查看派发顺序</summary>
 <label>筛选作业<select id="queueFilter"></select></label><ol id="queue"></ol>
 <div class="queue-pager"><button id="queuePrev" type="button">上一页</button><span id="queueRange"></span><button id="queueNext" type="button">下一页</button></div>
 </details></section>
-<section class="jobs-pane"><h2 id="jobsTitle">我的作业</h2><label id="jobFilterLabel" hidden>筛选作业<select id="jobFilter"><option value="">全部</option><option value="regular">常规作业</option><option value="preset">验收作业</option><option value="run" id="jobRunFilter" hidden>本轮测试</option></select></label>
-<nav id="jobs" aria-label="作业列表"></nav></section><details id="invitePanel" hidden><summary>邀请管理员</summary><p class="muted">邀请码仅限使用一次，1 小时内有效。</p><button id="createInvite" type="button">生成邀请码</button><output id="inviteCode"></output></details></aside>
-<article id="jobArticle"><div id="empty"><h2>作业详情</h2><p>提交图片或从作业列表选择一项，查看图块和执行进度。</p></div>
+<section class="jobs-pane"><h2 id="jobsTitle">我的作业</h2><p class="muted" id="listHint"></p><nav id="jobs" aria-label="作业列表"></nav></section><details id="invitePanel" hidden><summary>邀请管理员</summary><p class="muted">邀请码仅限使用一次，1 小时内有效。</p><button id="createInvite" type="button">生成邀请码</button><output id="inviteCode"></output></details></aside>
+<article id="jobArticle"><div id="empty"><svg viewBox="0 0 160 112" aria-hidden="true" width="160" height="112">
+<rect x="22" y="8" width="116" height="96" rx="12" fill="#e6f1ef"/>
+<path d="M22 83 57 48 83 74 106 51 138 83V92Q138 104 126 104H34Q22 104 22 92Z" fill="#82c2b2"/>
+<circle cx="95" cy="32" r="10" fill="#e2a454"/><path d="M22 94 58 62 100 104H34Q22 104 22 94Z" fill="#257869"/>
+<path d="M60 8v96m40-96v96M22 56h116" stroke="#fff" stroke-width="4"/></svg>
+<h2 id="emptyTitle">选择图片，开始处理</h2><p id="emptyCopy">可批量上传 PNG 或 JPEG，提交后在这里查看进度。</p>
+<button id="pickImages" type="button">选择图片</button></div>
 <section id="workspace" hidden><div class="heading workspace-head"><div><h2 id="title"></h2><dl id="summary"></dl><p id="jobLifecycle" hidden></p></div>
 <div class="job-actions"><button id="projectView" type="button" aria-pressed="false">投影视图</button><button id="jobTestResult" type="button" hidden>本轮测试结果</button><button type="button" id="pauseJob" hidden>暂停作业</button><button type="button" id="ownJobAction" hidden></button><a id="download" hidden>下载 PNG</a></div></div>
 <div id="verification" hidden><button id="checkPixels" type="button">校验成品</button> <span id="pixelStatus" role="status"></span></div>

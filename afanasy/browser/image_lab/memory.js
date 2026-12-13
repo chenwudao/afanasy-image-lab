@@ -112,7 +112,12 @@ function fillMemory(data) {
     el("cacheTitle").textContent=data.cache_policy.toUpperCase()+" 镜像块缓存";
     el("cacheValue").textContent=io.accesses?(100*io.hits/io.accesses).toFixed(1)+"% 命中":"暂无访问";
     facts(el("cacheDetails"),[["每句柄块数",data.cache_blocks],["命中次数",numberOf(io.hits)],["总访问数",numberOf(io.accesses)],["读取调用",numberOf(io.preads)]]);
-    const metrics=[["虚拟地址空间合计",mib(data.virtual)],["常驻内存合计 RSS",mib(data.rss)],
+    const metrics=[["文件描述符 / 启动后采样峰值", (data.open_fds??"—")+" / "+(data.fd_peak??"—")],
+        ["镜像读 / 写事务",numberOf(io.reads)+" / "+numberOf(io.writes)],
+        ["元数据读取调用",numberOf(io.metadata_preads)],
+        ["写锁累计等待",((io.lock_wait_ns||0)/1e6).toFixed(2)+" ms"],
+        ["成品累计持久化",((io.persist_ns||0)/1e6).toFixed(2)+" ms"],
+        ["虚拟地址空间合计",mib(data.virtual)],["常驻内存合计 RSS",mib(data.rss)],
         ["分摊交换空间",mib(data.swap)],["次缺页 / 主缺页",numberOf(data.minor)+" / "+numberOf(data.major)],
         ["镜像容量",mib(data.disk_bytes)],["单用户上传预算",budget.owner_limit?mib(budget.owner_limit):"不限"]];
     el("osReadings").replaceChildren(...metrics.flatMap(([k,v])=>[create("dt",k),create("dd",v)]));

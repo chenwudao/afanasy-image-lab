@@ -63,7 +63,21 @@ def check(policy, root):
                 "/api/jobs", data={"image": (io.BytesIO(png), "b.png")}, headers=HEADERS
             )
             assert response.status_code == 429 and response.json["error"] == "queue_full"
-        assert post(alice, key, "cancel").status_code == 200
+        with patch.dict(os.environ, IMAGE_LAB_OWNER_ACTIVE="1"):
+            scoped = create_app()
+            limited = session(scoped, "alice", password)
+            other = session(scoped, "bob", password)
+            def upload(client):
+                return client.post("/api/jobs",data={"image":(io.BytesIO(png),"c.png")},headers=HEADERS)
+            rejected = upload(limited)
+            assert rejected.status_code == 429 and rejected.json["error"] == "owner_queue_full"
+            assert rejected.headers["Retry-After"] == "2"
+            admitted = upload(other)
+            assert admitted.status_code == 201
+            other_key = admitted.json["key"]
+            assert post(alice, key, "cancel").status_code == 200
+            integration.until("other account completes", lambda: other.get(f"/api/jobs/{other_key}").json["complete"])
+            assert post(other, other_key, "delete").status_code == 200
         integration.until("cancelled", lambda: "OFF" in alice.get("/api/jobs").json[0]["state"])
         integration.until("removed", lambda: post(alice, key, "delete").status_code == 200)
         assert not fs("list", "/").strip()

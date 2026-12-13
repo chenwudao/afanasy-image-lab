@@ -40,6 +40,7 @@ from image_store import names, read, fs, stream_file
 from web_native import AccessError, native_request
 from preset_checks import DATASET, PRESETS, PRESET_SAMPLES, SAMPLES, sample
 from preset_archive import read_record, runs
+import replays
 
 BROWSER = Path(__file__).resolve().parents[1] / "afanasy/browser"
 STATIC = BROWSER / "image_lab"
@@ -174,8 +175,9 @@ def create_app(*, urgent_limit=4, recovery=None):
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
     max_active = int(os.getenv("IMAGE_LAB_MAX_ACTIVE", "32"))
+    owner_active = int(os.getenv("IMAGE_LAB_OWNER_ACTIVE", "0"))
     max_bytes = int(os.getenv("IMAGE_LAB_USER_UPLOAD_BYTES", "0"))
-    if min(max_active,max_bytes)<0:
+    if min(max_active,owner_active,max_bytes)<0:
         raise ValueError("admission limits must be nonnegative")
     store = Path(os.environ["IMAGE_LAB_ROOT"])
     pool = SourcePool(int(os.getenv("TILEFLOW_POOL_BYTES","0")),int(os.getenv("TILEFLOW_POOL_USER","0")))
@@ -259,6 +261,7 @@ def create_app(*, urgent_limit=4, recovery=None):
         if request.path.startswith("/api/") and request.path not in ("/api/login", "/api/setup", "/api/register"):
             token = request.cookies.get(COOKIE,"")
             admin_endpoints = {"invite", "presets", "preset_sample", "start_preset", "latest_preset",
+                               "replay_catalog", "replay_data",
                                "preset_file", "workers", "queue", "manual_demo", "terminate", "set_slots", "scheduler", "memory_status", "service_history","set_goal","performance_results"}
             operation = "admin" if request.endpoint in admin_endpoints else "session"
             g.user = json.loads(native_request(operation, token))
@@ -288,7 +291,7 @@ def create_app(*, urgent_limit=4, recovery=None):
     def assets(name):
         if name in ("common.js","tasks.js","style.css"):
             return send_from_directory(BROWSER, name)
-        if name in ("console.js","console.css","timeline.js","worker_panel.js","memory.js","performance.js","control_panel.js","control_panel.css"):
+        if name in ("console.js","console.css","timeline.js","worker_panel.js","memory.js","performance.js","control_panel.js","control_panel.css","replay.js","studio.css"):
             return send_from_directory(STATIC, name)
         abort(404)
 
@@ -368,6 +371,24 @@ def create_app(*, urgent_limit=4, recovery=None):
         response.delete_cookie(COOKIE)
         return response
 
+    @app.get("/api/replays")
+    def replay_catalog():
+        return jsonify(groups=replays.GROUPS, cases=replays.CATALOG)
+
+    @app.get("/api/replays/<name>")
+    def replay_data(name):
+        entry = replays.BY_ID.get(name)
+        if not entry:
+            abort(404)
+        if "download" in request.args:
+            path = entry["path"]
+            if request.args["download"] == "trials" and entry["raw"]:
+                path = "results/" + entry["raw"] + ".json.gz"
+            return send_from_directory(replays.ROOT, path, as_attachment=True)
+        if "detail" in request.args and entry["raw"]:
+            return jsonify(series=list(replays.detailed(entry).items()))
+        return jsonify(series=list(replays.series(entry).items()))
+
     @app.get("/api/presets")
     def presets():
         cards = [dict(id=key, title=title, category=category, scenario=scenario, expected=expected,
@@ -416,7 +437,7 @@ def create_app(*, urgent_limit=4, recovery=None):
     @app.get("/api/jobs")
     def jobs():
         regular = visible_jobs()
-        if g.user["role"] != "admin":
+        if g.user["role"] != "admin" or request.args.get("scope") == "regular":
             return jsonify(regular)
         tests = []
         with run_lock:
@@ -595,16 +616,21 @@ def create_app(*, urgent_limit=4, recovery=None):
                 cursor, delta = read_events(key, cursor, root=runtime)
                 for event in delta:
                     if event["state"] in ("queued", "requeued"):
-                        pending[event["tile"]] = event["dispatch_sequence"]
+                        pending[event["tile"]] = (event["dispatch_sequence"], event["time_ms"])
                     elif event["state"] in ("dispatched", "committed", "recovered"):
                         pending.pop(event["tile"], None)
                 if runtime is None:
                     queue_cache[key] = cursor, pending
-                ready.extend(dict(key=key, filename=job["filename"], priority=job["priority"], tile=tile, sequence=seq)
-                             for tile, seq in pending.items())
+                ready.extend(dict(key=key, filename=job["filename"], priority=job["priority"],
+                                  tile=tile, sequence=seq, queued_ms=stamp)
+                             for tile, (seq, stamp) in pending.items())
         policy = current_policy()
+        threshold = int(os.getenv("IMAGE_LAB_AGING_MS","30000"))
+        now = time.time_ns() // 1_000_000
+        waits = [max(0, now-item["queued_ms"]) for item in ready if item["priority"] == "normal"]
         if runtime:
-            policy = "fifo" if runtime.name.endswith("-fifo") else "priority"
+            policy = runtime.name if runtime.name in ("priority","weighted","aging") else (
+                "fifo" if runtime.name.endswith("-fifo") else "priority")
         # Weighted mode lists each class in FIFO order. Only afserver knows
         # which tasks are eligible for the next render and its current quota.
         ready.sort(key=lambda e: (policy in ("weighted","priority") and e["priority"] != "high", e["sequence"]))
@@ -614,11 +640,34 @@ def create_app(*, urgent_limit=4, recovery=None):
         limit = 16
         offset = min(max(request.args.get("offset", 0, type=int), 0), max(0, (len(rows)-1)//limit*limit))
         return jsonify(scope="test" if runtime else "regular", policy=policy,managed_settings=(store/"resources.json").exists(),
-                       aging_ms=int(os.getenv("IMAGE_LAB_AGING_MS","30000")), total=len(ready),
+                       aging_ms=threshold, total=len(ready),
+                       normal_wait=None if runtime else dict(oldest_ms=max(waits, default=0),
+                           over=sum(wait >= threshold for wait in waits), count=len(waits)),
                        high=sum(item["priority"] == "high" for item in ready),
                        groups=[dict(key=key, filename=active[key]["filename"], count=count)
                                for key, count in groups.items()],
                        count=len(rows), offset=offset, rows=rows[offset:offset+limit])
+
+    def admission(db, owner):
+        # Caller holds BEGIN IMMEDIATE so uploads and resumes consume the same capacity.
+        if not (max_active or owner_active):
+            return set(), None
+        native = driver.jobs()
+        if native is None:
+            abort(503)
+        active = {j["name"][6:] for j in native if j.get("name","").startswith("Image ")
+                  and not {"DON","ERR","OFF"}.intersection(j.get("state","").split())}
+        active.update(r[0] for r in db.execute(
+            "SELECT job_key FROM submissions WHERE native_id IS NULL "
+            "AND job_key NOT IN (SELECT job_key FROM removed_jobs)"))
+        if max_active and len(active) >= max_active:
+            return active, "queue_full"
+        if owner_active and len(active) >= owner_active:
+            own = sum(k in active for (k,) in db.execute(
+                "SELECT job_key FROM upload_budget WHERE owner=?", (owner,)))
+            if own >= owner_active:
+                return active, "owner_queue_full"
+        return active, None
 
     @app.post("/api/jobs")
     def upload():
@@ -663,17 +712,9 @@ def create_app(*, urgent_limit=4, recovery=None):
                         return jsonify(id=row["native_id"], key=row["job_key"]), 201
                     key, side = row["job_key"], row["side"]
                 else:
-                    if max_active:
-                        native = driver.jobs()
-                        if native is None:
-                            abort(503)
-                        active = {j["name"][6:] for j in native if j.get("name","").startswith("Image ")
-                                  and not {"DON","ERR","OFF"}.intersection(j.get("state","").split())}
-                        active.update(r[0] for r in db.execute(
-                            "SELECT job_key FROM submissions WHERE native_id IS NULL "
-                            "AND job_key NOT IN (SELECT job_key FROM removed_jobs)"))
-                        if len(active) >= max_active:
-                            return jsonify(error="queue_full"),429
+                    active, refusal = admission(db, owner)
+                    if refusal:
+                        return jsonify(error=refusal),429,{"Retry-After":"2"}
                     if max_bytes:
                         used = db.execute("SELECT COALESCE(SUM(original_bytes),0) FROM upload_budget WHERE owner=?", (owner,)).fetchone()[0]
                         if used + len(encoded) > max_bytes:
@@ -915,22 +956,23 @@ def create_app(*, urgent_limit=4, recovery=None):
                 else:
                     if not paused and "OFF" not in states:
                         return jsonify(ok=True,state="active")
-                    if max_active:
-                        native=driver.jobs()
-                        if native is None:
-                            abort(503)
-                        active=sum(j.get("name","").startswith("Image ") and not
-                                   {"DON","ERR","OFF"}.intersection(j.get("state","").split()) for j in native)
-                        if active >= max_active:
-                            return jsonify(error="queue_full"),429
-                    driver.control(job["id"],"start")
+                    with closing(connect()) as db, db:
+                        db.execute("BEGIN IMMEDIATE")
+                        _, refusal = admission(db, owner)
+                        if refusal:
+                            return jsonify(error=refusal),429,{"Retry-After":"2"}
+                        driver.control(job["id"],"start")
+                        for _ in range(50):
+                            current = lookup()
+                            if current and "OFF" not in current["state"].split():
+                                db.execute("DELETE FROM paused_jobs WHERE job_key=?", (key,))
+                                return jsonify(ok=True,state="active")
+                            time.sleep(.1)
+                        abort(503)
                 for _ in range(50):
                     current=lookup()
-                    if current and ("OFF" in current["state"].split()) == (action=="pause"):
-                        if action=="resume":
-                            with closing(connect()) as db, db:
-                                db.execute("DELETE FROM paused_jobs WHERE job_key=?",(key,))
-                        return jsonify(ok=True,state="paused" if action=="pause" else "active")
+                    if current and "OFF" in current["state"].split():
+                        return jsonify(ok=True,state="paused")
                     time.sleep(.1)
                 abort(503)
             if deleting:

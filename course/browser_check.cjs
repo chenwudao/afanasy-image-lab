@@ -19,7 +19,7 @@ async function run(){
             await page.locator("#login").getByLabel("用户名").fill(user);
             await page.locator("#login").getByLabel("密码").fill(password);
             await page.getByRole("button",{name:"登录",exact:true}).click();
-            await page.getByRole("heading",{name:user==="manager"?"全部作业":"我的作业"}).waitFor();
+            await page.getByRole("heading",{name:"当前作业"}).waitFor();
         }
         async function submit(page,file){
             await page.getByLabel("图片",{exact:true}).setInputFiles(path.join(root,file));
@@ -30,6 +30,7 @@ async function run(){
         }
         await login(a,"alice");await login(b,"bob");
         assert.equal((await ordinary.request.get(base+"/api/presets")).status(),403);
+        assert.equal((await ordinary.request.get(base+"/api/replays/joint")).status(),403);
         assert.equal((await ordinary.request.get(base+"/api/workers")).status(),403);
         assert.equal((await ordinary.request.post(base+"/api/jobs/demo",{headers:{"X-Image-Lab":"1"},data:{}})).status(),403);
         assert(await a.locator("#reportNav").isHidden());
@@ -79,6 +80,7 @@ async function run(){
         assert.match(await recovery.textContent(),new RegExp("PID "+old));
         assert.match(await recovery.textContent(),new RegExp("PID "+next));
         await b.reload();
+        await b.locator("#archiveNav").click();
         await b.locator("#jobs button").filter({hasText:"source.png"}).first().click();
         await b.getByRole("button",{name:"图块 "+tile,exact:true}).click();
         await recovery.getByText(/已接手，完成提交/).waitFor();
@@ -104,13 +106,40 @@ async function run(){
         await a.screenshot({path:path.join(root,"user-completed.png"),fullPage:true});
         const pending=a.waitForEvent("download");await a.getByRole("link",{name:"下载 PNG"}).click();
         const download=await pending;
-        assert.deepEqual(await fs.readFile(await download.path()),await fs.readFile(path.join(root,"png-gray.png")));
+        const actual=await fs.readFile(await download.path()), reference=await fs.readFile(path.join(root,"png-gray.png"));
+        // PNG compression is configurable. Avoid a massive byte-by-byte assertion diff.
+        if (!actual.equals(reference)) {
+            const identical=await a.evaluate(async encoded=>{
+                const images=await Promise.all(encoded.map(s=>createImageBitmap(
+                    new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:"image/png"}))));
+                const [left,right]=images;
+                if(left.width!==right.width || left.height!==right.height) return false;
+                const pixels=images.map(image=>{
+                    const ctx=new OffscreenCanvas(image.width,image.height).getContext("2d");
+                    ctx.drawImage(image,0,0);
+                    return ctx.getImageData(0,0,image.width,image.height).data;
+                });
+                return pixels[0].every((v,i)=>v===pixels[1][i]);
+            },[actual,reference].map(buffer=>buffer.toString("base64")));
+            assert(identical,"download differs from reference pixels");
+        }
         assert(!await a.getByRole("button",{name:/终止 PID/}).count());
-        await b.getByRole("button",{name:"验收详情",exact:true}).click();
+        await b.locator("#workbenchNav").click();
+        await b.locator("#goLabs").click();
         assert.equal(await b.locator("body").getAttribute("data-view"),"report");
+        await b.locator("#player").waitFor();
+        assert.equal(await b.locator("#dimension option").count(),7);
+        assert.equal(await b.locator("#studyGroup option").count(),9);
+        await b.locator("#multi").check();
+        await b.locator('[data-id="joint"]').click();
+        await b.locator("#caseTitle").filter({hasText:"急件插队与进程故障"}).waitFor();
+        await b.locator("#next").click();
+        assert.match(await b.locator("#frameNo").textContent(),/第 2 /);
+        await b.screenshot({path:path.join(root,"replay.png")});
+        await b.locator("#runLab").click();
         const imagePreset=b.getByRole("button",{name:"运行图片分块与像素校验"});
         await imagePreset.waitFor();
-        assert.equal(await b.locator("#presetCards button").count(),6);
+        assert.equal(await b.locator("#presetCards button").count(),8);
         await imagePreset.click();
         await b.locator("#presetResult").waitFor();
         await b.locator('#presetStatus[data-status="passed"]').waitFor({timeout:150000});
@@ -123,25 +152,29 @@ async function run(){
         await b.locator("#tileDimensions").filter({hasText:"图块 1，1 × 63 像素"}).waitFor();
         await b.getByLabel("等格查看窄边").check();
         assert.equal(await b.locator("#canvas .tile").count(),2);
-        assert.equal(await b.locator("body").getAttribute("data-view"),"workbench");
+        assert.equal(await b.locator("body").getAttribute("data-view"),"trace");
         await b.locator(".timeline-bar").first().waitFor({timeout:30000});
         assert.equal(await b.locator("#jobs button").filter({hasText:/验收：图片校验/}).count(),4);
         assert.equal(await b.locator("#workerCards .worker-stop").count(),0);
         assert.equal(await b.locator("#presetCards").getByText("课程要求 · B",{exact:true}).count(),0);
         await b.getByRole("button",{name:"投影视图",exact:true}).click();
         await b.keyboard.press("Escape");
-        assert.equal(await b.locator("body").getAttribute("data-view"),"workbench");
+        assert.equal(await b.locator("body").getAttribute("data-view"),"trace");
         await b.getByRole("button",{name:"本轮测试结果",exact:true}).click();
         const artifact=await b.getByRole("link",{name:"下载验证成品 PNG"}).getAttribute("href");
         assert.equal((await operator.request.get(base+artifact)).status(),200);
         await b.setViewportSize({width:390,height:844});
         assert(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await b.getByRole("button",{name:"返回工作台"}).click();
+        assert.equal(await b.locator("#jobs button").filter({hasText:"验收"}).count(),0);
         assert(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         assert(await b.locator("aside").isHidden());
         await b.getByRole("button",{name:"作业列表与提交"}).click();
         assert(await b.locator("#upload").isVisible());
         await b.setViewportSize({width:1440,height:960});
+        assert(await b.locator("#manualDemo").isHidden());
+        await b.locator("#goLabs").click();
+        await b.locator("#runLab").click();
         await b.getByRole("button",{name:"启动样图演示"}).click();
         await b.locator("#title").filter({hasText:"鹦鹉"}).waitFor();
         await b.waitForFunction(()=>document.querySelector("#canvas img") &&

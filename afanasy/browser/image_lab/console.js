@@ -4,7 +4,12 @@ const create = (tag, text) => Object.assign(document.createElement(tag), {textCo
 let user, key, cursor = 0, events = [], selected = 0, job, busy = false, version = 0, listSignature;
 let presetList, presetSignature, presetBusy = false, presetRunning = false, presetPolling = false, presetVersion = 0;
 let presetSelection, scrollToJob = false, currentPresetRun;
-let jobRunFilter;
+let jobRunFilter, jobView="workbench";
+const currentJobs=new Set();
+function scopedJobs() {
+    if(jobView==="trace") return jobItems.filter(item=>item.run_id===jobRunFilter);
+    return jobItems.filter(item=>!item.run_id && (jobView==="archive" || currentJobs.has(item.key)));
+}
 let jobItems = [], queueOffset = 0, queueSignature, lastQueueQuery;
 let related = new Map();
 let focusAttempt = false, lastJobDetail = 0, completedAt = 0, timelineRevision = 0, cachedTimeline;
@@ -30,6 +35,7 @@ async function api(path, options={}) {
         if(problem?.error==="result_integrity") error.message="成品校验失败，请联系管理员核验镜像和备份。";
         if(problem?.error==="host_memory_pressure") error.message="服务器当前可用内存不足，请稍后重试。";
         if(problem?.error==="memory_budget") error.message="本次解码预计需 "+Math.ceil(problem.estimated_bytes/1048576)+" MiB，超出当前内存预算。可稍后重试或缩小图片。";
+        if(problem?.error==="owner_queue_full") error.message="本账号的在途作业已达上限，待作业完成或暂停后重试。";
         if(problem?.error==="queue_full") error.message="队列已满，请等已有作业完成后重试。";
         if(problem?.error==="upload_quota") error.message="原图存储额度不足，请删除已结束的作业后重试。";
         error.status=r.status;
@@ -70,12 +76,14 @@ function signedIn(info) {
     el("registration").hidden=true; el("initialSetup").hidden=true; el("invitePanel").hidden=info.role!=="admin";
     user=info; el("login").hidden=true; el("console").hidden=false; el("logout").hidden=false;
     el("identity").replaceChildren(create("strong",info.name),create("span",info.role==="admin"?"管理员":"普通用户"));
-    el("jobsTitle").textContent=info.role==="admin"?"全部作业":"我的作业";
+    el("jobsTitle").textContent="当前作业";
     el("viewNav").hidden=false;
     el("reportNav").hidden=el("demoActions").hidden=el("manualDemo").hidden=info.role!=="admin";
     el("memoryNav").hidden=info.role!=="admin" || typeof refreshMemory!=="function";
     if (info.role==="admin") el("demoSample").src="/api/presets/samples/0";
-    el("jobFilterLabel").hidden=info.role!=="admin";
+    document.body.dataset.role=info.role;
+    el("archiveNav").textContent=info.role==="admin"?"全部作业":"我的作业";
+    el("listHint").textContent="本次提交及正在处理的作业";
     refresh();
 }
 async function refreshSetup() {
@@ -157,7 +165,7 @@ uploadForm.onsubmit=async e=>{
             const result=await post("jobs",data);
             sessionStorage.removeItem(pending);
             accepted++;
-            el("jobFilter").value="";
+            currentJobs.add(result.key);
             choose(result.key);
         }
         uploadForm.reset();
@@ -204,7 +212,8 @@ el("manualDemo").onclick=async()=>{
     try {
         const result=await post("jobs/demo",{});
         el("notice").textContent="";
-        el("jobFilter").value="regular";
+        currentJobs.add(result.key);
+        setView("workbench");
         choose(result.key,0,true);
     } catch(error) {
         message(error);
@@ -241,8 +250,7 @@ function setPresetButtons(disabled) {
 
 function isolateJobList(run) {
     jobRunFilter=run;
-    el("jobRunFilter").hidden=false;
-    el("jobFilter").value="run";
+    setView("trace");
 }
 
 function showPresetRun(run) {
@@ -306,7 +314,6 @@ function showEvidence(evidence) {
                 button.type="button";
                 button.onclick=()=>{
                     isolateJobList(currentPresetRun.id);
-                    setView("workbench");
                     choose(row.job,row.tile??0,true,Boolean(row.focus));
                 };
                 cell.append(button);
@@ -328,6 +335,7 @@ async function runPreset(id) {
         const run=await post("presets/"+id,{});
         presetSelection=run.id;
         showPresetRun(run);
+        el("presetResult").scrollIntoView({block:"nearest"});
         el("notice").textContent="";
         refresh();
     } catch (error) {
@@ -340,7 +348,7 @@ async function runPreset(id) {
 }
 
 async function refreshPresets() {
-    if (user?.role!=="admin" || document.body.dataset.view!=="report" || presetBusy || presetPolling) return;
+    if (user?.role!=="admin" || document.body.dataset.view!=="report" || el("liveLab").hidden || presetBusy || presetPolling) return;
     presetPolling=true;
     const version=presetVersion;
     try {
@@ -366,6 +374,7 @@ async function refreshPresets() {
                 }
                 const button=create("button","运行");
                 button.setAttribute("aria-label","运行"+card.title);
+                button.dataset.preset=card.id;
                 button.onclick=()=>runPreset(card.id);
                 item.append(button,detail);
                 return item;
@@ -459,7 +468,6 @@ el("presetJobs").onclick=()=>{
     const record=jobItems.find(item=>item.run_id===currentPresetRun?.id);
     if (record) {
         isolateJobList(record.run_id);
-        setView("workbench");
         choose(record.key,0,true);
     }
 };
@@ -475,9 +483,7 @@ el("jobTestResult").onclick=()=>{
 };
 
 function renderJobs() {
-    const filter=el("jobFilter").value;
-    const visible=jobItems.filter(item=>!filter || (filter==="run" ? item.run_id===jobRunFilter
-        : (filter==="preset")===Boolean(item.run_id)));
+    const visible=scopedJobs();
     const signature=JSON.stringify([visible,key]);
     if(signature===listSignature) return;
     listSignature=signature;
@@ -485,7 +491,7 @@ function renderJobs() {
         const state=["DON","OFF","ERR","RUN","RDY"].find(s=>item.state?.includes(s));
         const title=item.filename===item.key?"作业 #"+item.id:item.filename;
         const detail=item.preset
-            ? "验收："+({load:item.trial,images:"图片校验",priority:"优先级",recovery:"故障重派",storage:"镜像",sessions:"双客户端"})[item.preset]
+            ? "验收："+({joint:"综合故障",competition:item.trial,load:item.trial,images:"图片校验",priority:"优先级",recovery:"故障重派",storage:"镜像",sessions:"双客户端"})[item.preset]
                 +({running:"（运行中）",passed:"（通过）",failed:"（失败）"}[item.run_status]||"")
             : ({DON:"完成",OFF:item.paused?"已暂停":"已取消",ERR:"错误",RUN:"运行中",RDY:"就绪"}[state]||item.state);
         const owner=user.role==="admin" && item.owner ? item.owner : "";
@@ -556,6 +562,12 @@ function renderQueue(result) {
         const threshold=["aging","adaptive"].includes(result.policy) ? " 提级阈值 "+result.aging_ms+" ms。" : "";
         el("policyHint").textContent=(policyHints[result.policy]||"")+threshold+" 在设置中手动调整。";
     }
+    const wait=result.normal_wait;
+    el("queueWait").hidden=!wait?.count;
+    if(wait?.count) {
+        el("queueWait").textContent="普通块最长等待 "+(wait.oldest_ms/1000).toFixed(1)+" 秒，"+wait.over+" / "+wait.count+" 块达到 "+(result.aging_ms/1000)+" 秒。";
+        el("queueWait").classList.toggle("warning",wait.over>0);
+    }
     el("queueSummary").textContent=result.total
         ? scope+"待派发 "+result.total+" 块，其中高优 "+result.high+" 块。"
         : scope+"暂无待派发图块。";
@@ -586,9 +598,26 @@ function renderQueue(result) {
 }
 
 function setView(view) {
-    if (["report","memory"].includes(view) && user?.role!=="admin") return;
+    if (["report","memory","trace"].includes(view) && user?.role!=="admin") return;
     const projection=view==="projection", report=view==="report";
+    version++;
+    const changedScope=["archive","trace","workbench"].includes(view) && view!==jobView;
     document.body.dataset.view=view;
+    if(!report) window.stopReplay?.();
+    if(changedScope) {
+        jobView=view;
+        const trace=view==="trace", archive=view==="archive";
+        el("workspaceTitle").textContent=trace?"自测作业":archive?"作业记录":"图像处理";
+        el("jobsTitle").textContent=trace?"本轮作业":archive?el("archiveNav").textContent:"当前作业";
+        el("listHint").textContent=trace?"仅显示本次自测":archive?"包括已结束和已暂停的作业":"本次提交及正在处理的作业";
+        el("emptyTitle").textContent=trace?"本轮作业":archive?"暂无作业记录":"选择图片，开始处理";
+        el("emptyCopy").textContent=trace?"选择一份测试作业查看执行过程。":archive?"提交图片后可在这里查看和管理。":"可批量上传 PNG 或 JPEG，提交后在这里查看进度。";
+        el("empty").hidden=false;
+        el("queuePanel").hidden=true;
+        el("jobs").replaceChildren();
+        choose(null);
+    }
+    el("archiveNav").setAttribute("aria-current",view==="archive"?"page":"false");
     for(const id of ["settings","storage"]){
         el(id+"Nav").setAttribute("aria-current",view===id?"page":"false");
         el(id+"Panel").hidden=view!==id;
@@ -601,7 +630,7 @@ function setView(view) {
     el("projectView").setAttribute("aria-pressed",String(projection));
     el("projectView").textContent=projection?"退出投影":"投影视图";
     el("workbenchNav").setAttribute("aria-current",view==="workbench"?"page":"false");
-    el("reportNav").setAttribute("aria-current",report?"page":"false");
+    el("reportNav").setAttribute("aria-current",report||view==="trace"?"page":"false");
     if (view==="settings"||view==="storage") {
         el(view+"Title").focus({preventScroll:true});
         window.openControlPanel(view);
@@ -610,24 +639,33 @@ function setView(view) {
         refreshMemory();
     } else if (report) {
         el("reportHeading").focus({preventScroll:true});
-        refreshPresets();
+        window.openLab();
     } else if (projection) {
         el("projectView").focus({preventScroll:true});
     } else {
-        el("workbenchNav").focus({preventScroll:true});
+        el(view==="trace"?"reportNav":view+"Nav").focus({preventScroll:true});
     }
     window.scrollTo(0,0);
 }
 el("workbenchNav").onclick=el("returnWorkbench").onclick=()=>setView("workbench");
+el("archiveNav").onclick=()=>setView("archive");
 el("reportNav").onclick=()=>setView("report");
-el("projectView").onclick=()=>setView(document.body.dataset.view==="projection"?"workbench":"projection");
+el("goLabs").onclick=()=>{
+    el("liveLab").hidden=true;
+    setView("report");
+};
+el("pickImages").onclick=()=>{
+    el("toolsToggle").setAttribute("aria-expanded","true");
+    uploadForm.elements.image.click();
+};
+el("projectView").onclick=()=>setView(document.body.dataset.view==="projection"?jobView:"projection");
 document.addEventListener("keydown",event=>{
     if (event.key==="Escape" && document.body.dataset.view==="projection") {
-        setView("workbench");
+        setView(jobView);
         el("projectView").focus();
     }
 });
-el("jobFilter").onchange=renderJobs;
+
 el("queueScope").onchange=()=>{
     el("queueFilter").value="";queueOffset=0;queueSignature=null;refresh();
 };
@@ -647,7 +685,7 @@ function showWorkerSync(online) {
 }
 
 async function refresh() {
-    if (!user || busy || ["settings","storage","memory"].includes(document.body.dataset.view)) return;
+    if (!user || busy || (document.body.dataset.view==="report" && el("liveLab").hidden) || ["settings","storage","memory"].includes(document.body.dataset.view)) return;
     busy=true;const at=version;
     try {
         const queueScope=el("queueScope").value==="test" ? key||"" : "";
@@ -659,7 +697,7 @@ async function refresh() {
         const needsQueue=!inReport && user.role==="admin" && (!queueArchived || queueQuery!==lastQueueQuery);
         const watchWorkers=!inReport && user.role==="admin" && key && !jobItems.find(item=>item.key===key)?.run_id;
         const [jobs,ready,workerRows]=await Promise.all([
-            api("jobs"),needsQueue?api(queuePath):Promise.resolve(null),
+            api(inReport||jobView==="trace"?"jobs":"jobs?scope=regular"),needsQueue?api(queuePath):Promise.resolve(null),
             watchWorkers?api("workers").catch(()=>null):Promise.resolve(null),
         ]);
         if(at!==version)return;
@@ -669,7 +707,10 @@ async function refresh() {
         if (watchWorkers) showWorkerSync(workerRows!==null);
         if(ready) {lastQueueQuery=queueQuery;renderQueue(ready);}
         jobItems=jobs;
-        const regular=jobs.filter(item=>!item.run_id);
+        for(const item of jobs) {
+            if(!item.run_id && !item.paused && !/\b(DON|ERR|OFF)\b/.test(item.state||"")) currentJobs.add(item.key);
+        }
+        const regular=scopedJobs();
         el("jobCount").textContent=regular.length;
         el("activeCount").textContent=regular.filter(item=>item.state?.includes("RUN") && !item.state.includes("OFF")).length;
         el("completeCount").textContent=regular.filter(item=>item.state?.includes("DON")).length;
@@ -677,7 +718,7 @@ async function refresh() {
         if (document.body.dataset.view==="report") return;
         renderJobs();
         if(!key){
-            const initial=regular[0]||jobs[0];
+            const initial=regular[0];
             if(initial) choose(initial.key);
             return;
         }

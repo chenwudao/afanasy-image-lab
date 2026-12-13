@@ -28,6 +28,8 @@ class Resources(unittest.TestCase):
                 validate(body, self.limits)
         self.assertEqual(validate({"mode": "auto"}, self.limits)["goal"], "balanced")
         self.assertNotIn("goal", validate({"mode": "manual", "manual": {"workers": 6}}, self.limits))
+        config = {"mode":"manual", "manual":{"ownerActive":2, "maxActive":8}}
+        self.assertEqual(validate(config, self.limits)["manual"],config["manual"])
 
     def test_bounds(self):
         for m in (
@@ -35,6 +37,8 @@ class Resources(unittest.TestCase):
             {"cpu": True},
             {"workers": 0},
             {"workers": 512},
+            {"ownerActive": -1},
+            {"ownerActive": 4097},
             {"memory": 2048},
             {"virtual": 1},
             {"side": 10},
@@ -51,6 +55,7 @@ class Resources(unittest.TestCase):
         for m in (
             {"memory": 256},
             {"scheduler": "fifo"},
+            {"ownerActive": 1},
             {"workers": 5},
             {"cpu": 1},
             {"disk": 128},

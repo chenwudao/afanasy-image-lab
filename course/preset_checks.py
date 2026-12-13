@@ -34,6 +34,12 @@ DATASET = Path(__file__).resolve().parents[1] / "dataset"
 PRESET_SAMPLES = {"images": (0, 2, 4), "priority": (3, 0, 1), "recovery": (0,), "sessions": (0, 1)}
 
 PRESETS = {
+    "competition": ("四用户错峰竞争", "调度与公平性",
+                    "两人各交 4 张普通图，另两人分四波交急件。对照严格优先、等待老化和加权轮转。",
+                    "每种策略都应完成 16 张图，像素一致且没有重复提交。普通首派等待达到 3 秒单列，不据此判定失败。"),
+    "joint": ("急件插队与进程故障", "综合演示",
+              "四端处理甲的 16 张普通图，乙加入急件，管理员终止一个正在计算的进程。",
+              "17 张成品逐像素一致，已保存块不变，故障块仅重派一次，末尾队列清空。"),
     "images": ("图片分块与像素校验", "课程要求",
                "先看 384×256 鹦鹉图的 6×4 分块，再用标尺和花窗检查半宽、窄边及单像素。",
                "对比整图计算结果，像素差应为 0，同时核对边缘块尺寸。"),
@@ -335,7 +341,40 @@ def load(runtime, output):
     print("八组均通过逐像素校验。每组一轮，结果适合初步对照。")
 
 
-CHECKS = dict(images=images, priority=priority, recovery=recovery, storage=storage, sessions=sessions, load=load)
+def joint(runtime, output):
+    from mixed_fault_check import exercise
+    report = exercise(runtime, 4, 16, True)
+    write_record(output / "report.json", report)
+    normal = next(j for j in report["jobs"] if j["extra_attempts"])
+    urgent = next(j for j in report["jobs"] if j["priority"] == "high")
+    publish(output, ["场景", "指标", "实测"], [
+        dict(cells=["乙的急件", "首派等待", f'{urgent["first_wait_ms"]} ms'], job=urgent["key"]),
+        dict(cells=["甲的故障块", "进程接替", f'{report["old_pid"]} → {report["retry_pid"]}'],
+             job=normal["key"], tile=report["retried_tile"], focus=True),
+        dict(cells=["已保存内容", "哈希未变", str(report["preserved_hashes"]) + " 块"]),
+        dict(cells=["批次结束", "像素一致", str(len(report["jobs"])) + " 张"])])
+
+
+def competition(runtime, output):
+    from competition import trial
+    reports, rows = [], []
+    for policy, title in [("priority", "严格优先"), ("aging", "等待老化"), ("weighted", "加权轮转")]:
+        print("正在测量", title, flush=True)
+        try:
+            r = trial(runtime / policy, policy)
+        finally:
+            shutdown()
+        reports.append(r)
+        write_record(output / "report.json", reports)
+        slow = max((j for j in r["rows"] if not j["urgent"]), key=lambda j: j["wait_ms"])
+        rows.append(dict(cells=[title, r["urgent_median_ms"], r["normal_max_ms"],
+                                f'{r["late"]}/{r["ordinary"]}', round(r["normal_jain"], 4),
+                                r["turnaround_p95_ms"]], job=slow["key"]))
+        publish(output, ["策略", "急件首派中位 ms", "普通最长 ms", "等待 ≥ 3 秒", "普通 Jain", "周转 P95 ms"], rows)
+
+
+CHECKS = dict(images=images, priority=priority, recovery=recovery, storage=storage, sessions=sessions,
+              load=load, joint=joint, competition=competition)
 
 
 def main():
@@ -352,6 +391,11 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     socket.setdefaulttimeout(5)
     os.environ.pop("IMAGE_LAB_AUTH_DB", None)
+    if args.preset in ("competition", "joint"):
+        for name in list(os.environ):
+            if name.startswith(("TILEFLOW_", "IMAGE_LAB_")):
+                del os.environ[name]
+        os.environ.update(IMAGE_LAB_TILE_SIDE="64", IMAGE_LAB_BACKEND="cpu")
     os.environ["IMAGE_LAB_SCHEDULER"] = "priority"
     os.environ["IMAGE_LAB_DEMO_DELAY_MS"] = "0"
     os.environ["IMAGE_LAB_PRESET_ROOT"] = str(output)
