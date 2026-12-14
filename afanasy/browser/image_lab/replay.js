@@ -311,6 +311,7 @@
     async function open(live,highlight) {
         stop();
 
+        window.testingCenter?.legacy(live);
         el("liveLab").hidden=!live;
         el("library").hidden=live;
         el("browseLab").setAttribute("aria-pressed",String(!live));
@@ -343,4 +344,15 @@
     el("dimension").onchange=groups;
     el("recentCases").onchange=el("multi").onchange=el("studyGroup").onchange=el("searchLab").oninput=filter;
     window.openLab=()=>open(!el("liveLab").hidden);
+    window.openTestArchive=async (id, preset)=>{
+        await open(Boolean(preset),preset);
+        if(!id || !catalog)return;
+        const item=catalog.cases.find(c=>c.id===id);
+        if(!item)return status("此版本尚未归档该测试。");
+        if(el("archiveTools").hidden && !item.core) el("toggleArchive").click();
+        el("dimension").value=el("studyGroup").value=el("searchLab").value="";
+        el("recentCases").checked=el("multi").checked=false;
+        current=item;
+        groups();
+    };
 })();

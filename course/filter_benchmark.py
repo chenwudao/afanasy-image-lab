@@ -66,6 +66,8 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
     live_root=getattr(args,"live_root",None)
     with tempfile.TemporaryDirectory(dir=live_root) as folder, requests.Session() as session:
         root = Path(folder)
+        if hasattr(args, "test_settings"):
+            (root / "resources.json").write_text(json.dumps(args.test_settings))
         if image_blocks:
             from image_store import fs
             fs("init",image_blocks,root=root)
@@ -103,7 +105,12 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
         requested=getattr(args,"cores",1 if low else 2)
         if requested<1 or requested>len(cpus):
             raise ValueError("requested CPUs outside current affinity")
-        mask = ",".join(map(str, cpus[:requested]))
+        selected = getattr(args, "test_cpus", cpus[:requested])
+        if len(selected) != requested or not set(selected).issubset(cpus):
+            raise ValueError("invalid CPU binding")
+        mask = ",".join(map(str, selected))
+        if hasattr(args, "test_timeout"):
+            limits += ["-p", f"RuntimeMaxSec={args.test_timeout + 30}", "-p", "TimeoutStopSec=10"]
         subprocess.run(
             [
                 "systemd-run",
@@ -138,7 +145,9 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
                     ["systemctl", "--user", "show", unit, "-p", "ControlGroup", "--value"], text=True
                 ).strip()
             )
+            guard = getattr(args, "test_guard", lambda: None)
             for _ in range(150):
+                guard()
                 if (root / "setup-code").exists():
                     try:
                         if session.get(url + "setup", timeout=1).json()["pending"]:
@@ -148,14 +157,16 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
                 time.sleep(0.1)
             else:
                 raise RuntimeError(f"isolated service {unit} did not become ready on {args.port}")
+            guard()
             pw = secrets.token_urlsafe(20)
             session.headers["X-Image-Lab"] = "1"
             session.post(
                 url + "setup",
-                json=dict(code=(root / "setup-code").read_text().strip(), manager=pw, user=pw),
+                json=dict(code=(root / "setup-code").read_text().strip(), manager=pw, user=pw), timeout=10,
             ).raise_for_status()
-            session.post(url + "login", json=dict(name="manager", password=pw)).raise_for_status()
+            session.post(url + "login", json=dict(name="manager", password=pw), timeout=10).raise_for_status()
             for _ in range(60):
+                guard()
                 expected=args.workers
                 if expected=="auto":
                     expected=session.get(url+"memory",timeout=5).json().get("hardware",{}).get("configured_workers")

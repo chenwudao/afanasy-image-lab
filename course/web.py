@@ -216,7 +216,7 @@ def create_app(*, urgent_limit=4, recovery=None):
                     updated_ms=(folder / "check.log").stat().st_mtime_ns // 1_000_000)
 
     def preset_status(selected=None):
-        history = [run_summary(folder) for folder in runs(archive)]
+        history = [run_summary(folder) for folder in runs(archive) if not folder.name.startswith("matrix-")]
         run = next((item for item in history if selected is None or item["id"] == selected), None)
         if run is None:
             return None
@@ -237,7 +237,7 @@ def create_app(*, urgent_limit=4, recovery=None):
         return dict(run, log=evidence, files=files, history=history,
                     traces=traces,
                     evidence=read_record(report) if report.is_file() else None,
-                    active=any(item["status"] == "running" for item in history))
+                    active=current_run is not None and current_run[2].poll() is None)
 
     def test_records(key=None):
         pattern = f"{key}.json" if key else "*.json"
@@ -1197,6 +1197,12 @@ def create_app(*, urgent_limit=4, recovery=None):
             abort(409)
         return jsonify(ok=True)
 
+    def register_test(child):
+        nonlocal current_run
+        current_run = child
+
+    import test_api
+    test_api.install(app, store, archive, run_lock, lambda: current_run, register_test, STATIC, cookie_name)
     return app
 
 
