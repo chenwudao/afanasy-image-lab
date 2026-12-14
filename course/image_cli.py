@@ -1,4 +1,4 @@
-"""TileFlow authenticated HTTP client."""
+"""ImageNexus authenticated HTTP client."""
 import argparse
 import getpass
 import uuid
@@ -81,7 +81,7 @@ def add_operations(commands):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="TileFlow 命令行 · 登录后用 capabilities 查询权限")
+    parser = argparse.ArgumentParser(description="ImageNexus 命令行 · 登录后用 capabilities 查询权限")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--profile", default="default", type=profile_name,
                         help="为不同账号选择独立的本机会话")

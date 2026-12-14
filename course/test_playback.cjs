@@ -45,6 +45,24 @@ test("live and recorded trials use the same clock, including rejection and verif
     assert.equal(playback.at(saved,41).trial.special,true);
 });
 
+test("each extension replays only its own evidence after the measured trials",()=>{
+    for(const [code,kind] of Object.entries({T10:"paging",T11:"blocks",T12:"snapshot",T13:"restart"})){
+        const file=path.join(__dirname,"cases",code+".json.gz");
+        const report=JSON.parse(zlib.gunzipSync(fs.readFileSync(file)));
+        for(const variant of [undefined,1]){
+            const record=playback.prepare(report,variant);
+            const {trial,jobs}=playback.at(record,record.duration);
+            assert.ok(trial.special);
+            assert.equal(jobs.length,0);
+            assert.deepEqual(trial.checks.map(c=>c.id),[kind]);
+            const data=trial.events.filter(e=>e.evidence).at(-1).evidence;
+            assert.equal(data.kind,kind);
+            assert.ok(data.samples.length && data.rows.length);
+            assert.ok(!playback.at(record,0).trial.special);
+        }
+    }
+});
+
 test("the nine original cases retain trial order and variant selection",()=>{
     for(let i=1;i<=9;i++){
         const file=path.join(__dirname,"cases","T0"+i+".json.gz");

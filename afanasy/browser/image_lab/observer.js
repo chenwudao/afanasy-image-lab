@@ -20,6 +20,7 @@ const labels={gray:"灰度",invert:"反色",gaussian:"高斯模糊",median:"中�
 const finished=j=>["done","error","rejected"].includes(j.state);
 const seconds=ms=>(ms/1000).toFixed(2)+" 秒";
 let report,record,current,position=0,playing=false,timer,lastTick,recording=false,following=false;
+let lastSpecial=null;
 let selectedKey,selectedTile=0,previousTrial,archive=false,visible=[],cachedList="";
 function urlFor(endpoint){
     const url=new URL("/api/"+endpoint,location.origin);
@@ -386,9 +387,13 @@ function paint(){
     el("empty").hidden=!!job||!!trial.special;
     el("emptyCopy").textContent=trial.error||"可拖动上方进度条，查看作业和执行端的状态。";
     if(trial.special){
+        const last=trial.events.findLast(e=>e.ms<=offset);
+        if(lastSpecial===last&&last&&!recording&&position<trial.end)return;
+        lastSpecial=last;
         el("verification").replaceChildren(Verification.fixed(trial.checks,trial.events,offset,!recording&&position>=trial.end));
         return;
     }
+    lastSpecial=null;
     const model=timelineModel(jobs.map(j=>({job:j,events:j.events})));
     monitor(model);
     if(job)drawJob(job,model);
@@ -408,18 +413,25 @@ function install(watch){
     el("seek").max=record.duration;
     const trial=el("trial");
     if(trial.options.length!==record.trials.length){
-        trial.replaceChildren(...record.trials.map((t,i)=>new Option(t.special?"专项验证":"第 "+t.rep+" 轮 · 方案 "+t.id,i)));
+        trial.replaceChildren(...record.trials.map((t,i)=>new Option(t.special?(t.checks?.map(c=>c.title).join(" / ")||"专项验证"):"第 "+t.rep+" 轮 · 方案 "+t.id,i)));
     }
     if(recording&&(first||following))return follow();
     if(!recording&&(first||following)){
-        pause();position=0;play();return;
+        pause();
+        const special=record.trials.find(t=>t.special&&t.events.some(e=>e.evidence?.kind));
+        if(special){
+            position=record.duration;
+            paint();
+            return;
+        }
+        position=0;play();return;
     }
     position=Math.min(position,record.duration);
     if(!playing)paint();
 }
 function nameRun(name){
     el("runName").textContent=name;
-    document.title=name+" · 测试回放 · TileFlow";
+    document.title=name+" · 测试回放 · ImageNexus";
 }
 async function watch(){
     try{

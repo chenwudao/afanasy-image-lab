@@ -276,7 +276,7 @@ for(const doc of el("guideDocs").querySelectorAll("details")){
         const file=new Blob([["# "+title,...paragraphs].join("\n\n")],{type:"text/markdown;charset=utf-8"});
         const link=create("a");
         link.href=URL.createObjectURL(file);
-        link.download="TileFlow-"+title+".md";
+        link.download="ImageNexus-"+title+".md";
         link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     };

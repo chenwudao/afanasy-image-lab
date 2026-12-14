@@ -131,3 +131,16 @@
 
 .tc :is(.tc-record-actions,.tc-playback-actions) button.tc-primary {padding:7px 12px;}
 .tc .tc-playback-actions button[aria-expanded=true] {background:var(--tint);color:var(--accent);border-color:currentColor;}
+.experiment-view {margin:14px 0;padding:16px;border:1px solid #8298ae55;border-radius:12px;overflow-wrap:anywhere}
+.experiment-view :is(select,button,input,progress) {margin:6px 10px 6px 0;vertical-align:middle;accent-color:#2886d6}
+.experiment-view input[type=range] {width:min(300px,100%)}
+.experiment-view output {display:block;font-variant-numeric:tabular-nums}
+.experiment-chart {height:68px;display:flex;align-items:end;background:#7996b014;margin-bottom:6px}
+.experiment-chart i {flex:1;background:#2985c9;min-width:0}
+.experiment-chart i:hover {background:#ef9e39}
+.experiment-stage {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.experiment-stage span {border:1px solid #8298ae60;border-radius:7px;padding:10px;text-align:center;font-weight:600}
+.experiment-stage .accent {background:#1669ab;color:white}
+.experiment-stage .retry {background:#a4470a;color:white}
+.experiment-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.experiment-grid strong {grid-column:1/-1}

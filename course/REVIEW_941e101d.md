@@ -1,4 +1,6 @@
-# TileFlow 课设验收核对
+# ImageNexus 课设验收核对
+
+> 本页保留 941e101d 的历史验收范围。当前版本的 13 类实测案例见[回放目录](cases/README.md)，新增内存、备份与服务器恢复实验见[专项说明](STUDIO.md#t10t13-专项实验与回放)。
 
 2026-12-13，核对[代码版本 941e101d](https://github.com/chenwudao/afanasy-image-lab/commit/941e101d394c35cb41ed94e15bf2e9bb52cddd41)、《2026 年秋季学期操作系统实训课程指引》四页原文、[调研与里程碑](SYSTEM_REVIEW.md)、[最新计划](NEXT_STEPS.md)和[项目约束](PROJECT_CONSTRAINTS.md)。本次在 Ubuntu / WSL2 使用本机已构建的原生程序重跑六个预设；表中其他专项实验引用对应的归档结果。历史计划中“未实现”“待推送”等描述只代表撰写时点。实际评分由课程教师认定。
 

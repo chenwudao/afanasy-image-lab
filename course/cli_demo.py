@@ -1,4 +1,4 @@
-"""Demonstrate a TileFlow job using two logged-in CLI profiles."""
+"""Demonstrate a ImageNexus job using two logged-in CLI profiles."""
 import argparse
 import json
 from pathlib import Path

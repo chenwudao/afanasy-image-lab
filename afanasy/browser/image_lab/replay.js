@@ -68,6 +68,8 @@ window.TestReplay=(()=>{
         seek.setAttribute("aria-label","定位测试组次或验证步骤");seek.oninput=()=>jump(Number(seek.value));
         play.disabled=seek.disabled=count<2;
         bar.append(play,previous,seek,position,next);
+        const special=events.findLastIndex(e=>e.evidence?.kind);
+        if(special>=0)bar.append(button("查看专项实验",()=>jump(trials.length+special)));
         const measured=data.analysis.groups.filter(g=>g.throughput!=null);
         box.append(title,node("p","muted",stamp+" · "+(environment.version?.slice(0,9)||"版本指纹见报告")+
             (openWindow?"":" · 离线回放按组次展示，每步间隔 2.5 秒")));
@@ -191,7 +193,7 @@ window.TestReplay=(()=>{
                     variants.append(uiHeading("summary","按方案查看",item.variants.length));
                     for(const variant of item.variants){
                         const text=Object.entries(variant.values).map(([k,v])=>(labels[k]||k)+" "+(labels[v]||format(v))).join(" / ");
-                        const option=button(text,()=>choose(option,item,variant.id));
+                        const option=button(text||"固定配置",()=>choose(option,item,variant.id));
                         variants.append(option);
                     }
                     menu.append(variants);

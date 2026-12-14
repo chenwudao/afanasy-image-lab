@@ -7,7 +7,7 @@ import math
 import random
 
 import resource_settings as settings
-from check_catalog import checks_for
+from check_catalog import checks_for, EXPERIMENTS
 
 WORK = dict(dataset="Natural120-v1", users=4, jobsPerUser=3, resolution=[256, 192],
             operation="gaussian", arrival="closed-loop", urgentRatio=.25, seed=42,
@@ -64,6 +64,10 @@ def presets():
          dict(layout=["side", "auto"]), dict(resolution=[768, 512]), {}),
         ("综合稳定性", "持续混合提交时，中断是否影响其他用户的完成与校验？",
          dict(users=[2, 4, 8]), dict(arrival="periodic", jobsPerUser=5), dict(count=1, delayMs=250)),
+        ("用户态虚拟内存", "相同页框数下，哪种算法缺页最少？", {}, dict(users=1, jobsPerUser=1), {}),
+        ("文件块缓存对照", "相同访问串下，置换策略如何影响镜像读取？", dict(cache=["lru","fifo","clock"]), dict(users=1, jobsPerUser=1), {}),
+        ("在线备份与恢复", "写入期间能否恢复一致的镜像？", {}, dict(users=1, jobsPerUser=1), {}),
+        ("服务器崩溃续跑", "不同中断点需要重算哪些块？", {}, dict(users=1, jobsPerUser=1), {}),
     ]
     result = []
     for i, (name, question, sweep, work, fault) in enumerate(specs, 1):
@@ -72,6 +76,10 @@ def presets():
         plan = dict(version=1, name=name, design="single", base=base.copy(), sweep=sweep,
                     workload={**WORK, **work, "dataset": dataset}, execution=EXEC.copy(), objective=GOAL.copy(),
                     fault={**FAULT, **fault})
+        if i >= 10:
+            plan["category"] = f"T{i:02}"
+        if i == 11:
+            plan["base"]["cacheBlocks"] = 2
         item = dict(code=f"T{i:02}", question=question, plan=plan)
         if i in (3, 4, 8, 9):
             item["baseline"] = deepcopy(plan)
@@ -140,10 +148,22 @@ def validate_work(w, fault):
 
 def expand(plan, hardware):
     fields(plan, ("name", "version", "design", "base", "workload", "execution", "objective",
-                  "fault", "sweep", "scenarios", "category", "checks"), "计划")
+                  "fault", "sweep", "scenarios", "category", "checks", "experiment"), "计划")
     if "category" in plan:
         require(plan["category"] in ["custom", *(p["code"] for p in presets())], "请选择有效的测试类别")
     available = checks_for(plan.get("category"))
+    options = plan.get("experiment", {})
+    require(isinstance(options, dict), "实验参数必须是对象")
+    spec = EXPERIMENTS.get(available[0]["id"]) if available else None
+    fields(options, [spec[0]] if spec else [], "实验参数")
+    if spec:
+        key, default, *bounds = spec
+        value = options.get(key, default)
+        if key == "point":
+            require(value in spec[1:], "请选择有效的崩溃时点")
+        else:
+            number(value, *bounds, key)
+        available[0]["options"] = {key:value}
     allowed = [check["id"] for check in available]
     selected = plan.get("checks", allowed)
     require(isinstance(selected, list) and len(selected) <= len(allowed)

@@ -43,7 +43,7 @@ def record(folder):
 def metadata():
     source = Path(__file__).resolve().parent
     files = [source / (name + ".py") for name in ("test_runner", "test_plan", "test_workload", "test_analysis",
-                                                  "verification", "check_catalog", "preset_checks", "core_checks",
+                                                  "verification", "experiments", "crash_acceptance", "check_catalog", "preset_checks", "core_checks",
                                                   "filter_benchmark", "resource_settings", "placement", "console_cluster")]
     files.extend(source.parent / "dataset" / name for name in ("natural120.json", "sipi70.json"))
     binaries = [shutil.which(name) for name in ("afserver", "afrender", "af-image-worker", "af-image-fs")]

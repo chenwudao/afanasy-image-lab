@@ -1,4 +1,4 @@
-"""TileFlow public ABI. Keys match Flask rules, never user-supplied URLs."""
+"""ImageNexus public ABI. Keys match Flask rules, never user-supplied URLs."""
 PUBLIC = {
     "GET setup": "setup-status", "POST setup": "setup",
     "POST register": "register", "POST login": "login",

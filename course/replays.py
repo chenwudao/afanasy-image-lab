@@ -80,7 +80,7 @@ def entry(folder):
 BUNDLED = Path(__file__).with_name("cases")
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=24)
 def bundled_item(path, mtime, size):
     raw = gzip.decompress(path.read_bytes())
     report = json.loads(raw)
@@ -99,7 +99,7 @@ def bundled_item(path, mtime, size):
 
 
 def developer_cases():
-    for path in sorted(BUNDLED.glob("T0[1-9].json.gz")):
+    for path in sorted(BUNDLED.glob("T[01][0-9].json.gz")):
         if path.is_symlink():
             continue
         try:
@@ -150,7 +150,7 @@ def standard_code(report):
     for template in (item["plan"], item.get("baseline")):
         if template:
             template["workload"]["dataset"] = report["plan"]["workload"]["dataset"]
-            if template == {k:v for k,v in report["plan"].items() if k != "category"}:
+            if {k:v for k,v in template.items() if k != "category"} == {k:v for k,v in report["plan"].items() if k != "category"}:
                 return code
     raise ValueError("Only the input dataset may differ from the standard plan")
 

@@ -1,5 +1,16 @@
 """Fixed verification workloads. Kept independent of native libraries for plan previews."""
+EXPERIMENTS = {
+    "paging": ("frames", 3, 1, 8),
+    "blocks": ("blocks", 2, 1, 4),
+    "snapshot": ("sizeMiB", 32, 16, 128),
+    "restart": ("point", "all", "computing", "before-confirm", "before-stitch"),
+}
+
 PRESETS = {
+    "paging": ("虚拟页置换", "内存", "用户态页表以 4 KiB 页处理同一张灰度图，比较 FIFO、LRU、Clock 和离线 OPT。", "核对缺页、脏页写回和反色像素。不是 Linux 内核换页。"),
+    "blocks": ("文件块缓存", "存储", "在独立 disk.img 上用相同访问串比较 LRU、FIFO、Clock。", "核对命中率、数据 pread 次数及 CRC32。"),
+    "snapshot": ("在线镜像备份", "存储", "作业在途时备份到独立镜像并恢复。", "已完成 PNG 哈希一致，在途作业仅保留已提交块。"),
+    "restart": ("调度服务崩溃续跑", "恢复", "仅终止隔离测试服务器，检查不同提交边界。", "只重算缺块，已提交内容不变，逐像素一致。"),
     "baseline":("固定照片性能对照","核心","4 人处理 120 张不同实拍照片，固定 256×192、高斯模糊和 128 像素分块。对比 1、2、4、8 端。",
                 "每档三轮，每轮 120 张逐像素正确且无重复提交。需要 systemd 用户会话。"),
     "shares":("全局名额借用与收回","核心","总上限 4，分别让急件和普通图占满，再由另一类申请。对照 50% 和自动比例。",
@@ -32,6 +43,7 @@ PRESETS = {
 
 
 GROUPS = {
+    "T10": ("paging",), "T11": ("blocks",), "T12": ("snapshot",), "T13": ("restart",),
     "T01": ("baseline",), "T02": ("images",), "T03": ("load",),
     "T04": ("priority", "shares", "competition"), "T06": ("sessions", "storage"),
     "T07": ("recovery",), "T09": ("joint",),

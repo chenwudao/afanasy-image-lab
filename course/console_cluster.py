@@ -1,4 +1,4 @@
-"""Start the TileFlow image processing workbench."""
+"""Start the ImageNexus image processing workbench."""
 
 import argparse
 import json
@@ -69,7 +69,7 @@ def main():
         default=os.getenv("IMAGE_LAB_AGING_MS", "30000"),
         help="normal tile promotion delay in milliseconds",
     )
-    parser.add_argument("--demo", action="store_true", help="use the isolated local TileFlow demo store")
+    parser.add_argument("--demo", action="store_true", help="use the isolated local ImageNexus demo store")
     parser.add_argument("--managers", type=int, default=1, help="manager accounts in a new demo (default: 1)")
     parser.add_argument("--users", type=int, default=4, help="ordinary accounts in a new demo")
     parser.add_argument("--memory-mib", type=int, default=768, help="soft service budget, zero disables")
@@ -347,7 +347,7 @@ def main():
         supervisor.launch(
             [sys.executable, str(root / "course/web.py"), "serve", "--port", str(args.port)], "image-web"
         )
-        print(f"TileFlow: http://127.0.0.1:{args.port}  scheduler={args.scheduler}", flush=True)
+        print(f"ImageNexus: http://127.0.0.1:{args.port}  scheduler={args.scheduler}", flush=True)
         while True:
             supervisor.tick(wait_for_server, request)
             if (store / "workers.pending").exists():

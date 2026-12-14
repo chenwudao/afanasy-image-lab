@@ -1,4 +1,4 @@
-"""Bounded restarts for child services owned by one TileFlow launcher."""
+"""Bounded restarts for child services owned by one ImageNexus launcher."""
 
 from collections import defaultdict, deque
 import ctypes

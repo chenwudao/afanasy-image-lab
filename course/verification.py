@@ -27,6 +27,7 @@ def execute(folder, checks, persist, stop_on_failure=False):
         key = check["id"]
         output = folder/"checks"/key
         output.mkdir(parents=True)
+        write_record(output/"options.json", check.get("options", {}))
         emit(check, "running")
         cmd = [sys.executable, "-u", str(Path(__file__).with_name("preset_checks.py")), key, str(output)]
         env = {k:v for k,v in os.environ.items() if not k.startswith(("TILEFLOW_", "IMAGE_LAB_"))}
@@ -69,6 +70,9 @@ def execute(folder, checks, persist, stop_on_failure=False):
                         except subprocess.TimeoutExpired:
                             os.killpg(proc.pid, signal.SIGKILL)
                             proc.wait()
+            samples = output/"pss.json"
+            if previous and previous.get("kind") == key and samples.exists():
+                emit(check, "evidence", evidence={**previous, "samples":read_record(samples)})
             if code or read_record(output/"status.json").get("status") != "passed":
                 lines = (output/"check.log").read_text(errors="replace").splitlines()
                 error = next((s for s in reversed(lines) if s.startswith("验证失败")),

@@ -14,7 +14,7 @@ from test_runner import machine, new_run, run
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("template", "validate", "preview", "run", "report"))
-    parser.add_argument("source", help="T01–T09 / plan.json / run ID")
+    parser.add_argument("source", help="T01–T13 / plan.json / run ID")
     parser.add_argument("--baseline", action="store_true", help="导出单算子高斯基线")
     parser.add_argument("--archive", type=Path,
                         default=Path(os.getenv("IMAGE_LAB_ROOT", "course-runtime")) / "preset-runs")
@@ -24,7 +24,7 @@ def main():
     if args.action == "template":
         options = {p["code"]: p.get("baseline",p["plan"]) if args.baseline else p["plan"] for p in presets()}
         if args.source not in options:
-            parser.error("模板编号应为 T01 至 T09")
+            parser.error("模板编号应为 T01 至 T13")
         result = dict(options[args.source], category=args.source)
     elif args.action == "report":
         if not re.fullmatch(r"matrix-[a-z0-9_]+", args.source):

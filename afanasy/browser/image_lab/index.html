@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TileFlow 图块工坊</title>
+<title>ImageNexus</title>
 <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/console.css">
 <script defer src="/assets/common.js"></script><script defer src="/assets/tasks.js"></script>
 <script defer src="/assets/timeline.js"></script>
@@ -18,7 +18,7 @@
 <script defer src="/assets/control_panel.js"></script><link rel="stylesheet" href="/assets/studio.css">
 <script defer src="/assets/replay.js"></script><script defer src="/assets/operations.js"></script><script defer src="/assets/vault.js"></script><script defer src="/assets/folders.js"></script><script defer src="/assets/urgent.js"></script><script defer src="/assets/gallery.js"></script><script defer src="/assets/panel_resize.js"></script></head>
 <body data-view="workbench"><header class="mast"><div class="mast-inner">
-<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>TileFlow <b>图块工坊</b></span></div>
+<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>ImageNexus</span></div>
 <nav id="viewNav" aria-label="工作区导航" hidden><button id="workbenchNav" type="button" aria-current="page">图像处理</button><button id="galleryNav" type="button">图片库</button><button id="archiveNav" type="button">作业记录</button><button id="reportNav" type="button" hidden>测试中心</button><button id="storageNav" type="button">文件系统</button><button id="settingsNav" type="button">设置<span id="settingsPending"></span></button></nav>
 <div id="accountMenu" hidden>
 <button type="button" id="identity" aria-expanded="false" aria-controls="accountOptions" title="账户菜单">
@@ -107,7 +107,7 @@
 <details class="admin-guide" name="manual"><summary>资源监视与故障恢复</summary>
 <article>
 <h4>从资源占用定位作业</h4>
-<p>在「图像处理」右侧查看服务器负载与 TileFlow 服务占用。点击进程列表的 CPU 或内存表头排序，展开作业查看各图块对应的 PID。点击分类展开成员，右键分类或点击成员可管理执行端、查看服务记录。计算进程可能被不同作业重复使用。</p>
+<p>在「图像处理」右侧查看服务器负载与 ImageNexus 服务占用。点击进程列表的 CPU 或内存表头排序，展开作业查看各图块对应的 PID。点击分类展开成员，右键分类或点击成员可管理执行端、查看服务记录。计算进程可能被不同作业重复使用。</p>
 <h4>理解采样值</h4>
 <p>进程 CPU 按服务可用配额折算，内存按共享比例分摊。刚启动的进程需要两次采样才能算出 CPU。横线表示暂无数据，≥ 表示只统计到部分进程。「资源保护」中可查看服务内存、原图缓存和恢复记录。</p>
 <h4>维护执行端</h4>
@@ -124,11 +124,12 @@
 <h4>保存并确认</h4>
 <p>点击「策略脚本」旁的 ⓘ 查看可用条件与限制，点击「保存设置」。如果有作业正在执行或暂停，先处理这些作业再重试。根据页面提示核对生效状态。调度在启动时选择，图片划分在每张图片提交时计算。若要停用脚本，清空内容并保存。</p>
 <h4>对照历史结果</h4>
-<p>在「测试记录」与「历史回放」中，选择「本地离线回放」逐轮查看，或用「新窗口回放」同步查看图块、进程和资源。可在顶部暂停、调速、拖动进度或切换组次。验证步骤随实际执行进度展示，在回放组次中选择「专项验证」查看固定条件下的实测证据。可将符合条件的记录添加到「历史回放」。按分类查看开发者案例和本机精选。移出案例库会保留原始记录。需要验证刚保存的配置时，请重新提交测试图片。</p>
+<p>在「测试记录」与「历史回放」中，选择「本地离线回放」逐轮查看，或用「新窗口回放」同步查看图块、进程和资源。可在顶部暂停、调速、拖动进度或切换组次。验证步骤随实际执行进度展示，在回放组次中选择对应专项名称查看固定条件下的实测证据。可将符合条件的记录添加到「历史回放」。按分类查看开发者案例和本机精选。移出案例库会保留原始记录。需要验证刚保存的配置时，请重新提交测试图片。</p>
+<p>T10 模拟虚拟页置换，T11 对比文件块缓存，T12 验证在线备份，T13 验证服务器崩溃续跑。在「自定义测试 → 功能验证」设置专项参数。在「历史回放」打开对应案例，点击「本地离线回放 → 查看专项实验」，或在新窗口查看资源采样与专项图示。</p>
 </article></details>
 </div>
 <button type="button" class="primary" data-close>知道了</button></dialog>
-<main><form id="login" aria-label="登录"><h1>TileFlow</h1><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button><div class="login-links"><button type="button" id="helpLogin">使用指引</button><button type="button" id="forgot">忘记密码</button></div></form>
+<main><form id="login" aria-label="登录"><h1>ImageNexus</h1><label>用户名<input name="name" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button><div class="login-links"><button type="button" id="helpLogin">使用指引</button><button type="button" id="forgot">忘记密码</button></div></form>
 <dialog id="accountDialog" aria-labelledby="actionTitle"><div class="heading"><h2 id="actionTitle"></h2><button type="button" data-close aria-label="关闭">×</button></div>
 <form id="accountAction"><p id="actionNote"></p>
 <label>用户名<input name="name" autocomplete="username" required></label>
@@ -244,7 +245,7 @@
 </div>
 <p id="vaultMessage" role="status"></p><div id="versions"></div>
 <details id="mounts"><summary>挂载其他磁盘</summary>
-<p id="mountHelp" class="explanation">将 TileFlow 镜像放入实例的 volumes/磁盘名/disk.img，刷新后选择。校验通过后只读浏览，不改动主盘。</p>
+<p id="mountHelp" class="explanation">将 ImageNexus 镜像放入实例的 volumes/磁盘名/disk.img，刷新后选择。校验通过后只读浏览，不改动主盘。</p>
 <div class="vault-tools"><select id="mountName" aria-label="选择磁盘"></select><button id="mountDisk" type="button">校验并挂载</button><button id="unmountDisk" type="button">卸载</button></div><div id="mountTree"></div></details>
 </section>
 <section id="explorer" class="setting-card" aria-labelledby="explorerTitle">
@@ -353,7 +354,7 @@
 <section id="historyRail" hidden class="monitor-card"><h2>作业资源回放</h2><div id="jobUsage" hidden></div><div id="historyCPU" hidden></div><dl id="historyReadings"></dl><p id="usageEmpty">此作业没有资源采样</p></section>
 <section id="memoryPanel" hidden aria-label="实时资源">
 <div class="monitor-heading"><h2>资源监视器</h2><span id="memoryTime"></span></div>
-<p id="hostHelp" class="explanation">服务器 CPU 统计分配给 TileFlow 的逻辑核上所有进程的忙碌程度。服务器内存按 Linux 可见总量与可用量计算。使用 WSL 时，两者反映 Linux 虚拟机内的负载。下方服务 CPU 和服务内存仅统计 TileFlow。</p>
+<p id="hostHelp" class="explanation">服务器 CPU 统计分配给 ImageNexus 的逻辑核上所有进程的忙碌程度。服务器内存按 Linux 可见总量与可用量计算。使用 WSL 时，两者反映 Linux 虚拟机内的负载。下方服务 CPU 和服务内存仅统计 ImageNexus。</p>
 <div id="hostCharts"></div>
 <dl id="liveReadings"></dl>
 <section id="adminDispatch">

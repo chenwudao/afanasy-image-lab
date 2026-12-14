@@ -91,8 +91,31 @@ class Plans(unittest.TestCase):
             events = json.loads((folder / "verification.json").read_text())["events"]
             self.assertEqual(events[-1]["state"], "cancelled")
 
+    def test_experiment_scope_and_bounds(self):
+        for index, key, value, bad in [(10,"frames",4,0),(11,"blocks",1,5),
+                                       (12,"sizeMiB",64,512),(13,"point","before-confirm","unknown")]:
+            plan = presets()[index-1]["plan"]
+            plan["experiment"] = {key:value}
+            check, = expand(plan, HOST)["checks"]
+            self.assertEqual(check["options"], plan["experiment"])
+            self.assertEqual(expand(dict(plan, checks=[]), HOST)["checks"], [])
+            for change in (dict(category="T04"),dict(checks=["recovery"]),dict(experiment={key:bad})):
+                with self.assertRaises(ValueError):
+                    expand(dict(plan, **change), HOST)
+
+    def test_pager(self):
+        from experiments import page_run
+        trace = [0,1,2,0,1,3,0,1,2,3,4,3,2,1,0,4,5,6,7,5,6,7]
+        for policy, expected in zip(("FIFO","LRU","Clock","OPT"), (14,13,14,11)):
+            disk = {p:bytes([p])*64 for p in set(trace)}
+            steps, faults, writes, flush = page_run(policy,3,trace,disk.get,disk.__setitem__)
+            self.assertEqual(faults, expected)
+            self.assertEqual(writes+flush, faults)
+            self.assertTrue(all(s["page"] in s["frames"] and len(s["frames"])==3 for s in steps))
+            self.assertTrue(all(data==bytes([255-p])*64 for p,data in disk.items()))
+
     def test_all_templates(self):
-        self.assertEqual([t["code"] for t in presets()], [f"T{i:02}" for i in range(1, 10)])
+        self.assertEqual([t["code"] for t in presets()], [f"T{i:02}" for i in range(1, 14)])
         for item in presets():
             before = copy.deepcopy(item["plan"])
             matrix = expand(item["plan"], HOST)

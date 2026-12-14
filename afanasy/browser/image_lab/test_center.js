@@ -166,8 +166,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             box.append(choices);
         }
-        box.append(facts,uiHeading("h3","对照变量",labels[variable]),
-            node("p","tc-values",plan.sweep[variable].map(format).join("　 /　 ")),controls);
+        box.append(facts);
+        if(variable)box.append(uiHeading("h3","对照变量",labels[variable]),
+            node("p","tc-values",plan.sweep[variable].map(format).join("　 /　 ")));
+        box.append(controls);
         box.append(node("h3","","功能验证"),window.helpNote("验证范围","每轮核对作业受理、图块提交和成品。专项使用固定条件，整份计划执行一次，单独计时。"));
         for(const check of item.checks){
             const part=section(check.title);
@@ -323,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
             })));
         const category=node("div","tc-category"), caption=node("div");
         const field=select([["custom","自定义与多因素"],...catalog.templates.map(t=>[t.code,t.code+" "+t.plan.name])],
-            draft.category||"custom",v=>{draft.category=v;delete draft.checks;custom();});
+            draft.category||"custom",v=>{draft.category=v;delete draft.checks;delete draft.experiment;custom();});
         field.id="tc-category";
         const categoryLabel=node("label","","测试类别");
         categoryLabel.htmlFor=field.id;
@@ -345,6 +347,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
                 const line=node("label");line.append(field,document.createTextNode(" "+c.title));
                 group.append(line,window.helpNote("预期结果",c.expected));
+            }
+            const specs={
+                T10:["frames","物理页框数（模拟）",3,1,8],
+                T11:["blocks","专项缓存块数",2,1,4],
+                T12:["sizeMiB","专项镜像容量 MiB",32,16,128],
+                T13:["point","服务器中断点","all"]
+            };
+            const spec=specs[draft.category];
+            if(spec){
+                const [key,label,initial,min,max]=spec;
+                const change=v=>{draft.experiment={[key]:v};refresh();};
+                const value=draft.experiment?.[key]??initial;
+                const input=key==="point"?select([["all","全部三个时点"],["computing","计算中"],
+                    ["before-confirm","提交确认前"],["before-stitch","拼图前"]],value,change):node("input");
+                if(key!=="point"){
+                    Object.assign(input,{type:"number",min,max,value});
+                    input.oninput=()=>change(input.valueAsNumber);
+                }
+                const line=node("label","",label+" ");
+                line.append(input);group.append(line,window.helpNote("专项范围",template.checks[0].scenario+
+                    " 下方参数用于常规图像负载，专项单独计时。"));
             }
             editor.append(group);
         }

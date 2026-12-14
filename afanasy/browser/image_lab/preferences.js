@@ -7,9 +7,7 @@
     const modes=[...document.querySelectorAll("input[name=appearanceMode]")];
     const defaults={theme:"jade",mode:"light",font:"system",language:"zh-CN"};
     let key="";
-    const english=new Map(`TileFlow 图块工坊|TileFlow
-图块工坊|TileFlow
-图像处理|Image processing
+    const english=new Map(`图像处理|Image processing
 图片库|Gallery
 作业记录|Job history
 测试中心|Test center
@@ -89,7 +87,7 @@
 挂载其他磁盘说明|About mounting disks
 样本集按测试顺序排列。Kodak24 与 Natural120 的前 24 张共用原图。自定义图片可放入新建文件夹。|Datasets follow test order. Kodak24 shares the first 24 images of Natural120. Create folders for your own images.
 备份保存在主镜像外，包含主盘文件和作业数据。自动备份开启后，系统在空闲时按日备份有变化的主盘，保留最近 3 份自动版本。|Backups contain files and job data outside the main image. When enabled, automatic backups run daily when idle if the disk changed. The last three automatic versions are kept.
-将 TileFlow 镜像放入实例的 volumes/磁盘名/disk.img，刷新后选择。校验通过后只读浏览，不改动主盘。|Place the image at volumes/disk-name/disk.img and refresh. Verified images open read-only.
+将 ImageNexus 镜像放入实例的 volumes/磁盘名/disk.img，刷新后选择。校验通过后只读浏览，不改动主盘。|Place the image at volumes/disk-name/disk.img and refresh. Verified images open read-only.
 暂无备份|No backups
 配色方案|Color scheme
 显示模式|Display mode

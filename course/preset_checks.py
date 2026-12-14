@@ -346,6 +346,11 @@ CHECKS = dict(baseline=baseline, shares=shares, images=images, priority=priority
               load=load, joint=joint, competition=competition)
 
 
+from check_catalog import EXPERIMENTS
+from experiments import experiment
+CHECKS.update(dict.fromkeys(EXPERIMENTS, experiment))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("preset", choices=CHECKS)
@@ -378,17 +383,22 @@ def main():
     def monitor():
         while not stop_sampling.is_set():
             pids=[p.pid for p in list(integration.processes) if p.poll() is None]
+            if args.preset in EXPERIMENTS:
+                pids.append(os.getpid())
             if pids:
                 mem=memory_sample(pids)
                 if "pss" in mem:
                     points.append(dict(ms=round((time.monotonic()-started)*1000),
                                        mib=round(mem["pss"]/1048576,2)))
-            stop_sampling.wait(.4)
+            stop_sampling.wait(.02 if args.preset in ("paging","blocks") else .4)
     sampler=threading.Thread(target=monitor,daemon=True)
     sampler.start()
     status = "failed"
     try:
-        CHECKS[args.preset](runtime, output)
+        if args.preset in EXPERIMENTS:
+            experiment(args.preset, runtime, output, progress, done)
+        else:
+            CHECKS[args.preset](runtime, output)
         status = "passed"
     except Exception as error:
         print(f"验证失败：{error}", flush=True)

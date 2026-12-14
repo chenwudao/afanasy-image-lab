@@ -1,4 +1,4 @@
-"""Independent, whole-image CPU check for TileFlow's deterministic RGB8 operations."""
+"""Independent, whole-image CPU check for ImageNexus's deterministic RGB8 operations."""
 
 import cv2
 import numpy as np

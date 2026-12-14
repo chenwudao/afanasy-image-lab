@@ -8,7 +8,7 @@ from image_store import names, read
 from submit import submit
 
 
-def check_crashes(runtime, start, shutdown, launch, processes, events, until, done):
+def check_crashes(runtime, start, shutdown, launch, processes, events, until, done, points=("computing","before-confirm","before-stitch"), record=None):
     import cv2
     import numpy as np
 
@@ -20,7 +20,10 @@ def check_crashes(runtime, start, shutdown, launch, processes, events, until, do
     def committed(directory):
         return {int(n[5:-4]) for n in names(directory) if n.startswith("tile-") and n.endswith(".rgb")}
 
-    for point in ("computing","before-confirm","before-stitch"):
+    import time
+    for point in points:
+        if record:
+            record(point, None, None)
         shutdown()
         marker = runtime / f"crash-{point}.ready"
         if point!="computing":
@@ -58,8 +61,10 @@ def check_crashes(runtime, start, shutdown, launch, processes, events, until, do
             assert before==tiles
         saved = {tile: read(directory,f"tile-{tile}.rgb") for tile in before}
         dispatches = {(int(row[1]),int(row[2])) for row in events(directory) if row[3]=="dispatched"}
+        started = time.monotonic()
         launch("afserver","image-manager")
         until("crashed job recovered",lambda: done(job),160)
+        elapsed = round((time.monotonic()-started)*1000)
         after = [(int(row[1]),int(row[2])) for row in events(directory) if row[3]=="dispatched"]
         resumed = [(tile,attempt) for tile,attempt in after if (tile,attempt) not in dispatches]
         assert {tile for tile,_ in resumed} == tiles-before, (point,before,resumed)
@@ -78,5 +83,7 @@ def check_crashes(runtime, start, shutdown, launch, processes, events, until, do
         output = export_png(directory,runtime/f"recovered-{point}.png")
         actual = cv2.imread(str(output))[:,:,::-1]
         assert np.array_equal(actual,serial)
+        if record:
+            record(point, sorted(before), elapsed)
         print(f"PASS crash {point}: checkpoint={sorted(before)}, "
               f"recomputed={sorted(tiles-before)}, 9 counted, 0/19500 differing pixels")
