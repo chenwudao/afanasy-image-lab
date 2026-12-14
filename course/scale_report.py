@@ -60,7 +60,7 @@ if __name__=="__main__":
     p.add_argument("--rounds",type=int,choices=(1,2,3),default=3)
     args=p.parse_args()
     data=collect(args.directory,args.rounds)
-    destination=Path(__file__).parent/"results"/"user-scale.json.gz"
+    destination=args.directory/"user-scale.json.gz"
     temp=destination.with_suffix(".tmp")
     temp.write_bytes(gzip.compress(json.dumps(data,separators=(",",":")).encode(),mtime=0))
     temp.replace(destination)

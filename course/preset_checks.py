@@ -1,4 +1,4 @@
-"""One-click course checks, each run in its own native cluster and disk image."""
+"""Isolated verification worker for one test plan."""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -21,52 +21,18 @@ from image_job import submit_encoded
 from image_store import read
 from integration import check_full_image, shutdown, start, until
 from preset_archive import write_record
+from check_catalog import PRESETS
 from core_checks import shares, baseline
-from photo_set import supplement
-
-
-SAMPLES = (
-    ("彩色鹦鹉", "kodim23.png"),
-    ("灯塔", "kodim19.png"),
-    ("自然照片 03", "kodim03.png"),
-    ("赛车", "kodim05.png"),
-    ("花窗", "kodim07.png"),
-    ("雏菊",supplement()[0]["name"]),
-    ("向日葵",supplement()[58]["name"]),
-)
 DATASET = Path(__file__).resolve().parents[1] / "dataset"
-PRESET_SAMPLES = {"images": (0, 5, 4), "priority": (3, 0, 1), "recovery": (6,), "sessions": (0, 1)}
 
-PRESETS = {
-    "baseline":("固定照片性能对照","核心","4 人处理 120 张不同实拍照片，固定 256×192、高斯模糊和 128 像素分块。对比 1、2、4、8 端。",
-                "每档三轮，每轮 120 张逐像素正确且无重复提交。需要 systemd 用户会话。"),
-    "shares":("全局名额借用与收回","核心","总上限 4，分别让急件和普通图占满，再由另一类申请。对照 50% 和自动比例。",
-              "空闲可借满，竞争时另一类能获得释放的名额，重试不重复计数。"),
-    "competition": ("四用户错峰竞争", "调度与公平性",
-                    "两人各交 4 张普通图，另两人分四波交急件。对照严格优先、等待老化和加权轮转。",
-                    "每种策略都应完成 16 张图，像素一致且没有重复提交。普通首派等待达到 3 秒单列，不据此判定失败。"),
-    "joint": ("急件插队与进程故障", "综合演示",
-              "四端处理甲的 16 张普通图，乙加入急件，管理员终止一个正在计算的进程。",
-              "17 张成品逐像素一致，已保存块不变，故障块仅重派一次，末尾队列清空。"),
-    "images": ("图片分块与像素校验", "课程要求",
-               "先看 384×256 鹦鹉图的 6×4 分块，再用雏菊和花窗检查半宽、窄边及单像素。",
-               "对比整图计算结果，像素差应为 0，同时核对边缘块尺寸。"),
-    "priority": ("四进程与优先级", "课程要求",
-                 "赛车图切成 5×3。等四个 PID 同时计算，再提交鹦鹉和灯塔两个高优先级单块作业。",
-                 "已运行的普通块继续执行。下两个空位按入队顺序派给高优先级作业。"),
-    "recovery": ("终止一个进程并重派", "课程要求",
-                 "向日葵照片切成 3×3。分别通过管理员接口和 Linux 信号，各终止一个计算 PID。",
-                 "其他块继续运行。受影响的块重新入队，换 PID 后只提交一次，整张图最终完成。"),
-    "storage": ("镜像满盘与重启导出", "课程要求",
-                "用 64×64 自然照片测试独立镜像满盘、释放空间后的重试，以及正常重启导出。",
-                "满盘时不增加完成数。腾出空间后提交成功，重启导出的 PNG 与重启前一致。"),
-    "sessions": ("双客户端并发与权限", "课程要求",
-                 "两个普通账号同时提交鹦鹉与灯塔，测试错误文件拒绝和跨账号访问。",
-                 "错误输入不创建作业，两个有效作业都完成，普通账号只能查询和下载自己的作业。"),
-    "load": ("1 / 2 / 4 / 8 执行端负载对照", "补充实验",
-             "对同一批 20 个图块、4 个作业，用 1、2、4、8 个执行端分别跑 FIFO 和优先级，各跑一轮。",
-             "关闭演示延时，报告整批时间、吞吐和高优先级首派等待，自动核对成品。"),
-}
+
+def progress(*values, **kwargs):
+    """Publish only explicit, human-readable steps, never the worker log."""
+    print(*values, **kwargs)
+    root = os.environ.get("IMAGE_LAB_PRESET_ROOT")
+    if root:
+        with (Path(root)/"steps.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(" ".join(map(str, values))[:320], ensure_ascii=False)+"\n")
 
 
 def require(condition, description):
@@ -132,7 +98,7 @@ def images(runtime, output):
                                     f"{cols} 列 × {rows} 行", f"{edge_w}×{edge_h}", "0"],
                              job=directory.name, tile=cols*rows-1))
         publish(output, ["样图", "尺寸与格式", "分块", "右下块", "差异像素"], evidence)
-        print(f"{width}×{height} {suffix[1:].upper()}，{'灰度' if op == 'gray' else '反色'}"
+        progress(f"{width}×{height} {suffix[1:].upper()}，{'灰度' if op == 'gray' else '反色'}"
               f"，{cols*rows} 块，末块 {edge_w}×{edge_h}，0 个像素差异")
         if op == "gray":
             (output / "result.png").write_bytes(result)
@@ -154,7 +120,7 @@ def priority(runtime, output):
     encoded = sample(3, 320, 192)
     normal, directory = submit_encoded(encoded, "gray", delay_ms=4000, filename="赛车（普通）")
     initial = until("四个 PID 同时计算普通作业", lambda: four_active(directory), 25)
-    print("普通作业同时运行的四个 PID：" + "、".join(str(e["pid"]) for e in initial))
+    progress("普通作业同时运行的四个 PID：" + "、".join(str(e["pid"]) for e in initial))
     singles = [sample(i, 64, 64) for i in (0, 1)]
     high = [submit_encoded(data, "invert", "high", filename=name)
             for data, name in zip(singles, ("鹦鹉（急件 1）", "灯塔（急件 2）"))]
@@ -171,8 +137,8 @@ def priority(runtime, output):
     publish(output, ["实际派发序号", "作业优先级", "图块", "执行端"],
             [dict(cells=[seq, label, tile, worker or "旧日志"], job=key, tile=tile)
              for seq, label, tile, worker, key in group[:6]])
-    print("前六次派发：" + " → ".join(f"{label}块 {tile}" for _, label, tile, _, _ in group[:6]))
-    print("普通块未被抢占，同级按入队顺序。三张成品均与串行参考一致。")
+    progress("前六次派发：" + " → ".join(f"{label}块 {tile}" for _, label, tile, _, _ in group[:6]))
+    progress("普通块未被抢占，同级按入队顺序。三张成品均与串行参考一致。")
 
 
 def session_clients(app, *accounts):
@@ -209,7 +175,7 @@ def recovery(runtime, output):
             require(response.status_code == 200, f"终止接口返回 {response.status_code}")
         else:
             terminate_attempt(directory.name, tile, attempt, pid, signum=expected_signal)
-        print(f"{method}，已发送终止信号给 PID {pid}（图块 {tile}，第 {attempt} 次）")
+        progress(f"{method}，已发送终止信号给 PID {pid}（图块 {tile}，第 {attempt} 次）")
         result = finished(job, directory, encoded, "invert", 192, 192)
         exits = records(directory, f"signal-{int(expected_signal)}")
         requeued = records(directory, "requeued")
@@ -224,7 +190,7 @@ def recovery(runtime, output):
                                     f"{new[0]['time_ms']-exited['time_ms']} ms", "1 次"],
                              job=directory.name, tile=tile, focus=True))
         publish(output, ["触发方式", "重派图块", "旧 PID → 新 PID", "退出至接手", "正式提交"], evidence)
-        print(f"PID {pid} 退出 → 图块 {tile} 重新入队 → PID {new[0]['pid']} 接手 → 只提交 1 次")
+        progress(f"PID {pid} 退出 → 图块 {tile} 重新入队 → PID {new[0]['pid']} 接手 → 只提交 1 次")
         (output / "result.png").write_bytes(result)
 
 
@@ -237,14 +203,14 @@ def storage(runtime, output):
     def full(_):
         evidence.append(dict(cells=["空间不足", "0 / 1", "成品未发布"]))
         publish(output, ["阶段", "已提交图块", "观察结果"], evidence)
-        print("镜像满时已提交 0 块，成品未发布。")
+        progress("镜像满时已提交 0 块，成品未发布。")
 
-    print("正在独立小镜像中保留一个空闲块，等待计算进程返回。")
+    progress("正在独立小镜像中保留一个空闲块，等待计算进程返回。")
     job, directory = check_full_image(done, full, pixels=pixels, filename="自然照片（满盘与重启）")
     result = read(directory, "result.png")
     actual = cv2.imdecode(np.frombuffer(result, np.uint8), cv2.IMREAD_GRAYSCALE)
     require(np.array_equal(actual, 255-checker), "自然照片成品像素不符")
-    print("释放空间后提交 1 块并生成 PNG，正在正常关闭并重启。")
+    progress("释放空间后提交 1 块并生成 PNG，正在正常关闭并重启。")
     shutdown()
     start(runtime, image_blocks=128)
     until("重启后找回作业", lambda: done(job))
@@ -253,7 +219,7 @@ def storage(runtime, output):
                      dict(cells=["正常重启后导出", "1 / 1", "两次 PNG 逐字节一致"], job=directory.name)])
     publish(output, ["阶段", "已提交图块", "观察结果"], evidence)
     (output / "result.png").write_bytes(result)
-    print("已从重开的镜像导出同一份 PNG，文件逐字节一致。")
+    progress("已从重开的镜像导出同一份 PNG，文件逐字节一致。")
 
 
 def sessions(runtime, output):
@@ -270,7 +236,7 @@ def sessions(runtime, output):
 
     require(post_image(alice, b"not an image", "无效文件.png").status_code == 400 and alice.get("/api/jobs").json == [],
             "无效图片未被拒绝或留下了作业")
-    print("无效文件被拒绝，作业列表没有残留。")
+    progress("无效文件被拒绝，作业列表没有残留。")
 
     def upload(client, fixture):
         name, _, _, encoded = fixture
@@ -280,7 +246,7 @@ def sessions(runtime, output):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         submissions = list(pool.map(upload, (alice, bob), fixtures))
-    print("两个普通账号已通过独立会话提交作业。")
+    progress("两个普通账号已通过独立会话提交作业。")
     evidence = [dict(cells=["user1", "无效文件", "拒绝提交", "HTTP 400，作业列表为空"])]
     for index, client in enumerate((alice, bob)):
         own, other = submissions[index], submissions[1 - index]
@@ -300,7 +266,7 @@ def sessions(runtime, output):
             "管理员未看到两个作业")
     evidence.append(dict(cells=["manager1", "两个作业", "均可查看", "作业总数 2"]))
     publish(output, ["会话", "验证对象", "结果", "实际证据"], evidence)
-    print("两个账号均可下载自己的正确成品，跨账号读取被拒绝，管理员可查看两个作业。")
+    progress("两个账号均可下载自己的正确成品，跨账号读取被拒绝，管理员可查看两个作业。")
 
 
 def load(runtime, output):
@@ -315,7 +281,7 @@ def load(runtime, output):
         args = SimpleNamespace(workers=workers, image_blocks=16384, side=64, timeout=90, window_ms=5000)
         policies = ("priority", "fifo") if workers in (2, 8) else ("fifo", "priority")
         for policy in policies:
-            print(f"正在测量 {workers} 执行端，{policy}")
+            progress(f"正在测量 {workers} 执行端，{policy}")
             directory = runtime / f"{workers}-{policy}"
             directory.mkdir()
             report = run_trial(args, directory, jobs, inputs, policy)
@@ -335,13 +301,13 @@ def load(runtime, output):
             if not report["ok"]:
                 states = "、".join(row["status"] for row in report["jobs"])
                 detail = report.get("error") or f"作业状态 {states}，同级派发顺序错误 {report['per_job_fifo_violations']} 处"
-                print(f"{workers} 执行端，{policy} 未通过：{detail}。继续下一组。")
+                progress(f"{workers} 执行端，{policy} 未通过：{detail}。继续下一组。")
                 continue
-            print(f"  整批 {stats['batch_makespan_ms']} ms，{stats['jobs_per_second']:.2f} 作业/秒"
+            progress(f"  整批 {stats['batch_makespan_ms']} ms，{stats['jobs_per_second']:.2f} 作业/秒"
                   f"，高优先级首派等待中位数 {wait} ms")
     eligible = sum(report["ok"] for report in reports)
     require(eligible == len(reports), f"八组中通过 {eligible} 组。完整结果见 JSON。")
-    print("八组均通过逐像素校验。每组一轮，结果适合初步对照。")
+    progress("八组均通过逐像素校验。每组一轮，结果适合初步对照。")
 
 
 def joint(runtime, output):
@@ -362,7 +328,7 @@ def competition(runtime, output):
     from competition import trial
     reports, rows = [], []
     for policy, title in [("priority", "严格优先"), ("aging", "等待老化"), ("weighted", "加权轮转")]:
-        print("正在测量", title, flush=True)
+        progress("正在测量", title, flush=True)
         try:
             r = trial(runtime / policy, policy)
         finally:

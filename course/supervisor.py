@@ -91,6 +91,94 @@ class Supervisor:
                 wait_for_server(replacement)
             self.record(name, "restart", previous=child.pid, pid=replacement.pid)
 
+    def retire_render(self, index):
+        name = f"image-render-{index}"
+        child = self.children[name]
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        del self.children[name]
+        self.commands.pop(name, None)
+        self.failures.pop(name, None)
+
+    def resize_workers(self, monitor, request):
+        """Drain before retiring. Only this supervisor starts or stops its own renders."""
+        from cluster_driver import worker_holds
+        from resource_settings import read_json
+        pending = self.root / "workers.pending"
+        change = read_json(pending)
+        target, old = change["workers"], monitor.cap
+        holds = self.root / "worker-holds"
+        held = set(change.get("held", worker_holds(self.root)))
+        def write_holds(indices):
+            atomic_text(holds, " ".join(map(str, sorted(indices))))
+
+        def finish(error=None):
+            write_holds({i for i in held if i < monitor.cap})
+            atomic_text(self.root / "workers.result", json.dumps(dict(
+                token=change["token"], workers=monitor.cap, error=error)))
+            pending.unlink()
+
+        if (self.root / "cpu-fallback").exists():
+            for i in range(old, target):
+                if f"image-render-{i}" in self.children:
+                    self.retire_render(i)
+            return finish("memory_protection")
+        if target < old and "held" not in change:
+            if not set(range(target)) - held:
+                return finish("last_worker")
+            change["held"] = sorted(held)
+            atomic_text(pending, json.dumps(change))
+            write_holds(held.union(range(target, old)))
+            return  # Let the native scheduler observe the holds before checking tasks.
+        if target > old and "started" not in change:
+            change.update(started=time.monotonic(), held=sorted(held))
+            atomic_text(pending, json.dumps(change))
+            # Keep new renders out of the work queue until the full group registers.
+            write_holds(held.union(range(old, target)))
+            try:
+                for i in range(old, target):
+                    self.launch(["afrender"], f"image-render-{i}")
+            except OSError:
+                for i in range(old, target):
+                    if f"image-render-{i}" in self.children:
+                        self.retire_render(i)
+                return finish("worker_launch")
+        renders = request({"get": {"type": "renders"}}).get("renders", [])
+        online = {r["name"]: r for r in renders if "ONL" in r.get("state", "").split()}
+        if target > old:
+            if not all(f"image-render-{i}" in online for i in range(old, target)):
+                if time.monotonic() - change["started"] < 15:
+                    return
+                for i in range(old, target):
+                    self.retire_render(i)
+                return finish("worker_launch")
+        elif target < old:
+            if not any(f"image-render-{i}" in online for i in set(range(target)) - held):
+                return finish("last_worker")
+            for i in range(target, old):
+                render = online.get(f"image-render-{i}")
+                if not render:
+                    return finish("worker_offline")
+                if render.get("tasks"):
+                    return
+            for i in reversed(range(target, old)):
+                self.retire_render(i)
+        if monitor.slots.exists() and int(monitor.slots.read_text()) > target:
+            atomic_text(monitor.slots, target)
+        monitor.cap = target
+        settings = self.root / "resources.json"
+        saved = read_json(settings, dict(mode=os.environ.get("TILEFLOW_RESOURCE_MODE", "auto"), manual={}))
+        if saved["mode"] == "auto":
+            saved["goal"] = (self.root / "route-goal").read_text().strip()
+        saved["manual"]["workers"] = target
+        atomic_text(settings, json.dumps(saved))
+        finish()
+
     def shutdown(self):
         for child in reversed(list(self.children.values())):
             if child.poll() is None:

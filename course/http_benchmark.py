@@ -395,8 +395,8 @@ def main():
     args = p.parse_args()
     if min(args.background_per_user, args.urgent_per_user, args.rounds, args.late_ms, args.poll_ms, args.timeout) < 1:
         p.error("counts, offsets, polling interval and timeout must be positive")
-    if args.background_per_user + args.urgent_per_user > 16 or not 16 <= args.image_blocks <= 262144 or args.seed < 0:
-        p.error("use up to 16 jobs per user, 16..262144 disk blocks and a nonnegative seed")
+    if args.background_per_user + args.urgent_per_user > 16 or not 16 <= args.image_blocks <= 1048576 or args.seed < 0:
+        p.error("use up to 16 jobs per user, 16..1048576 disk blocks and a nonnegative seed")
     if args.rates and (not math.isfinite(args.stage_seconds) or args.stage_seconds <= 0
                        or any(not math.isfinite(r) or r <= 0 for r in args.rates)
                        or any(a >= b for a, b in zip(args.rates, args.rates[1:]))

@@ -1031,8 +1031,16 @@ bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
         if (name.compare(0, prefix.size(), prefix) == 0) {
             unsigned limit = 0;
             std::ifstream config(std::string(root) + "/active-slots");
-            if ((config >> limit) && limit > 0 &&
-                std::strtoul(name.c_str()+prefix.size(), nullptr, 10) >= limit)
+            const auto index = std::strtoul(name.c_str()+prefix.size(), nullptr, 10);
+            // Rank enabled workers so draining worker zero cannot stall a one-slot pool.
+            auto rank = index;
+            std::ifstream holds(std::string(root) + "/worker-holds");
+            unsigned held;
+            while (holds >> held) {
+                if (held == index) return false;
+                if (held < index && rank > 0) --rank;
+            }
+            if ((config >> limit) && limit > 0 && rank >= limit)
                 return false;
         }
     }

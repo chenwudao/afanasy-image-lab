@@ -24,16 +24,30 @@ from image_acceptance import serial_reference
 from memory_acceptance import ports
 from photo_set import expanded, ROOT
 from worker_scaling import login
+from preset_archive import write_record
+from test_plan import mixed_operations
 
 
 class Cancelled(Exception):
     pass
 
 
+def assigned_jobs(w):
+    if "operationWeights" in w:
+        return [(i % w["users"], op, None) for i, op in enumerate(mixed_operations(w))]
+    batches = w.get("assignments")
+    if not batches:
+        return [(owner, w["operation"], None)
+                for _ in range(w["jobsPerUser"]) for owner in range(w["users"])]
+    return [(owner, batch[i]["operation"], batch[i]["priority"] == "high")
+            for i in range(max(map(len, batches))) for owner, batch in enumerate(batches) if i < len(batch)]
+
+
 def arrivals(w):
-    jobs = w["users"] * w["jobsPerUser"]
+    assignments = assigned_jobs(w)
+    jobs = len(assignments)
     rng = random.Random(w["seed"])
-    images = list(range(120 if w["dataset"] == "Natural120-v1" else 24))
+    images = list(range({"Natural120-v1": 120, "Kodak24-v1": 24, "SIPI70-v1": 70}[w["dataset"]]))
     if w["selection"] == "shuffle":
         rng.shuffle(images)
     urgent = set(rng.sample(range(jobs), round(w["urgentRatio"] * jobs)))
@@ -45,12 +59,18 @@ def arrivals(w):
             at += rng.expovariate(w["rate"])
         if w["arrival"] == "periodic":
             at = (i // w["batchSize"]) * w["periodMs"] / 1000
-        yield i, i % w["users"], images[0 if w["selection"] == "repeat" else i % len(images)], i in urgent, at
+        owner, _, high = assignments[i]
+        yield i, owner, images[0 if w["selection"] == "repeat" else i % len(images)], i in urgent if high is None else high, at
 
 
 def fixture(w, index, verify):
-    name, raw = expanded(index)
-    expected_hash = json.loads((ROOT / "natural120.json").read_bytes())["photos"][index]["sha256"]
+    if w["dataset"] == "SIPI70-v1":
+        item = json.loads((ROOT / "sipi70.json").read_bytes())[index]
+        name, expected_hash = item["name"], item["sha256"]
+        raw = (ROOT / name).read_bytes()
+    else:
+        name, raw = expanded(index)
+        expected_hash = json.loads((ROOT / "natural120.json").read_bytes())["photos"][index]["sha256"]
     if hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError("样本哈希不符 " + name)
     img = cv2.imdecode(np.frombuffer(raw, np.uint8), 1)
@@ -67,6 +87,20 @@ def verify_events(route, events, backend):
         if (route.get("backend") != "cuda" or any(e["state"] == "cuda-fallback" for e in events)
                 or any((e["tile"], e["attempt"]) not in gpu for e in committed)):
             raise RuntimeError("未全程使用 CUDA，不计入测试结果")
+
+
+def panel_sample(root):
+    """Read only the fields displayed in replay, from the existing monitor's atomic snapshot."""
+    try:
+        info = json.loads((root / "memory.json").read_bytes())
+    except (OSError, ValueError):
+        return None
+    keys = ("time_ms", "cpu_pct", "host_memory_pct", "service_cpu_pct", "pss",
+            "active_limit", "maximum", "open_fds", "busy", "ready")
+    panel = {k: info[k] for k in keys if k in info}
+    panel["processes"] = [{k: r.get(k) for k in ("pid", "name", "cpu_pct", "pss")}
+                          for r in info.get("process_rows", ())]
+    return panel
 
 
 def trial(row, options, output, progress):
@@ -101,11 +135,13 @@ def trial(row, options, output, progress):
         guard()
 
     args.test_guard = guard
+    operations = [op for _, op, _ in assigned_jobs(w)]
     samples = {}
-    for _, _, index, _, _ in jobs:
+    for i, _, index, _, _ in jobs:
         guard()
-        if index not in samples:
-            samples[index] = fixture(w, index, options["verifyPixels"])
+        key = (index, operations[i])
+        if key not in samples:
+            samples[key] = fixture(dict(w, operation=operations[i]), index, options["verifyPixels"])
     flags = ["--attempt-delay-ms", str(fault["delayMs"])]
     with ExitStack() as stack:
         root, admin, cg, mask, url, _ = stack.enter_context(benchmark_cluster(
@@ -126,35 +162,71 @@ def trial(row, options, output, progress):
             clients.append(stack.enter_context(login(url, f"client{i}")))
         lock = Lock()
         results, injections, trace = [], [], []
+        previews = {}
+        live = [dict(user=owner, index=i, operation=operations[i], urgent=high, state="waiting",
+                     filename=samples[index, operations[i]][0]) for i,owner,index,high,_ in jobs]
+        def snapshot():
+            # The viewer can seek inside the current trial without polling the cluster.
+            write_record(output / "live.json", dict(group=row["id"], jobs=live, verifyPixels=options["verifyPixels"],
+                         faultCount=fault["count"], injections=len(injections), faults=list(injections),
+                         epochMs=epoch_ms, trace=trace, effective=effective,
+                         elapsed=round(time.monotonic()-origin, 3), memory=trace[-1]["mib"] if trace else None))
+
         origin = time.monotonic()
+        epoch_ms = time.time_ns() // 1_000_000
         cpu = cpu_seconds(cg)
 
+        last_panel = None
+
+        def sample():
+            nonlocal last_panel
+            now = round((time.monotonic()-origin)*1000)
+            used = round(cpu_seconds(cg)-cpu, 6)
+            point = dict(ms=now, mib=round(int((cg/"memory.current").read_text())/2**20, 2), cpuSeconds=used)
+            if trace and now > trace[-1]["ms"]:
+                delta = used-trace[-1]["cpuSeconds"]
+                point["cpuPct"] = round(delta*100_000/((now-trace[-1]["ms"])*args.cores), 2)
+            panel = panel_sample(root)
+            if panel and panel.get("time_ms") != last_panel:
+                point["panel"] = panel
+                last_panel = panel["time_ms"]
+            trace.append(point)
+
         def monitor():
+            last = -1
             while not ended.is_set():
-                trace.append(dict(ms=round((time.monotonic()-origin)*1000),
-                                  mib=round(int((cg / "memory.current").read_text())/2**20, 2)))
+                sample()
+                if trace[-1]["ms"] - last >= 300 or last < 0:
+                    snapshot()
+                    last = trace[-1]["ms"]
                 ended.wait(options["sampleMs"]/1000)
 
         def send(job):
             i, owner, index, high, target = job
-            filename, payload, expected = samples[index]
+            op = operations[i]
+            filename, payload, expected = samples[index, op]
             wait(origin + target)
             with requests.Session() as session:
                 session.trust_env = False
                 session.cookies.update(clients[owner].cookies)
                 session.headers["X-Image-Lab"] = "1"
                 start = time.monotonic()
+                live[i].update(state="sending", sent_ms=(start-origin)*1000)
                 response = session.post(url+"jobs", files={"image": (Path(filename).name, payload)},
-                                        data=dict(operation=w["operation"], priority="high" if high else "normal"),
+                                        data=dict(operation=op, priority="high" if high else "normal"),
                                         timeout=30)
                 if response.status_code == 429:
-                    return dict(index=i, user=owner, urgent=high, rejected=True, reason=response.json().get("error"))
+                    live[i].update(state="rejected", rejected=True, reason=response.json().get("error"),
+                                   done_ms=(time.monotonic()-origin)*1000)
+                    return dict(live[i])
                 key = check(response).json()["key"]
                 # The isolated console records the actual route before returning the key.
                 # Poll its event stream, without issuing extra HTTP requests per tile.
                 with closing(sqlite3.connect((root/"web.sqlite").as_uri()+"?mode=ro", uri=True)) as db:
                     route = json.loads(db.execute("SELECT decision FROM job_routes WHERE job_key=?", (key,)).fetchone()[0])
+                route = {k: route[k] for k in ("mode", "tiles", "side", "rows", "cols", "backend", "compute", "planned_slots") if k in route}
                 events = []
+                live[i].update(state="queued", key=key, tiles=route["tiles"], committed=0, route=route, events=events)
                 cursor = 0
                 committed = 0
                 while True:
@@ -180,6 +252,15 @@ def trial(row, options, output, progress):
                                     check(reply)
                                 break
                     committed += sum(e["state"] == "committed" for e in delta)
+                    if delta:
+                        for inj in injections:
+                            if inj["key"] != key or "recoveredMs" in inj:
+                                continue
+                            if any(e["state"]=="committed" and e["tile"]==inj["tile"]
+                                   and e["attempt"]>inj["attempt"] for e in delta):
+                                inj["recoveredMs"] = round((time.monotonic()-origin)*1000)
+                        live[i].update(state="running", committed=committed, pid=next((e["pid"] for e in reversed(events) if e.get("pid")), None),
+                                       attempt=max(e["attempt"] for e in events))
                     if committed >= route["tiles"]:
                         break
                     ended.wait(.02)
@@ -195,10 +276,19 @@ def trial(row, options, output, progress):
                 errors = int(np.count_nonzero(np.any(actual != expected, axis=2)))
             first = min(e["time_ms"] for e in events if e["state"] == "queued")
             dispatch = min(e["time_ms"] for e in events if e["state"] == "dispatched")
-            route = {k: route[k] for k in ("mode", "tiles", "side", "rows", "cols", "backend", "compute", "planned_slots") if k in route}
-            return dict(index=i, user=owner, key=key, filename=filename, urgent=high, route=route, events=events,
+            # Only store a small rendering of the actual downloaded result, never a simulated filter.
+            preview = hashlib.sha256(png).hexdigest()
+            if preview not in previews and not (output/"previews"/(preview+".jpg")).is_file():
+                image = actual if expected is not None else cv2.imdecode(np.frombuffer(png, np.uint8), 1)
+                if image is not None:
+                    ratio = min(1, 384/max(image.shape[:2]))
+                    previews[preview] = cv2.resize(image, (max(1, round(image.shape[1]*ratio)),
+                                                          max(1, round(image.shape[0]*ratio))), interpolation=cv2.INTER_AREA)
+            live[i].update(state="error" if errors else "done", committed=committed,
+                           done_ms=(end-origin)*1000, pixelErrors=errors)
+            return dict(index=i, user=owner, key=key, operation=op, filename=filename, urgent=high, route=route, events=events,
                         target_ms=round(target*1000), sent_ms=(start-origin)*1000, done_ms=(end-origin)*1000,
-                        wait_ms=dispatch-first, wall_ms=round((end-start)*1000, 3), pixelErrors=errors)
+                        preview=preview, wait_ms=dispatch-first, wall_ms=round((end-start)*1000, 3), pixelErrors=errors)
 
         def stream(batch):
             try:
@@ -213,7 +303,7 @@ def trial(row, options, output, progress):
                 ended.set()
                 raise
 
-        chunks = ([jobs[i::w["users"]] for i in range(w["users"])] if w["arrival"] == "closed-loop"
+        chunks = ([[job for job in jobs if job[1] == i] for i in range(w["users"])] if w["arrival"] == "closed-loop"
                   else [[job] for job in jobs])
         sampler = Thread(target=monitor)
         sampler.start()
@@ -226,6 +316,8 @@ def trial(row, options, output, progress):
         finally:
             ended.set()
             sampler.join()
+            sample()
+            snapshot()
         good = [r for r in results if not r.get("rejected")]
         if not good:
             raise ValueError("所有作业均被拒绝")
@@ -238,7 +330,7 @@ def trial(row, options, output, progress):
                 for r in good if r["key"] == inj["key"] for e in r["events"]) for inj in injections)
         failure = ("故障次数或重派未验证" if not recovery else "像素不一致" if verified
                    else "存在未受理作业" if len(good) != len(jobs) else "")
-        return dict(status="failed" if failure else "passed", error=failure, mask=mask, effective=effective,
+        result = dict(status="failed" if failure else "passed", error=failure, mask=mask, effective=effective, epochMs=epoch_ms,
                     rejected=len(jobs)-len(good), maxLagMs=round(max(r["sent_ms"]-r["target_ms"] for r in good), 2)
                     if w["arrival"] != "closed-loop" else None,
                     cpu=round(cpu_seconds(cg)-cpu, 3), memory=round(int((cg/"memory.peak").read_text())/2**20, 2),
@@ -246,3 +338,18 @@ def trial(row, options, output, progress):
                     wait=max(waits, default=None), urgentWait=statistics.median(urgent) if urgent else None,
                     throughput=round(len(good)/duration, 3), p95=quantile([r["wall_ms"] for r in good], .95),
                     trace=trace, injections=injections, rows=sorted(results, key=lambda r: r["index"]))
+        # Encoding and writing previews is outside the measured interval. Reuse identical results across rounds.
+        for digest, image in previews.items():
+            path = output/"previews"/(digest+".jpg")
+            if path.exists():
+                continue
+            try:
+                path.parent.mkdir(exist_ok=True)
+                saved = cv2.imwrite(str(path), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            except (OSError, cv2.error):
+                saved = False
+            if not saved:
+                for item in results:
+                    if item.get("preview") == digest:
+                        item.pop("preview")
+        return result

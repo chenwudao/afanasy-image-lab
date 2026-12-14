@@ -4,23 +4,17 @@ import gzip
 import json
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent / "results" / "photos"
 VERSION="Kodak24-v1"
 SIZES=(1,2,4,8)
 
 
-def save(name, data):
-    DATA.mkdir(exist_ok=True)
-    path=DATA/(name+".json.gz")
+def save(destination, name, data):
+    destination.mkdir(parents=True, exist_ok=True)
+    path=destination/(name+".json.gz")
     staging=path.with_suffix(".new")
     staging.write_bytes(gzip.compress(json.dumps(data,ensure_ascii=False,allow_nan=False,
                                                   separators=(",",":")).encode(),mtime=0))
     staging.replace(path)
-
-
-def read(name):
-    with gzip.open(DATA/(name+".json.gz")) as stream:
-        return json.load(stream)
 
 
 def rows(value):
@@ -41,13 +35,13 @@ def pack(root):
     from scale_report import collect,playback
     from cluster_driver import POLICIES
     corpus=manifest()
-    if corpus!=json.loads((DATA.parents[2]/"dataset/kodak24.json").read_bytes()):
+    if corpus!=json.loads((Path(__file__).resolve().parents[1]/"dataset/kodak24.json").read_bytes()):
         raise ValueError("Photo corpus differs from the registered manifest")
     catalog=[]
     def add(name,title,group,load,guide,series,multi=False,preset=None,raw=None,receipts=None):
         if not series or not all(isinstance(v,list) and v for v in series.values()):
             raise ValueError("empty series "+name)
-        save(name,dict(dataset=VERSION,series=series,raw=raw,receipts=receipts))
+        save(root / "results" / "photos", name,dict(dataset=VERSION,series=series,raw=raw,receipts=receipts))
         catalog.append(dict(id="photo-"+name,title=title,group=group,load=load,guide=guide,multi=multi,
                             preset=preset,path="results/photos/"+name+".json.gz",dataset=VERSION))
     verified=root/"verified"
@@ -132,7 +126,7 @@ def pack(root):
         from p1_report import report
         profile=report([r for n in SIZES for r in get(f"paired-{n}")])
         profile["dataset"]=VERSION
-        save("performance",profile)
+        save(root / "results" / "photos", "performance",profile)
     modes=("online","frozen","pressure-only")
     if all(f"load-{n}-{mode}" in valid for n in SIZES for mode in modes):
         from continuous_report import summarize,front
@@ -140,7 +134,7 @@ def pack(root):
         for mode in modes:
             trials=[r for n in SIZES for r in get(f"load-{n}-{mode}")]
             results[mode.replace("-","_")]=front([summarize(r) for r in trials])
-        save("continuous",results)
+        save(root / "results" / "photos", "continuous",results)
     for script,names in grouped.items():
         group,title=groups[script]
         sections={}
@@ -157,11 +151,12 @@ def pack(root):
         add(script,title,group,f"{len(names)} 组记录","切换记录组浏览各配置，原始字段见完整数据。",
             sections,script in ("joint_matrix","priority_acceptance","continuous_study","fault_soak","http_benchmark"),
             receipts=[valid[n] for n in names])
-    save("index",dict(catalog=catalog,dataset=corpus))
+    save(root / "results" / "photos", "index",dict(catalog=catalog,dataset=corpus))
     print(len(catalog),"photo replays",len(valid),"successful studies",flush=True)
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("root",type=Path)
-    pack(p.parse_args().root)
+    root = p.parse_args().root
+    pack(root)

@@ -16,7 +16,7 @@ import time
 from cluster_driver import POLICIES, configure_pool, request, launch_farm
 
 
-def verify_store(store, blocks=16384):
+def verify_store(store, blocks=None):
     """Create the first image only. Losing an existing image requires operator recovery."""
     from image_store import fs
 
@@ -25,6 +25,9 @@ def verify_store(store, blocks=16384):
     if not image.exists():
         if marker.exists() or (store / "server").exists() or image.is_symlink():
             raise RuntimeError("disk.img missing from an existing instance; restore a verified backup")
+        if blocks is None:
+            from disk_budget import DEFAULT_MIB
+            blocks = DEFAULT_MIB * 256
         fs("init", blocks, root=store)
     result = fs("verify", root=store).decode().strip()
     if not marker.exists():
@@ -43,7 +46,7 @@ def main():
         help="experimental CUDA buffer cap per resident worker, zero disables",
     )
     parser.add_argument(
-        "--image-mib", type=int, default=None, help="capacity for new images only (1..1024 MiB)"
+        "--image-mib", type=int, default=None, help="capacity for new images only (1..4096 MiB)"
     )
     parser.add_argument("--cpu-cores", help="bind one logical CPU per visible core, N or auto")
     parser.add_argument("--pipeline", choices=("legacy", "shared", "async", "fast"))
@@ -67,14 +70,14 @@ def main():
         help="normal tile promotion delay in milliseconds",
     )
     parser.add_argument("--demo", action="store_true", help="use the isolated local TileFlow demo store")
-    parser.add_argument("--managers", type=int, default=2, help="manager accounts in a new demo")
+    parser.add_argument("--managers", type=int, default=1, help="manager accounts in a new demo (default: 1)")
     parser.add_argument("--users", type=int, default=4, help="ordinary accounts in a new demo")
     parser.add_argument("--memory-mib", type=int, default=768, help="soft service budget, zero disables")
     parser.add_argument(
         "--user-memory-mib", type=int, default=384, help="per-owner concurrent decode budget"
     )
-    parser.add_argument("--pool-mib", type=int, default=32, help="shared source pool, zero disables")
-    parser.add_argument("--pool-user-mib", type=int, default=16)
+    parser.add_argument("--pool-mib", type=int, help="shared source pool, zero disables")
+    parser.add_argument("--pool-user-mib", type=int)
     parser.add_argument(
         "--cache-policy",
         choices=("lru", "fifo", "clock"),
@@ -131,7 +134,21 @@ def main():
         os.environ["IMAGE_LAB_ROOT"] = str(Path.home() / ".local/share/tileflow-demo")
     store = Path(os.environ["IMAGE_LAB_ROOT"]).resolve()
     hard = apply_memory_limit(read_json(store / "resources.json", {}).get("manual", {}))
-    boot(args, store, limits())
+    hardware = limits()
+    boot(args, store, hardware)
+    from memory_manager import pool_limits
+
+    fixed_pool = args.pool_mib
+    fixed_user = args.pool_user_mib
+    if any(n is not None and n < 0 for n in (fixed_pool, fixed_user)):
+        parser.error("cache budgets must be nonnegative")
+    total, user_limit = pool_limits(
+        {"headroom": hardware["available"]*MIB}, args.memory_mib*MIB,
+        None if fixed_pool is None else fixed_pool*MIB,
+        None if fixed_user is None else fixed_user*MIB)
+    args.pool_mib, args.pool_user_mib = total//MIB, user_limit//MIB
+    os.environ.update(TILEFLOW_POOL_AUTO=str(int(fixed_pool is None)),
+                      TILEFLOW_POOL_USER_AUTO=str(int(fixed_user is None)))
     from hardware_plan import setup
 
     sizing = setup(args, parser)
@@ -190,11 +207,11 @@ def main():
         TILEFLOW_BUDGET=str(args.memory_mib * MIB),
         TILEFLOW_USER_BUDGET=str(args.user_memory_mib * MIB),
         TILEFLOW_POOL_BYTES=str(args.pool_mib * MIB),
-        TILEFLOW_POOL_USER=str(args.pool_user_mib * MIB),
+        TILEFLOW_POOL_USER=str((args.pool_user_mib if fixed_user is None else fixed_user) * MIB),
         IMAGE_LAB_CACHE_POLICY=args.cache_policy,
         IMAGE_LAB_STORAGE_METRICS="1",
     )
-    if args.pool_mib and args.pool_user_mib:
+    if fixed_pool != 0 and fixed_user != 0:
         os.environ["TILEFLOW_POOL"] = "tileflow-" + secrets.token_hex(16)
     else:
         os.environ.pop("TILEFLOW_POOL", None)
@@ -249,16 +266,18 @@ def main():
     except BlockingIOError:
         parser.error("this runtime directory already has an active console")
     if args.image_mib is None:
-        from disk_budget import initial
-        args.image_mib = initial(store)
-    if not 1 <= args.image_mib <= 1024:
-        parser.error("new image must be 1..1024 MiB")
+        from disk_budget import initial, DEFAULT_MIB
+        args.image_mib = initial(store) if os.environ["TILEFLOW_RESOURCE_MODE"] == "auto" else DEFAULT_MIB
+    if not 1 <= args.image_mib <= 4096:
+        parser.error("new image must be 1..4096 MiB")
     print("Verified image:", verify_store(store, args.image_mib * 256), flush=True)
     atomic_text(store / "route-goal", args.goal)
     if args.demo:
         from web import initialize_demo
 
         initialize_demo(args.managers, args.users)
+        from gallery import seed
+        seed()
     guard = store / "launcher-active"
     guarded = os.getenv("TILEFLOW_GUARD_RESTART") == "1"
     unclean = guarded and guard.is_file()
@@ -269,6 +288,8 @@ def main():
     if unclean:
         # An OOM kill can also kill systemd's ExecStopPost before it runs.
         atomic_text(store / "cpu-fallback", 1)
+    for transient in ("worker-holds", "workers.pending", "workers.result"):
+        (store / transient).unlink(missing_ok=True)
     (store / "scheduler-mode").unlink(missing_ok=True)
     (store / "active-slots").unlink(missing_ok=True)
     (store / "memory.json").unlink(missing_ok=True)
@@ -329,13 +350,16 @@ def main():
         print(f"TileFlow: http://127.0.0.1:{args.port}  scheduler={args.scheduler}", flush=True)
         while True:
             supervisor.tick(wait_for_server, request)
+            if (store / "workers.pending").exists():
+                supervisor.resize_workers(monitor, request)
             pending = store / "resources.pending"
             if pending.exists() and time.time() - pending.stat().st_mtime >= 1.2:
                 reload_requested = True
                 break
-            roots = [os.getpid()] + [p.pid for p in supervisor.children.values()]
+            services = {p.pid: name for name, p in supervisor.children.items()}
+            roots = [os.getpid(), *services]
             try:
-                if monitor.sample(roots, request):
+                if monitor.sample(roots, request, services):
                     supervisor.reduce_pressure()
             except (ValueError, OSError) as error:
                 print(f"Resource sample unavailable: {error}", file=sys.stderr)

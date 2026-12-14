@@ -42,16 +42,34 @@ def launch_farm(supervisor, wait_for_server, count):
         supervisor.launch(["afrender"], f"image-render-{n}")
 
 
+def worker_holds(store):
+    try:
+        return set(map(int, (store / "worker-holds").read_text().split()))
+    except FileNotFoundError:
+        return set()
+
+
+def live_hardware(store):
+    config = json.loads(os.getenv("TILEFLOW_HARDWARE", "{}"))
+    try:
+        count = json.loads((store / "workers.result").read_text())["workers"]
+    except FileNotFoundError:
+        return config
+    config.update(workers=count, configured_workers=count)
+    return config
+
+
 def worker_snapshot(store):
     reply = request({"get": {"type": "renders"}})
     if not reply or "renders" not in reply:
         return None
     workers = []
-    configured = json.loads(os.getenv("TILEFLOW_HARDWARE", "{}")).get("configured_workers")
+    configured = live_hardware(store).get("configured_workers")
     try:
         limit = int((store / "active-slots").read_text())
     except FileNotFoundError:
         limit = None
+    held = worker_holds(store)
     for render in reply["renders"]:
         name = render.get("name", "")
         if not re.fullmatch(r"image-render-\d+", name):
@@ -60,7 +78,11 @@ def worker_snapshot(store):
             continue
         online = "ONL" in render.get("state", "").split()
         worker = dict(worker=name, state="idle" if online else "offline")
-        if online and limit and int(name.rsplit("-", 1)[1]) >= limit:
+        index = int(name.rsplit("-", 1)[1])
+        rank = index - sum(i < index for i in held)
+        if index in held:
+            worker["held"] = True
+        if online and (index in held or (limit and rank >= limit)):
             worker["state"] = "paused"
         tasks = render.get("tasks", [])
         if online and tasks:

@@ -13,6 +13,7 @@ import time
 
 from preset_archive import write_record, read_record
 import resource_settings as settings
+from replays import publication
 from test_analysis import analyse
 from test_plan import expand, schedule
 
@@ -23,9 +24,10 @@ def machine():
     return hw
 
 
-def new_run(archive, plan):
+def new_run(archive, plan, operator="CLI"):
     archive.mkdir(mode=0o700, exist_ok=True, parents=True)
     folder = Path(tempfile.mkdtemp(prefix="matrix-", dir=archive)).resolve()
+    write_record(folder / "operator.json", {"operator": operator})
     write_record(folder / "plan.json", plan)
     write_record(folder / "status.json", dict(status="running", name=plan["name"], completed=0))
     (folder / "check.log").touch()
@@ -41,8 +43,9 @@ def record(folder):
 def metadata():
     source = Path(__file__).resolve().parent
     files = [source / (name + ".py") for name in ("test_runner", "test_plan", "test_workload", "test_analysis",
+                                                  "verification", "check_catalog", "preset_checks", "core_checks",
                                                   "filter_benchmark", "resource_settings", "placement", "console_cluster")]
-    files.append(source.parent / "dataset" / "natural120.json")
+    files.extend(source.parent / "dataset" / name for name in ("natural120.json", "sipi70.json"))
     binaries = [shutil.which(name) for name in ("afserver", "afrender", "af-image-worker", "af-image-fs")]
     files.extend(Path(p) for p in binaries if p)
     try:
@@ -72,6 +75,16 @@ def run(folder):
         report["analysis"] = analyse(matrix, trials)
         write_record(folder / "report.json", report)
 
+    def partial(status, error):
+        # Preserve the last observed state without treating unfinished jobs as successful measurements.
+        data = dict(status=status, error=error)
+        if (folder/"live.json").is_file():
+            live = read_record(folder/"live.json")
+            data.update(partial=True, rows=live["jobs"], elapsed=live["elapsed"],
+                        effective=live["effective"], epochMs=live["epochMs"], trace=live["trace"],
+                        injections=live["faults"])
+        return data
+
     def cancel(*_):
         (folder / "cancel").touch()
 
@@ -84,14 +97,18 @@ def run(folder):
         for rep, row in schedule(matrix):
             if (folder / "cancel").exists():
                 raise Cancelled()
+            (folder / "live.json").unlink(missing_ok=True)
             save(group=row["id"], rep=rep, jobs=row["jobs"], processed=0, total=matrix["trials"])
             print(f"方案 {row['id']} · 第 {rep} 轮", flush=True)
             try:
                 data = trial(row, matrix["execution"], folder, lambda n: save(processed=n))
             except Cancelled:
+                if (folder/"live.json").is_file():
+                    trials.append(dict(partial("cancelled", "测试已停止"), rep=rep, id=row["id"]))
+                    persist()
                 raise
             except Exception as error:
-                data = dict(status="failed", error=str(error)[:300] or type(error).__name__)
+                data = partial("failed", str(error)[:300] or type(error).__name__)
             data.update(rep=rep, id=row["id"])
             trials.append(data)
             persist()
@@ -103,7 +120,18 @@ def run(folder):
         if (folder / "cancel").exists():
             raise Cancelled()
         failed = [t for t in trials if t["status"] != "passed"]
-        save(status="failed" if failed else "passed", error=failed[0]["error"] if failed else "")
+        if matrix["checks"] and not (failed and matrix["execution"]["failure"] == "stop"):
+            from verification import execute
+            (folder/"live.json").unlink(missing_ok=True)
+            save(phase="verification")
+            def update(events):
+                report["verification"] = events
+                write_record(folder/"report.json", report)
+            failed.extend(execute(folder, matrix["checks"], update, matrix["execution"]["failure"] == "stop"))
+            if (folder/"cancel").exists():
+                raise Cancelled()
+        save(status="failed" if failed else "passed", error=failed[0]["error"] if failed else "",
+             replay=None if failed else publication(report, folder))
     except Cancelled:
         save(status="cancelled")
     except Exception as error:

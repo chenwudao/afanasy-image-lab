@@ -188,10 +188,15 @@ class NativeAccessTest(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertNotIn("token", response.get_json())
             self.assertEqual(client.get("/api/jobs/" + key).status_code, expected)
-            self.assertEqual(client.get("/api/presets").status_code, 200 if user=="manager" else 403)
+            response = client.get("/api/testing/catalog")
+            self.assertEqual(response.status_code, 200 if user=="manager" else 403)
+            if user=="manager":
+                self.assertEqual(response.json["workspaceVersion"], 3)
+                self.assertEqual(sum(len(t["checks"]) for t in response.json["templates"]), 10)
+                self.assertEqual(client.get("/api/presets").status_code, 404)
             for endpoint in ("replays", "replays/joint", "replays/competition?download=source"):
                 with client.get("/api/" + endpoint) as r:
-                    self.assertEqual(r.status_code, 200 if user=="manager" else 403)
+                    self.assertEqual(r.status_code, (200 if endpoint=="replays" else 404) if user=="manager" else 403)
             if user != "manager":
                 self.assertEqual(client.post("/api/jobs/demo", headers=headers).status_code, 403)
                 self.assertEqual(client.post("/api/jobs/" + key + "/terminate", headers=headers).status_code, 403)

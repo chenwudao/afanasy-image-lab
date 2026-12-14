@@ -10,10 +10,12 @@ import time
 
 from cluster_driver import POLICIES
 from hardware_plan import cpu_groups
+from policy_trap import validate_rules
 from memory_manager import MIB, atomic_text
 from resource_router import GOALS, Resources
 
 VALUES = {
+    "cpuMode": ("groups", "logical"),
     "layout": ("side", "grid"),
     "compute": ("isolated", "resident"),
     "pipeline": ("legacy", "shared", "async", "fast"),
@@ -27,7 +29,7 @@ RANGES = {
     "workers": (1, 4096),
     "memory": (256, 1048576),
     "virtual": (128, 1048576),
-    "disk": (4, 1024),
+    "disk": (4, 4096),
     "side": (1, 4096),
     "cols": (1, 4096),
     "rows": (1, 4096),
@@ -57,7 +59,7 @@ def limits():
     state, _ = Resources().sample()
     worker = shutil.which("af-image-worker")
     return dict(
-        cpu=len(allowed),
+        cpu=len(allowed), logical=sum(map(len, allowed)),
         quota=state["cpu_budget"],
         ceiling=int(os.getenv("TILEFLOW_UNIT_MEMORY_MIB", "0")),
         available=state["headroom"] // MIB,
@@ -69,6 +71,11 @@ def grid_size(m):
     return m.get("cols", 1) * m.get("rows", 1)
 
 
+def worker_limit(hardware, memory=768):
+    budget = min(memory, hardware["available"], hardware.get("ceiling") or memory)
+    return min(4096, max(1, (budget - 128) // 16))
+
+
 def validate(body, hardware):
     if not isinstance(body, dict) or set(body) - {"mode", "goal", "manual"}:
         raise ValueError("invalid_settings")
@@ -77,13 +84,20 @@ def validate(body, hardware):
     if not isinstance(manual, dict):
         raise ValueError("invalid_settings")
     if mode == "auto":
-        if manual or body.get("goal", "balanced") not in GOALS:
+        # A fixed pool size still permits automatic dispatch and goal selection.
+        if set(manual) - {"workers"} or body.get("goal", "balanced") not in GOALS:
             raise ValueError("conflicting_mode")
-        return dict(mode=mode, manual={}, goal=body.get("goal", "balanced"))
+        if "workers" in manual:
+            validate(dict(mode="manual", manual=manual), hardware)
+        return dict(mode=mode, manual=manual, goal=body.get("goal", "balanced"))
     if mode != "manual" or body.get("goal") is not None or not manual:
         raise ValueError("conflicting_mode")
     for k, v in manual.items():
-        if k in VALUES:
+        if k == "rules":
+            validate_rules(v)
+            if ("schedule" in v and "scheduler" in manual) or ("tiles" in v and "layout" in manual):
+                raise ValueError("policy_conflict")
+        elif k in VALUES:
             if v not in VALUES[k]:
                 raise ValueError("invalid_" + k)
         elif k in RANGES:
@@ -92,16 +106,18 @@ def validate(body, hardware):
                 raise ValueError("invalid_" + k)
         else:
             raise ValueError("unknown_field")
-    if manual.get("cpu", 1) > hardware.get("cpu", 1):
+    cpu_key = "logical" if manual.get("cpuMode") == "logical" else "cpu"
+    if manual.get("cpu", 1) > hardware.get(cpu_key, 1):
         raise ValueError("invalid_cpu")
     if hardware.get("ceiling") and manual.get("memory", 0) > hardware["ceiling"]:
         raise ValueError("invalid_memory")
-    budget = min(manual.get("memory", 768), hardware["available"])
-    if manual.get("workers", 1) > max(1, (budget - 128) // 16):
+    if manual.get("memory", 0) > hardware["available"]:
+        raise ValueError("invalid_memory")
+    if manual.get("workers", 1) > worker_limit(hardware, manual.get("memory", 768)):
         raise ValueError("worker_budget")
-    if max(manual.get("pool", 0), manual.get("decode", 0)) > manual.get("memory", 768):
+    if max(manual.get("pool", 0), manual.get("decode", 0)) > manual.get("memory", 768) or manual.get("pool", 0) > hardware["available"]:
         raise ValueError("memory_budget")
-    if manual.get("poolUser", 0) > manual.get("pool", 32):
+    if manual.get("poolUser", 0) > manual.get("pool", min(manual.get("memory", 768), hardware["available"])):
         raise ValueError("pool_budget")
     if manual.get("backend") == "cuda" and not hardware["cuda"]:
         raise ValueError("cuda_unavailable")
@@ -143,12 +159,15 @@ def boot(args, store, hardware):
     m = saved["manual"]
     # Use neutral safety thresholds for fields left on automatic in manual mode.
     args.goal = saved.get("goal", "balanced")
-    args.workers = m.get("workers", "auto")
-    args.cpu_cores = str(min(m["cpu"], hardware["cpu"])) if "cpu" in m else "auto"
+    args.logical = m.get("cpuMode") == "logical"
+    capacity = hardware["logical" if args.logical else "cpu"]
+    args.workers = min(m["workers"], worker_limit(hardware, m.get("memory", 768))) if "workers" in m else "auto"
+    args.cpu_cores = str(min(m["cpu"], capacity)) if "cpu" in m else "auto"
+    args.rules = m.get("rules")
     args.memory_mib = m.get("memory", 768)
     args.user_memory_mib = m.get("decode", min(384, args.memory_mib))
-    args.pool_mib = m.get("pool", 32)
-    args.pool_user_mib = m.get("poolUser", min(args.pool_mib, 16))
+    args.pool_mib = m.get("pool")
+    args.pool_user_mib = m.get("poolUser")
     args.cache_policy = m.get("cache", "lru")
     args.png = m.get("png", "auto")
     args.pipeline = m.get("pipeline", "fast")

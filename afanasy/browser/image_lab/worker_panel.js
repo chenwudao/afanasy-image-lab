@@ -20,22 +20,6 @@ function attemptPhase(item, live) {
     return item.end ? "finishing" : "running";
 }
 
-function observedWorkers(model, job, live) {
-    const trial = /^(\d+)-(fifo|priority|weighted)$/.exec(job.trial || "");
-    const count = trial ? Number(trial[1]) : 0;
-    const rows = new Map(Array.from({length:count}, (_, index)=>[
-        "image-render-"+index, {worker:"image-render-"+index, state:"unobserved"},
-    ]));
-    for (const item of model.attempts) {
-        rows.set(item.worker, {worker:item.worker, state:attemptPhase(item,live), key:item.job.key,
-            tile:item.tile, attempt:item.attempt, pid:item.start.pid});
-    }
-    if (model.attempts.length && model.attempts.every(item=>!workerStyle(item.worker).badge)) {
-        for (const [name,row] of rows) if (row.state === "unobserved") rows.delete(name);
-    }
-    return [...rows.values()].sort((a,b)=>a.worker.localeCompare(b.worker, "zh-CN", {numeric:true}));
-}
-
 function tileWorkers(attempts, snapshot, jobKey, done, live) {
     const tiles = new Map();
     const latest = new Map();
@@ -53,82 +37,4 @@ function tileWorkers(attempts, snapshot, jobKey, done, live) {
         if (tiles.get(tile)?.state === "done") tiles.get(tile).latest = true;
     }
     return tiles;
-}
-
-function renderWorkerCards(target, rows, options) {
-    if (!rows.length) {
-        const message = create("p", options.canStop ? "等待执行端连接。" : "等待图块执行记录。");
-        message.className = "muted";
-        target.replaceChildren(message);
-        return;
-    }
-    const previous = document.activeElement?.dataset.workerAction;
-    target.dataset.actions = String(options.canStop);
-    target.replaceChildren(...rows.map(row=>{
-        const appearance = workerStyle(row.worker);
-        const card = create("section");
-        card.className = "worker-card";
-        card.style.setProperty("--worker-color",appearance.color);
-        card.dataset.worker = row.worker;
-        card.dataset.state = row.state;
-        if (row.key) {
-            card.dataset.jobKey = row.key;
-            card.dataset.tile = row.tile;
-            if(row.key===options.key&&row.tile===options.selected)card.setAttribute("aria-current","true");
-        }
-        if (row.pid) card.dataset.pid = row.pid;
-        const header = create("div");
-        header.className = "worker-card-title";
-        const name = create("strong",appearance.label);
-        name.title = row.worker;
-        const status = create("span",workerLabels[row.state]);
-        status.className = "worker-state";
-        header.append(name,status);
-        const task = create("div");
-        task.className = "worker-task";
-        card.append(header,task);
-        if (row.key) {
-            if (row.key!==options.key) {
-                const title = create("p",options.name(row.key));
-                title.className = "worker-job";
-                title.title = title.textContent;
-                task.append(title);
-            }
-            const link = create("button","图块 "+row.tile+(row.attempt ? "（第 "+row.attempt+" 次）" : ""));
-            link.type = "button";
-            link.className = "worker-tile-link";
-            link.dataset.workerAction = row.worker+"/tile";
-            link.onclick = ()=>options.pick(row.key,row.tile);
-            task.append(link);
-            if (row.pid) {
-                const pid = create("span","PID "+row.pid);
-                pid.className = "worker-pid";
-                task.append(pid);
-            }
-            if (row.pid && row.state==="running" && options.canStop) {
-                const pending = options.pending(row.key,row);
-                const stop = create("button",pending?"等待退出…":"终止");
-                if (!pending) {
-                    const identity = create("span"," PID "+row.pid);
-                    identity.className = "visually-hidden";
-                    stop.append(identity);
-                }
-                stop.type = "button";
-                stop.className = "worker-stop";
-                stop.dataset.workerAction = row.worker+"/stop/"+row.pid;
-                stop.disabled = pending;
-                stop.onclick = ()=>options.stop(row.key,row,stop);
-                card.append(stop);
-            }
-        } else {
-            const placeholder = create("p",row.state==="idle"?"等待派发":
-                row.state==="unobserved"?"暂无执行记录":"—");
-            placeholder.className = "worker-job";
-            task.append(placeholder);
-        }
-        return card;
-    }));
-    if (previous) {
-        [...target.querySelectorAll("[data-worker-action]")].find(button=>button.dataset.workerAction===previous)?.focus();
-    }
 }

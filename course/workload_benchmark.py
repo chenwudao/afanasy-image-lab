@@ -498,8 +498,8 @@ def main():
         parser.error("the worker study needs a capacity greater than one to compare to one")
     if min(args.workers, args.rounds, args.timeout, args.window_ms) < 1 or not 1 <= args.side <= 1024:
         parser.error("workers, rounds, timeout and window must be positive; side must be 1..1024")
-    if not 16 <= args.image_blocks <= 262144:
-        parser.error("image blocks must be 16..262144")
+    if not 16 <= args.image_blocks <= 1048576:
+        parser.error("image blocks must be 16..1048576")
     if sys.platform != "linux":
         parser.error("the workload benchmark needs native Linux Afanasy binaries")
     from integration import OUT

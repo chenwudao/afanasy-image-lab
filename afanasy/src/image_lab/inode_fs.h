@@ -18,7 +18,7 @@ struct CacheStats {
 // Dropping an unsaved transaction retains the previous namespace and bitmap.
 class Disk {
 public:
-    explicit Disk(bool writer = false, bool create = false, uint32_t blocks = 16384);
+    explicit Disk(bool writer = false, bool create = false, uint32_t blocks = 262144);
     ~Disk();
     Disk(const Disk &) = delete;
     Disk &operator=(const Disk &) = delete;
@@ -28,6 +28,7 @@ public:
     Bytes read(const std::string &path) const;
     Bytes readRows(const std::string &path,uint64_t offset,size_t stride,size_t rowBytes,unsigned rows) const;
     uint32_t freeBlocks() const;
+    uint32_t freeInodes() const;
     CacheStats cacheStats() const;
     // Optional storage instrumentation. Zero means timing is disabled.
     uint64_t metricTimeNs() const;

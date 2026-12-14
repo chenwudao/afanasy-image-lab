@@ -1,6 +1,9 @@
 """Self-service account settings. Job ownership always uses the immutable login name."""
 from contextlib import closing
 import secrets
+import os
+from pathlib import Path
+import gallery
 import time
 
 from flask import abort, g, jsonify, request
@@ -114,11 +117,14 @@ def install(app, connect, cookie, digest):
                 return jsonify(error="last_admin"), 409
             if db.execute("SELECT 1 FROM upload_budget WHERE owner=? LIMIT 1", (name,)).fetchone():
                 return jsonify(error="account_has_jobs"), 409
+            if (Path(os.environ["IMAGE_LAB_ROOT"])/"disk.img").exists() and gallery.usage(name):
+                return jsonify(error="account_has_photos"),409
             # Never let a new principal inherit a legacy image or audit record.
             db.execute("INSERT INTO retired_names VALUES(?)", (name,))
             db.execute("DELETE FROM profiles WHERE name=?", (name,))
             db.execute("DELETE FROM urgent_limits WHERE owner=?", (name,))
             db.execute("DELETE FROM queue_demand WHERE owner=?", (name,))
             db.execute("DELETE FROM urgent_applications WHERE owner=?", (name,))
+            db.execute("DELETE FROM workbench_jobs WHERE viewer=?", (name,))
             db.execute("DELETE FROM users WHERE name=?", (name,))
             return sign_out(db, name)

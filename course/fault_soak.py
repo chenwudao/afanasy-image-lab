@@ -348,7 +348,7 @@ def main():
     root = Path(tempfile.mkdtemp(prefix="fault-soak-", dir=OUT))
     print(f"Evidence: {root}", flush=True)
     blocks = max(2048, args.jobs * 96)
-    if blocks > 262144:
+    if blocks > 1048576:
         parser.error("workload exceeds supported image capacity")
     report = dict(settings=dict(jobs=args.jobs, minutes=args.minutes, renders=4, image_blocks=blocks,
                                 max_in_flight=12, policy="priority", target_delay_ms=6000, other_delay_ms=0,

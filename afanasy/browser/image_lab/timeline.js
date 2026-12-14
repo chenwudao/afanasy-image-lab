@@ -45,7 +45,7 @@ function drawTimeline(target, model, options) {
     }
     const seconds = ms => (ms / 1000).toLocaleString("zh-CN", {maximumFractionDigits:2}) + " 秒";
     const now = options.live && attempts.some(item => !item.end)
-        ? Math.max(Date.now(), model.last) : model.last;
+        ? Math.max(options.now ?? Date.now(), model.last) : model.last;
     const isSelected = item => item.job.key === options.key && item.tile === options.tile;
     const portion = options.range === "tile" ? attempts.filter(isSelected) : attempts;
     if (!portion.length) {
@@ -73,7 +73,8 @@ function drawTimeline(target, model, options) {
     for (let offset = Math.ceil((from - model.first)/step)*step; offset <= to-model.first; offset += step) {
         const position = left(model.first + offset) + "%";
         ticks.push(position);
-        const label = create("span", seconds(offset));
+        const label = create("span");
+        label.append(timeButton(model.first+offset, model.first, "时间线刻度",seconds(offset)));
         label.style.left = position;
         ruler.append(label);
     }
@@ -93,6 +94,8 @@ function drawTimeline(target, model, options) {
         row.className = "timeline-row";
         const title = create("span", worker.replace(/^image-render-(\d+)$/, (_, n) => "执行端 " + (Number(n) + 1)));
         title.title = worker;
+        const style=workerStyle(worker);
+        const badge=style.badge||"W"+(workers.indexOf(worker)+1);
         const track = create("div");
         track.className = "timeline-track";
         for (const position of ticks) {
@@ -116,11 +119,13 @@ function drawTimeline(target, model, options) {
             const caption=name+"　"+job.filename+"，第 "+attempt+" 次计算，PID "+start.pid;
             if (start.time_ms <= to && until >= from) {
                 const bar = create("button");
-                const text = create("span",name);
+                const text = create("span",badge);
                 bar.append(text);
                 bar.type = "button";
                 bar.className = "timeline-bar";
                 bar.dataset.pid = start.pid;
+                bar.dataset.tile = tile;
+                bar.dataset.worker = worker;
                 bar.dataset.state = fault ? "failed" : commit ? "done" : end || !options.live ? "exited" : "running";
                 bar.dataset.priority = job.priority;
                 bar.classList.toggle("timeline-selected", isSelected(item));
@@ -130,8 +135,15 @@ function drawTimeline(target, model, options) {
                     : options.live ? "计算中" : "没有退出记录");
                 bar.setAttribute("aria-label", caption);
                 bar.onclick = () => options.pick(job.key,tile);
-                const tag=create("button",title.textContent+"　"+name+"　PID "+start.pid+"　尝试 "+attempt);
-                tag.title=caption;
+                const tag=create("button");
+                tag.type="button";
+                tag.textContent=badge;
+                tag.dataset.tile=tile;
+                tag.dataset.jobKey=job.key;
+                tag.style.setProperty("--worker-color",style.color);
+                tag.title=title.textContent+" · "+caption;
+                tag.setAttribute("aria-label",badge+" · "+caption);
+                tag.setAttribute("aria-pressed",String(isSelected(item)));
                 tag.classList.toggle("selected",isSelected(item));
                 tag.onclick=bar.onclick;
                 index.append(tag);

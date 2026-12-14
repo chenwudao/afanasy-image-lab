@@ -23,6 +23,24 @@ class Planning(unittest.TestCase):
         self.assertEqual(recommend(48, 48, 288 * MIB, "performance"), 2)
         self.assertEqual(recommend(48, 48, 160 * MIB, "eco"), 1)
 
+    def test_parallel_explanation(self):
+        base = dict(goal="balanced", backend="cpu", headroom_mib=512)
+        state = dict(cpu_budget=4, automatic=True, maximum=4)
+        hw = dict(visible_cores=4, pipeline="fast")
+        def plan(w,h,peers=0):
+            return plan_parallel(base,w,h,"gaussian",dict(state,competing=peers),hw)
+        small = plan(768,512)
+        self.assertEqual(small["explanation"]["threshold"],2060000)
+        self.assertEqual(small["explanation"]["demand"],1)
+        self.assertEqual(plan(1920,1080)["planned_slots"],2)
+        self.assertTrue(plan(768,512,1)["explanation"]["small_peer"])
+        large = plan(3840,2160,3)
+        self.assertEqual(large["planned_slots"],1)
+        self.assertEqual(large["explanation"]["buffer_tiles"],2)
+        self.assertEqual(large["explanation"]["before_sharing"],4)
+        self.assertEqual(large["explanation"]["shared_cap"],1)
+        self.assertNotIn("explanation",base)
+
     def test_route(self):
         base = dict(goal="balanced", backend="cpu", headroom_mib=512)
         state = dict(cpu_budget=8, automatic=True, maximum=8)

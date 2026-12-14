@@ -65,6 +65,29 @@ class UrgentAdmissionTest(unittest.TestCase):
             db.execute("INSERT INTO queue_share VALUES(1,75)")
             self.assertEqual(read(0)["targets"],[2,6])
 
+    @patch("cluster_driver.request")
+    def test_admin_worker_drain(self, request):
+        request.return_value = {"renders":[dict(name=f"image-render-{i}",state="ONL") for i in range(2)]}
+        app = create_app()
+        headers = {"X-Image-Lab":"1"}
+        for role in ("user","admin"):
+            account(role+"123","pass",role)
+            client = app.test_client()
+            self.assertEqual(client.post("/api/login",headers=headers,
+                json={"name":role+"123","password":"pass"}).status_code,200)
+            def hold(i,value):
+                return client.post(f"/api/workers/{i}/hold",headers=headers,json={"hold":value})
+            if role == "user":
+                self.assertEqual(hold(0,True).status_code,403)
+                continue
+            from pathlib import Path
+            (Path(os.environ["IMAGE_LAB_ROOT"])/"active-slots").write_text("1")
+            self.assertEqual(hold(0,1).status_code,400)
+            self.assertEqual(hold(0,True).status_code,200)
+            self.assertEqual(hold(1,True).status_code,409)
+            self.assertEqual([w["state"] for w in client.get("/api/workers").json],["paused","idle"])
+            self.assertEqual(hold(0,False).status_code,200)
+
     def test_states_and_legacy(self):
         self.reserve(1)
         with closing(connect()) as db,db:

@@ -34,14 +34,25 @@
             if(id!==version)return;
             current=snapshot;
             const a=current.application;
-            el("quotaUsed").textContent="在途急件 "+current.used+" / "+(current.limit??"不限");
+            const {used,limit}=current, meter=el("quotaMeter");
+            const left=limit==null?null:Math.max(0,limit-used);
+            el("quotaCard").classList.toggle("full",left===0);
+            meter.hidden=!limit;
+            meter.max=limit||1;
+            meter.value=used;
+            el("quotaUsed").textContent=limit==null?"已占用 "+used+" 份 · 不限额":
+                limit===0?"暂停接收急件":(left?"还可提交 "+left+" 张":"额度已用完")+" · 已用 "+used+" / "+limit;
             el("quotaStatus").textContent=a?"申请 "+a.requested+" 份，"+states[a.state]:"";
             el("askQuota").disabled=a?.state==="pending"||current.limit===null||current.limit>=4096;
             const count=current.pending?" ("+current.pending+")":"";
-            el("settingsNav").textContent="设置"+count;
+            el("settingsPending").textContent=count;
             el("quotaOptions").textContent="急件额度"+count;
         }catch{
-            if(id===version)el("quotaUsed").textContent="额度暂不可用";
+            if(id===version){
+                el("quotaMeter").hidden=true;
+                el("quotaUsed").textContent="额度暂不可用";
+                el("askQuota").disabled=true;
+            }
         }
     };
     el("askQuota").onclick=async()=>{

@@ -43,7 +43,7 @@
 | 进程地址空间 | Linux | 堆、栈、动态库、文件和共享映射。虚拟地址不保证对应物理页已驻留。 |
 | 共享原图池 | TileFlow 管配额和淘汰，Linux 管物理页 | 先把原图写入镜像；有空间再用带写入和尺寸封印的 memfd 保存 RGB。Worker 经同 UID Unix 域套接字取得描述符，mmap 只读映射并拷贝矩形到私有缓冲。池满按用户和全局 LRU 淘汰，已借出的描述符到最后引用关闭时释放。 |
 | 自建文件系统 | TileFlow | 共享池未命中、关闭或重启时，经 inode 和数据块链读取 source.rgb。每个事务独立维护 4 KiB 块缓存，默认最多 64 块，内容上限 256 KiB，另有元数据和容器成本。 |
-| 宿主页缓存与磁盘 | Linux 和存储设备 | pread 可由 Linux 页缓存满足。disk.img 是宿主文件，默认逻辑容量 64 MiB，会消耗存储空间和部分页缓存。inode、位图和临时写入都可能先耗尽。 |
+| 宿主页缓存与磁盘 | Linux 和存储设备 | pread 可由 Linux 页缓存满足。disk.img 是宿主文件，默认逻辑容量 1 GiB（自动模式按宿主可用空间选择，最大 4 GiB），会消耗存储空间和部分页缓存。inode、位图和临时写入都可能先耗尽。 |
 
 独立 Linux 匿名映射实验申请 16 MiB 后，虚拟地址空间增加 16 MiB，RSS 仅增加 4 KiB。写前 2048 页和全部 4096 页时，驻留增量分别约为 8 和 16 MiB。两次写入各产生 2048 次次缺页，没有新增主缺页。主动丢弃后 RSS 回落，地址仍保留；解除映射才归还地址范围。本实验未触发换出，也没有改动 Linux 内核的回收算法。
 
@@ -61,4 +61,4 @@
 
 ## 复现与数据
 
-[内存开关与暂停复验](results/memory-study.json) · [虚拟页和块缓存](results/memory-trace.json) · [单图横向复测](results/memory-whole-image.json) · [执行端规模](WORKER_SCALING_RESULTS.md) · [CPU 与 CUDA](FILTER_RESULTS.md) · [联合实验](results/joint-20.json) · [恢复消融](RESULTS.md) · [启动与复现](README.md#内存与资源)
+内存开关与暂停复验（已离线归档） · 虚拟页和块缓存（已离线归档） · 单图横向复测（已离线归档） · 执行端规模（已离线归档） · CPU 与 CUDA（已离线归档） · 联合实验（已离线归档） · 恢复消融（已离线归档） · [启动与复现](README.md#内存与资源)

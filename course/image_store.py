@@ -4,8 +4,10 @@ from pathlib import Path
 import subprocess
 
 
-def fs(*args, data=None, root=None):
+def fs(*args, data=None, root=None, metrics=True):
     environment = None if root is None else dict(os.environ, IMAGE_LAB_ROOT=str(root))
+    if not metrics:
+        environment = dict(environment if environment is not None else os.environ, IMAGE_LAB_STORAGE_METRICS="0")
     return subprocess.run(["af-image-fs", *map(str, args)], input=data,
                           stdout=subprocess.PIPE, check=True, env=environment).stdout
 

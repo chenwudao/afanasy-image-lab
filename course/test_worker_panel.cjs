@@ -9,19 +9,22 @@ const context = vm.createContext({});
 const source = path.join(__dirname, "../afanasy/browser/image_lab/worker_panel.js");
 vm.runInContext(fs.readFileSync(source, "utf8"), context);
 
-test("ordinary jobs list only observed workers at each capacity", () => {
-    assert.equal(context.observedWorkers({attempts: []}, {}, true).length, 0);
+test("canvas keeps worker assignments and marks the last completed tile per worker", () => {
     for (const count of [1, 2, 4, 8]) {
-        const attempts = Array.from({length:count}, (_, i) => ({
-            worker:"image-render-"+i, job:{key:"job"}, start:{tile:i, pid:i+100},
-        })).reverse();
-        const rows = context.observedWorkers({attempts}, {}, true);
-        assert.deepEqual(Array.from(rows, row => row.pid), Array.from({length:count}, (_, i) => i+100));
+        const attempts=Array.from({length:count+1},(_,tile)=>({
+            worker:"image-render-"+(tile%count),tile,start:{pid:100+tile},attempt:1,commit:{},
+        }));
+        const tiles=context.tileWorkers(attempts,null,"job",new Set(attempts.map(a=>a.tile)),false);
+        assert.equal(tiles.size,count+1);
+        assert(!tiles.get(0).latest);
+        assert(tiles.get(count).latest);
+        assert.equal(new Set(attempts.map(a=>context.workerStyle(a.worker).color)).size,count);
     }
 });
 
-test("declared trial capacity is preserved for weighted scheduling", () => {
-    const rows = context.observedWorkers({attempts:[]}, {trial:"8-weighted"}, false);
-    assert.equal(rows.length, 8);
-    assert.equal(new Set(rows.map(row => context.workerStyle(row.worker).color)).size, 8);
+test("canvas shows newly dispatched tiles for the current job only", () => {
+    const snapshot=["job","other"].map((key,tile)=>({key,tile,worker:"image-render-1",state:"dispatched",attempt:1}));
+    const tiles=context.tileWorkers([],snapshot,"job",new Set(),true);
+    assert.equal(tiles.size,1);
+    assert.equal(tiles.get(0).worker,"image-render-1");
 });

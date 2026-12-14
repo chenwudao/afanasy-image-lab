@@ -1,0 +1,282 @@
+[
+  {
+    "name": "sipi-1.4.01.png",
+    "sha256": "76a6db8d39ce5cf9e9542f12f25941bd6633fa013783347da2f470a51e927628"
+  },
+  {
+    "name": "sipi-1.4.02.png",
+    "sha256": "7cd31e234d1e75246121a92a707e2616c70ea371a8c2922e938183fe66bfa30c"
+  },
+  {
+    "name": "sipi-1.4.03.png",
+    "sha256": "16308bdf348bf888df1fd5beec44cbe2333e86164b5cc99bd25d9c5c5880c317"
+  },
+  {
+    "name": "sipi-1.4.04.png",
+    "sha256": "5655ec9093a3cd177bbb899619d4d557fe083124314c9b8f6ba2ee94bb53a76f"
+  },
+  {
+    "name": "sipi-1.4.05.png",
+    "sha256": "5f3642369913dd793c1fa2bfc0b55528e352552c13de6c6c7fa54e76f8744a7d"
+  },
+  {
+    "name": "sipi-1.4.06.png",
+    "sha256": "2969ac48092c0ee47c1b1b82fa434ded687f30306d7958ca1baf7dce5844fd27"
+  },
+  {
+    "name": "sipi-1.4.07.png",
+    "sha256": "0209dfb6dc4455f324bbfb2dc2bd1ca4041a6784bc5846c81a7f9489c975e4ab"
+  },
+  {
+    "name": "sipi-1.4.08.png",
+    "sha256": "4a4c6c171c7e2d460c5cd2269f57af6b97cd7ee1d46d8a4173fe94cd209e7680"
+  },
+  {
+    "name": "sipi-1.4.09.png",
+    "sha256": "d756430ffaf8c172c851db1a8a8e89f858000a39dd5494ab36fc227c353352e4"
+  },
+  {
+    "name": "sipi-1.4.10.png",
+    "sha256": "fc31ebcea9a7cdaa0e7a152c446c3d699bde954022a2ff7c7a61249880b777cc"
+  },
+  {
+    "name": "sipi-1.4.11.png",
+    "sha256": "22d302e4bbd71aa263491e3c29fbde1064c5b1946a6144e9953eb5ba0a868e46"
+  },
+  {
+    "name": "sipi-1.4.12.png",
+    "sha256": "c0bc05c29ca3f312940fad4fdc88649ddec7bb092db0c152da1fa0b52a24d9e6"
+  },
+  {
+    "name": "sipi-1.5.01.png",
+    "sha256": "7b11e0e16571efc635d75d6b863b343ca854006ff574cad749ec63828409bb58"
+  },
+  {
+    "name": "sipi-1.5.02.png",
+    "sha256": "f6dd6b2451093072331c65edf904a47b7f61ec845b6114d1563a268a0ed8532f"
+  },
+  {
+    "name": "sipi-1.5.03.png",
+    "sha256": "d59eed5bd4df16b310cf3e8b03ec06600691a0063f7e24ea3a2ab321a6aac8f8"
+  },
+  {
+    "name": "sipi-1.5.04.png",
+    "sha256": "fa98090ea0565f6d720ee6fd8702a96197a402c10eabe319892e63ad250311e9"
+  },
+  {
+    "name": "sipi-1.5.05.png",
+    "sha256": "9e23b26874c7c43405bb4a42310634642b3b1e79f5785dec277ea7e2e9e1f90a"
+  },
+  {
+    "name": "sipi-1.5.06.png",
+    "sha256": "4f7ad966ca3d9a15ae298239bb85c89016fe9f607bace43fd925107a8954cd43"
+  },
+  {
+    "name": "sipi-1.5.07.png",
+    "sha256": "8624e902c855e39b2ec985bdfab3c6c2a3c4c9b7412cb6ba50d56afb5f77f6e8"
+  },
+  {
+    "name": "sipi-2.1.01.png",
+    "sha256": "265ff44ea100d8436783938b72fdefe749803ec31aa63fcf4d2cb48c14e329b4"
+  },
+  {
+    "name": "sipi-2.1.02.png",
+    "sha256": "cf7694229172700634451a35c2d1e4668afbfd1bd9c8a611e61c147068ca9032"
+  },
+  {
+    "name": "sipi-2.1.03.png",
+    "sha256": "6560b991eb770347bce3404799bfa3ffb8264785d97321c11230b33fd46543e5"
+  },
+  {
+    "name": "sipi-2.1.04.png",
+    "sha256": "69476eecd463208f5cb42381634f859b3430a73229876f6ba9d4d8e24bd2e9a3"
+  },
+  {
+    "name": "sipi-2.1.05.png",
+    "sha256": "cc2089d123241533b159ce5c4dc8ae362496aceab4e8fa7350b6e5f94fac2592"
+  },
+  {
+    "name": "sipi-2.1.06.png",
+    "sha256": "8b4701dc902ffa96bbce7874436b50115fbabb32a35986c90470ee2c6fa83743"
+  },
+  {
+    "name": "sipi-2.1.07.png",
+    "sha256": "442667f33abc69124c2d0771a60c0d16d9a904b1da644efa7266b2aaa03904ef"
+  },
+  {
+    "name": "sipi-2.1.08.png",
+    "sha256": "c44a7e8c9a07b78108bf235f8ce352f45e505a746323359fa5d9b2f19ee4ae58"
+  },
+  {
+    "name": "sipi-2.1.09.png",
+    "sha256": "f87407a64a2c5bb9870ef08fe78b734e1f22ae21bae0a4fb56de5b3362cf3599"
+  },
+  {
+    "name": "sipi-2.1.10.png",
+    "sha256": "5409a91a989cd1f36686c3aa2f3d0f4a5d3a6fd5a1d2c9c334bcea9f880f9fcc"
+  },
+  {
+    "name": "sipi-2.1.11.png",
+    "sha256": "aa04c9be81cfac2b608e639aba5cf92be2a859507eaf1e998b97f13f79dfebf0"
+  },
+  {
+    "name": "sipi-2.1.12.png",
+    "sha256": "fc52421204a4b4615ada16b8c573c1982bc0cf751bee3a1f362ce2145655decd"
+  },
+  {
+    "name": "sipi-2.2.01.png",
+    "sha256": "28f4340b63dd5ea577599ee742056b1c568c072e79635166c1a16edf12584ca8"
+  },
+  {
+    "name": "sipi-2.2.02.png",
+    "sha256": "88d451ff633f0345fd72dea935462c01a1b5f664cc162e518aba9495c5afede5"
+  },
+  {
+    "name": "sipi-2.2.03.png",
+    "sha256": "e6c74ef31e28a0d58b3ed331bea20415a46c9bb28f13c113d07e40a0d1dc182e"
+  },
+  {
+    "name": "sipi-2.2.04.png",
+    "sha256": "aed0a4f9beec41bf48e8aabe1fd205dca15e8d48654936e494b8e651c350fca5"
+  },
+  {
+    "name": "sipi-2.2.05.png",
+    "sha256": "f13508c7af5c665cd6260e28c4172d9d9302de0d33e7738312c02233266ee775"
+  },
+  {
+    "name": "sipi-2.2.06.png",
+    "sha256": "28d647fb246eba887f04778ecbee813edb7c8bc633867509d61f137d25de9541"
+  },
+  {
+    "name": "sipi-2.2.07.png",
+    "sha256": "ce3156ef45fccb257d5966c393f97d7c4a30e58418082e06200e1580d83eb13f"
+  },
+  {
+    "name": "sipi-2.2.08.png",
+    "sha256": "d2fd03481c6cfd9d8ffb4814b1c7dd05be35ec5005dce8dfdae34114860e9732"
+  },
+  {
+    "name": "sipi-2.2.09.png",
+    "sha256": "8330ae84d482299c92c630982dc37c3c8c377026c686bbde39a8f5b6ae3bd1d2"
+  },
+  {
+    "name": "sipi-2.2.10.png",
+    "sha256": "7eeb9fb63a37735a84d6755759d75e2d682fe67f6a96bdc1e4236f65ba2c96dc"
+  },
+  {
+    "name": "sipi-2.2.11.png",
+    "sha256": "1c887b7666ecf32203d105fb42902e3a69f0414f630144d8fa2571f8d982e21a"
+  },
+  {
+    "name": "sipi-2.2.12.png",
+    "sha256": "0f7b3cb3bd8d257096c8a7993e381c21496b0401d846a64a94c69cf0ffda916c"
+  },
+  {
+    "name": "sipi-2.2.13.png",
+    "sha256": "c538ca6c2c676186fbc92338432a9e2b74dcfa9f2cf2f51769008f3eb7fabbf6"
+  },
+  {
+    "name": "sipi-2.2.14.png",
+    "sha256": "97d4804d5adcd2ea4e4e3b6c564b4e8ae64f2999ef60dbe6c7acf9e05d9a938d"
+  },
+  {
+    "name": "sipi-2.2.15.png",
+    "sha256": "051f172568af218ad8d51db2dd73c336311fb726064a451f9fed297709f92b6c"
+  },
+  {
+    "name": "sipi-2.2.16.png",
+    "sha256": "28308ec12e65190b292e0630cdca499223998c0278df0937ec5fc86408de7b04"
+  },
+  {
+    "name": "sipi-2.2.17.png",
+    "sha256": "8e66eb416baa53aa2a82472772d3f60461fba7615fb95c1f7fcc6e989fe0a23c"
+  },
+  {
+    "name": "sipi-2.2.18.png",
+    "sha256": "f7da6af2ef0644a05e403f48e92ca0b88b6633ef7ab473535aaca51fd5efddbb"
+  },
+  {
+    "name": "sipi-2.2.19.png",
+    "sha256": "d86389f8e86130936ceb06d26cc0e15f8c5232e286df9d2be5f1e34516df3f6e"
+  },
+  {
+    "name": "sipi-2.2.20.png",
+    "sha256": "7b41d2d9198e1d8b1be78095280ab0eb18f23467baab1792c157cca341406789"
+  },
+  {
+    "name": "sipi-2.2.21.png",
+    "sha256": "3d8f5d0d8e87d64b690cfd9dc5421d4339f5f24a8419299c6781888839ed8e36"
+  },
+  {
+    "name": "sipi-2.2.22.png",
+    "sha256": "b26ea11d4fc58f5fbaa5cc0b4d21e026084a81846f6204807cd68d72e170fd3d"
+  },
+  {
+    "name": "sipi-2.2.23.png",
+    "sha256": "01acb90c9ac16a8e9494c010cbcc021263b406a7b19355c8fe266379850f1657"
+  },
+  {
+    "name": "sipi-2.2.24.png",
+    "sha256": "f06da0276aaeda7be0c75d9868577ee6c2726c0688c7fd8fa8e57565eeb3c0b0"
+  },
+  {
+    "name": "sipi-3.2.25.png",
+    "sha256": "8b368fa1ad2b115642466a872e904fdd8682f630e061e3e6b60f9451e4733cab"
+  },
+  {
+    "name": "sipi-4.1.07.png",
+    "sha256": "4bdda8498f986821d1c68123fe506fe7ac52f96a62fe0b58d83ef109470ef0b0"
+  },
+  {
+    "name": "sipi-4.1.08.png",
+    "sha256": "dee2102a52289c6d4651f8860c311f1bad6c7138565b2ba0d1b68dc18e91847f"
+  },
+  {
+    "name": "sipi-gray21.512.png",
+    "sha256": "b7ba2d727d3a7649490d2d16caaf9977352a138cd603ab36dc85818a34b19608"
+  },
+  {
+    "name": "sipi-motion01.512.png",
+    "sha256": "2617d665d787751d5d54bdc6c51e5aba97cb5c9c109bc8ccb6c4dd5610120a5a"
+  },
+  {
+    "name": "sipi-motion02.512.png",
+    "sha256": "4480fda0170ef521171c935cd2328b3f5867a7737e8f4c9526947196d42c500d"
+  },
+  {
+    "name": "sipi-motion03.512.png",
+    "sha256": "8a08d47d80d1cc7bf085320464c7d40a3e1be0b28694417999a6d1ba83ba94a1"
+  },
+  {
+    "name": "sipi-motion04.512.png",
+    "sha256": "011c39a148e9302d9cfe09a2cc8b0916de0ac1acab932e6b726d19f62c760e44"
+  },
+  {
+    "name": "sipi-motion05.512.png",
+    "sha256": "6db7c5b3170fdcdeec655525ae9e6e858496dd14b7a4e11f68e71312e0851058"
+  },
+  {
+    "name": "sipi-motion06.512.png",
+    "sha256": "c1a57dda600cc9593314e08fd8c358c1eb9bc0db2d403ce0380ac66e42cc6e50"
+  },
+  {
+    "name": "sipi-motion07.512.png",
+    "sha256": "1cf6689295f2cc2380f13bee0595a68b2327a636d697cdfcc2a1a0afb8335cfa"
+  },
+  {
+    "name": "sipi-motion08.512.png",
+    "sha256": "e16bc0dc2f144e45a578cdea51b852dc2781f6e49af87a0d56db63124675d998"
+  },
+  {
+    "name": "sipi-motion09.512.png",
+    "sha256": "cc6c34a08cb7649bceaf6c018fce0e7dec740c430b09bc728ad0f9dc342b5105"
+  },
+  {
+    "name": "sipi-motion10.512.png",
+    "sha256": "5cf7f76365ab081514b4426f83f05df08cf47e6bf449f2508f2601dd8eb32f30"
+  },
+  {
+    "name": "sipi-ruler.512.png",
+    "sha256": "20f1524023ab10cedd80ef1f4d2ce9d33dc0dcd6b00eaa2a98c5de227124b4e4"
+  }
+]

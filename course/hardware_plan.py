@@ -31,6 +31,9 @@ def setup(args, parser):
     from resource_router import Resources
 
     groups = cpu_groups(os.sched_getaffinity(0))
+    if getattr(args, "logical", False):
+        # Spread work across physical cores before selecting SMT siblings.
+        groups = [[g[i]] for i in range(max(map(len, groups))) for g in groups if i < len(g)]
     if args.cpu_cores:
         try:
             count = len(groups) if args.cpu_cores == "auto" else int(args.cpu_cores)
@@ -51,6 +54,10 @@ def setup(args, parser):
         parser.error("expected --workers N or auto")
     if args.workers < 1:
         parser.error("worker count must be positive")
+    if getattr(args, "rules", None):
+        from policy_trap import select
+        args.scheduler = select(args.rules, "schedule", minCPU=len(groups),
+                                minWorkers=args.workers) or args.scheduler
     args.pipeline = args.pipeline or ("fast" if args.route == "auto" else "legacy")
     if args.tile_side is not None:
         if not 1 <= args.tile_side <= 4096:
@@ -114,6 +121,7 @@ def plan_parallel(decision, width, height, operation, state, hardware):
     goal = decision["goal"]
     limit = state.get("maximum", 1)
     cores = max(1, math.floor(min(hardware.get("visible_cores", 1), state.get("cpu_budget", 1))))
+    worker_cap = limit
     if state.get("automatic"):
         limit = goal_capacity(cpu_capacity(limit, state), goal, state.get("cpu_budget"))
     else:
@@ -126,7 +134,11 @@ def plan_parallel(decision, width, height, operation, state, hardware):
     available = headroom * MIB - 9 * area
     if available < 32 * MIB or max(width, height) > 4096 or min(width, height) < 64:
         return decision
-    limit = max(1, min(limit, cores, available // (16 * MIB)))
+    memory_cap = available // (16 * MIB)
+    explanation = dict(workers=worker_cap, cpu_cap=cores, memory_cap=memory_cap,
+                       slot_cap=limit, peers=peers, goal=goal, headroom_mib=headroom)
+    limit = max(1, min(limit, cores, memory_cap))
+    explanation["before_sharing"] = limit
     if peers:
         limit = max(1, limit // min(limit, peers + 1))
     # Conservative starting thresholds from the fixed-grid CPU study.
@@ -137,13 +149,19 @@ def plan_parallel(decision, width, height, operation, state, hardware):
         pixels_per_lane *= 1.35
     if goal == "performance":
         pixels_per_lane *= 0.9
-    count = min(limit, max(1, math.floor(area / pixels_per_lane)))
+    demand = max(1, math.floor(area / pixels_per_lane))
+    count = min(limit, demand)
     if peers and area <= 1_500_000:
         count = 1
     # Keep the maximum local buffer bounded even with one active process.
-    units = max(count, math.ceil(3 * area / (12 * MIB)))
+    buffer_tiles = math.ceil(3 * area / (12 * MIB))
+    units = max(count, buffer_tiles)
+    explanation.update(source="cpu", shared_cap=limit, demand=demand,
+                       threshold=math.ceil(2 * pixels_per_lane), buffer_tiles=buffer_tiles,
+                       small_peer=bool(peers and area <= 1_500_000))
     cols, rows = layout(width, height, units)
     result = apply_grid(dict(decision, planned_slots=count, policy="profile"), width, height, cols, rows)
+    result["explanation"] = explanation
     result["layout_reason"] = (
         "peer" if peers else "compute" if count > 1 else "whole" if units == 1 else "memory"
     )

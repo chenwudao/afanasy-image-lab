@@ -11,13 +11,68 @@ import tempfile
 from threading import Lock, Thread
 import time
 
-from resource_router import Resources, MIB, cpu_capacity, goal_capacity, current_goal
+from resource_router import charged_memory, Resources, MIB, numbers, cpu_capacity, goal_capacity, current_goal
 
 
 def atomic_text(path, value):
     with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
         f.write(str(value))
     os.replace(f.name, path)
+
+
+class SwapMonitor:
+    """Observe kernel paging without allocating swap or changing the machine's policy."""
+    def __init__(self):
+        self.previous = None
+        self.streak = 0
+        self.until = 0
+
+    def sample(self, memory):
+        try:
+            info = numbers(Path("/proc/meminfo"))
+            counters = numbers(Path("/proc/vmstat"))
+            return self.observe(time.monotonic(), info, counters, memory)
+        except (KeyError, OSError, ValueError):
+            self.previous = None
+            self.streak = 0
+            return None
+
+    def observe(self, now, info, counters, memory):
+        total = info["SwapTotal"] * 1024
+        used = max(0, total - info["SwapFree"] * 1024)
+        current = (now, counters["pswpin"], counters["pswpout"])
+        previous, self.previous = self.previous, current
+        incoming = outgoing = 0
+        if previous and 0 < now - previous[0] <= 5:
+            scale = os.sysconf("SC_PAGE_SIZE") / (now - previous[0])
+            incoming, outgoing = (int(max(0, n - p) * scale) for n,p in zip(current[1:], previous[1:]))
+        # Host traffic alone can come from unrelated processes. Require low
+        # local headroom too, and hold the smaller cache briefly to avoid churn.
+        low = memory.get("headroom", info["MemAvailable"] * 1024) < 256 * MIB
+        self.streak = self.streak + 1 if total and low and outgoing >= MIB else 0
+        if self.streak >= 3:
+            self.until = now + 10
+        if not total:
+            self.until = 0
+        return dict(total=total, used=used, in_bps=incoming, out_bps=outgoing,
+                    pressure=now < self.until)
+
+
+def pool_limits(sample, budget, total=None, per_user=None):
+    """Byte limits. None delegates that dimension to the live memory policy."""
+    room = sample["headroom"]
+    if budget:
+        room = min(room, budget - charged_memory(sample))
+    # Leave a working margin, then use a quarter of free space in 8 MiB steps.
+    room = max(0, room - 64*MIB)
+    auto = min(65536*MIB, room // (32*MIB) * (8*MIB))
+    if sample.get("swap_pressure"):
+        auto //= 2
+    if total is None:
+        total = min(room, max(auto, per_user or 0))
+    if per_user is None:
+        per_user = min(total // 2, auto // 2)
+    return total, min(total, per_user)
 
 
 class SourcePool:
@@ -74,6 +129,19 @@ class SourcePool:
         with self.lock:
             if key in self.entries:
                 self._drop(key)
+
+    def resize(self, capacity, owner_capacity):
+        with self.lock:
+            self.capacity = capacity
+            self.owner_capacity = min(owner_capacity, capacity)
+            # Evict over-quota owners first, keeping other accounts' hot images.
+            for key, (_, owner, _) in list(self.entries.items()):
+                if self.bytes_by_user[owner] > self.owner_capacity:
+                    self._drop(key)
+                    self.evictions += 1
+            while self.used > self.capacity:
+                self._drop(next(iter(self.entries)))
+                self.evictions += 1
 
     def trim(self):
         with self.lock:
@@ -190,12 +258,82 @@ def workspace_bytes(encoded):
     return w * h * 3 * 6 + len(encoded) * 3 + MIB
 
 
+def mapped_memory(lines):
+    """Only named Linux mappings. Anonymous arenas and thread stacks are not inferred."""
+    result = {}
+    region = None
+    for line in lines:
+        if line[0] in "0123456789abcdef" and "-" in line.split(None, 1)[0]:
+            name = line.rstrip().rsplit(None, 1)[-1]
+            region = name[1:-1] if name in ("[heap]", "[stack]") else None
+        elif region and line.startswith(("Size:", "Rss:")):
+            field, amount, _ = line.split()
+            part = result.setdefault(region, {})
+            key = field[:-1].lower()
+            part[key] = part.get(key, 0) + int(amount) * 1024
+    return result
+
+
+def _assignment(proc, store):
+    """Read only the worker's current job identity, never return arguments or environment."""
+    import fcntl
+    import re
+
+    if b"--resident" in (proc / "cmdline").read_bytes().split(b"\0"):
+        with (store / ("resident-" + proc.name)).open("rb") as lease:
+            fcntl.flock(lease, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            value = lease.read(128)
+    else:
+        env = (proc / "environ").read_bytes().split(b"\0")
+        value = b" ".join(next((s[len(k):] for s in env if s.startswith(k)), b"")
+                          for k in (b"IMAGE_JOB_KEY=", b"AF_TASK_ID=", b"IMAGE_ATTEMPT="))
+    match = re.fullmatch(rb"([a-f0-9]{32}) (\d+) (\d+)", value)
+    if match:
+        return dict(key=match[1].decode(), tile=int(match[2]), attempt=int(match[3]))
+
+
+def process_detail(sample, pid, started, store):
+    """Only inspect a member of this instance with the same kernel start tick."""
+    row = next((r for r in sample.get("process_rows", [])
+                if r["pid"] == pid and r["started"] == started), None)
+    if not row:
+        raise ProcessLookupError()
+    proc = Path("/proc") / str(pid)
+
+    def stat():
+        fields = (proc / "stat").read_text().rsplit(")", 1)[1].split()
+        if int(fields[19]) != started or fields[0] in ("X", "Z"):
+            raise ProcessLookupError()
+        return fields
+
+    stat()
+    computing = row["name"] == "af-image-worker"
+    assignment = _assignment(proc, store) if computing else None
+    with (proc / "smaps").open(errors="replace") as stream:
+        regions = mapped_memory(stream)
+    memory = {s.split(":")[0].lower(): int(s.split()[1]) * 1024
+              for s in (proc / "smaps_rollup").read_text().splitlines()
+              if s.startswith(("Pss:", "Rss:", "Swap:"))}
+    fds = sum(1 for _ in (proc / "fd").iterdir())
+    if computing and _assignment(proc, store) != assignment:
+        raise ProcessLookupError()
+    fields = stat()
+    hz = os.sysconf("SC_CLK_TCK")
+    return dict(pid=pid, ppid=int(fields[1]), state=fields[0], name=row["name"],
+                threads=int(fields[17]), fds=fds, virtual=int(fields[20]), regions=regions,
+                cpu_pct=row.get("cpu_pct"), cpu_seconds=(int(fields[11])+int(fields[12]))/hz,
+                elapsed=max(0, time.clock_gettime(time.CLOCK_BOOTTIME)-started/hz),
+                minor=int(fields[7]), major=int(fields[9]), assignment=assignment,
+                time_ms=int(time.time()*1000), **memory)
+
+
 def memory_sample(pids):
     """Read only this console's process tree, excluding independent preset clusters."""
     pending = list(pids)
     seen = set()
     totals = Counter()
     breakdown = Counter()
+    rows = []
     for pid in pending:
         if pid in seen:
             continue
@@ -211,6 +349,8 @@ def memory_sample(pids):
             }
             name = (proc / "comm").read_text().strip()
             label = "launcher" if pid == pids[0] else "web" if pid == pids[-1] else name
+            rows.append(dict(pid=pid, name=label, pss=memory["Pss"],
+                             started=int(fields[19]), ticks=int(fields[11])+int(fields[12])))
             breakdown[label] += memory["Pss"]
             totals.update(
                 pss=memory["Pss"],
@@ -232,7 +372,21 @@ def memory_sample(pids):
                         pending.append(int(child))
         except (OSError, ValueError, KeyError):
             continue
-    return dict(totals, by_process=dict(breakdown))
+    return dict(totals, by_process=dict(breakdown), process_rows=rows)
+
+
+def process_usage(rows, previous, now, cpus):
+    """Use the service CPU quota as denominator. PID reuse starts a fresh interval."""
+    current = {}
+    scale = 100 / os.sysconf("SC_CLK_TCK") / cpus
+    for row in rows:
+        identity = row["pid"], row["started"]
+        ticks = row.pop("ticks")
+        current[identity] = (now, ticks)
+        before, old = previous.get(identity, (now, ticks))
+        row["cpu_pct"] = (round((ticks-old)*scale/(now-before), 2)
+                          if now > before and ticks >= old else None)
+    return current
 
 
 def target_slots(cap, pending, active, available, slot_bytes):
@@ -250,6 +404,7 @@ class Monitor:
         self.offset = path.stat().st_size if path.exists() else 0
         self.io = Counter()
         self.history = []
+        self.previous_cpu = {}
         self.fd_peak = 0
         self.target = cap
         self.shrink_count = 0
@@ -293,9 +448,17 @@ class Monitor:
                 stream.truncate(0)
                 self.offset = 0
 
-    def sample(self, pids, request):
+    def sample(self, pids, request, services=None):
         mem = memory_sample(pids)
+        # Match the live daemon by launcher identity, including after a restart.
+        if services:
+            for row in mem["process_rows"]:
+                name = services.get(row["pid"], "")
+                if name.startswith("image-render-"):
+                    row["render"] = name
         observation,pressure = self.resources.sample()
+        self.previous_cpu = process_usage(mem["process_rows"], self.previous_cpu,
+                                          time.monotonic(), observation["cpu_budget"])
         mem.update(observation, degraded=(self.root/"cpu-fallback").is_file(),route=os.getenv("TILEFLOW_ROUTE","legacy"))
         self.collect_io()
         automatic = self.mode.read_text().strip() == "auto"
@@ -312,7 +475,7 @@ class Monitor:
             renders = request({"get": {"type": "renders"}}).get("renders", [])
             busy = sum(bool(r.get("tasks")) for r in renders)
             workspace = 128 * MIB if os.getenv("IMAGE_LAB_BACKEND") in ("cuda", "auto") else 16 * MIB
-            available = self.limit - mem.get("pss", 0) - 32 * MIB if self.limit else self.cap * workspace
+            available = self.limit - charged_memory(mem) - 32 * MIB if self.limit else self.cap * workspace
             available = min(available,mem["headroom"]-32*MIB)
             cpu_cap = goal_capacity(cpu_capacity(self.cap,mem),current_goal(self.root),
                                     mem.get("cpu_budget") if mem["route"]=="auto" else None)
@@ -323,7 +486,7 @@ class Monitor:
                 if self.mode.read_text().strip() == "auto":
                     atomic_text(self.slots, goal)
             mem.update(ready=ready, busy=busy, estimated_slot_bytes=workspace)
-        if self.limit and mem.get("pss", 0) > self.limit:
+        if self.limit and charged_memory(mem) > self.limit:
             atomic_text(self.root / "trim-pool", "1")
         self.history = (self.history + [mem.get("pss", 0)])[-60:]
         self.fd_peak = max(self.fd_peak, mem.get("open_fds", 0))

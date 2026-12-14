@@ -12,6 +12,11 @@ from tile_layout import tile_count
 MIB = 1024**2
 
 
+def charged_memory(sample):
+    """Proportional resident and swapped pages share the service soft budget."""
+    return sample.get("pss", 0) + sample.get("swap", 0)
+
+
 def numbers(path):
     return {
         line.split()[0].rstrip(":"): int(line.split()[1])
@@ -157,7 +162,7 @@ def choose_route(width, height, operation, snapshot, budget, backend, goal="bala
     """Minimize dispatch waves, then a proxy for work lost on a single failed tile."""
     headroom = snapshot.get("headroom", 0)
     if budget:
-        headroom = min(headroom, budget - snapshot.get("pss", 0))
+        headroom = min(headroom, budget - charged_memory(snapshot))
     headroom -= 32 * MIB
     slots = snapshot.get("maximum", 1) if snapshot.get("automatic") else snapshot.get("active_limit", 1)
     slots = cpu_capacity(slots, snapshot)

@@ -26,6 +26,8 @@
 namespace image_lab {
 namespace {
 constexpr uint32_t blockSize = 4096, end = UINT32_MAX, payload = blockSize - sizeof(uint32_t);
+constexpr uint32_t maxDiskBlocks = 1048576; // 4 GiB
+static_assert(sizeof(off_t) >= 8, "large file offsets required");
 constexpr uint32_t magic = 0x42465331; // B filesystem, format 1, little-endian Linux
 struct Super { uint32_t magic, version, blocks, inodes, bankBlocks; };
 struct Header { uint64_t generation; uint32_t crc, marker; };
@@ -115,9 +117,9 @@ struct Disk::Impl {
         if (const char *requested = std::getenv("IMAGE_LAB_CACHE_POLICY")) policy=requested;
         require(policy=="lru" || policy=="fifo" || policy=="clock","invalid block replacement policy");
         stats.capacity = std::stoull(value);
-        require(stats.capacity <= 262144, "IMAGE_LAB_CACHE_BLOCKS exceeds maximum disk size");
+        require(stats.capacity <= 262144, "IMAGE_LAB_CACHE_BLOCKS exceeds cache limit");
         // A pre-existing zero-length image is evidence of truncation, not a blank disk.
-        if (create && write) require(blocks >= 16 && blocks <= 262144,"disk capacity must be 16..262144 blocks");
+        if (create && write) require(blocks >= 16 && blocks <= maxDiskBlocks,"disk capacity must be 16..1048576 blocks");
         bool created = false;
         if (create && write) {
             fd.value = open(file.c_str(), O_RDWR | O_CLOEXEC | O_CREAT | O_EXCL, 0600);
@@ -144,7 +146,7 @@ struct Disk::Impl {
             transfer(fd.value,true,&s,sizeof(s),0);
         } else {
             transfer(fd.value,false,&s,sizeof(s),0,&stats.metadataPreads);
-            require(s.magic==magic && (s.version==1 || s.version==2) && s.blocks>=16 && s.blocks<=262144 &&
+            require(s.magic==magic && (s.version==1 || s.version==2) && s.blocks>=16 && s.blocks<=maxDiskBlocks &&
                     st.st_size==off_t(s.blocks)*blockSize && s.inodes==std::max(32u,s.blocks/4) &&
                     s.bankBlocks==bankSize(),
                     "invalid disk.img superblock");
@@ -423,6 +425,9 @@ void Disk::recordFinalImage(const std::string &jobPath, uint64_t start, uint64_t
     std::memcpy(p->finalJob, jobPath.c_str() + 1, jobPath.size()); // Includes the terminator.
     p->assembleNs = assembled - start;
     p->persistNs = saved - assembled;
+}
+uint32_t Disk::freeInodes() const {
+    return std::count_if(p->nodes.begin()+1,p->nodes.end(),[](const Inode &node){return !node.kind;});
 }
 uint32_t Disk::freeBlocks() const {
     uint32_t count=0;

@@ -83,6 +83,10 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
             PYTHONDONTWRITEBYTECODE="1",
             PATH=os.environ["PATH"],
         )
+        # A transient user service does not inherit the launcher's Python installation.
+        for name in ("PYTHONUSERBASE", "LD_LIBRARY_PATH"):
+            if os.environ.get(name):
+                settings[name] = os.environ[name]
         if live_root:
             settings["IMAGE_LAB_PRESET_ROOT"]=str(live_root)
         if getattr(args,"checkpoint",None):

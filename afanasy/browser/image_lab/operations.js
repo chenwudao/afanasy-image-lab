@@ -65,7 +65,7 @@
             return point(i,80*ratio);
         });
         shape("polygon",{points:scores.join(" "),stroke:"#027963",fill:"#43ac9138","stroke-width":2});
-        box.replaceChildren(svg,create("p","同档策略对照，越外越好。吞吐按当前值 / 最佳值，其余按最佳值 / 当前值。"));
+        box.replaceChildren(svg,window.helpNote("图表读法","同档策略对照，越外越好。吞吐按当前值 / 最佳值，其余按最佳值 / 当前值。"));
         box.hidden=false;
     };
 })();

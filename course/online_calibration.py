@@ -74,7 +74,7 @@ class Calibration:
                 time.monotonic(),
             )
             if not self.thread:
-                self.thread = threading.Thread(target=self.watch, daemon=True)
+                self.thread = threading.Thread(target=self.watch, daemon=True, name="online-calibration")
                 self.thread.start()
             self.signal.set()
 

@@ -1,93 +1,147 @@
-"""Contract of the offline experiments and four-user latency metrics."""
-import json
+"""Regression tests for current-generation playback eligibility and isolation."""
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from competition import summarize
-from replays import BY_ID, CATALOG, GROUPS, ROOT, detailed, series
+from preset_archive import write_record
 from preset_checks import CHECKS, PRESETS
+from replays import category, catalog, lookup, publication, select_case, selected, package
+from test_plan import expand, presets, schedule
+from test_runner import new_run
+from test_workload import fixture
+
+
+class DeveloperCases(unittest.TestCase):
+    def test_verified_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp)
+            cases = catalog(archive)["cases"]
+            self.assertEqual([c["group"] for c in cases], [t["code"] for t in presets()])
+            for case in cases:
+                with self.subTest(code=case["group"]):
+                    self.assertEqual(case["source"], "developer")
+                    self.assertTrue(case["variants"])
+                    report = lookup(archive, case["id"])
+                    template = next(t for t in presets() if t["code"] == case["group"])
+                    self.assertEqual(template.get("baseline",template["plan"]), report["plan"])
+                    matrix = expand(report["plan"], report["environment"]["hardware"])
+                    self.assertEqual(report["matrix"]["rows"], matrix["rows"])
+                    self.assertEqual([(t["rep"], t["id"]) for t in report["trials"]],
+                                     [(rep, row["id"]) for rep, row in schedule(matrix)])
+                    self.assertEqual(sum(t["verified"] for t in report["trials"]), matrix["jobs"])
+                    for trial in report["trials"]:
+                        row = matrix["rows"][trial["id"] - 1]
+                        self.assertEqual(len(trial["injections"]), row["fault"]["count"])
+                        self.assertTrue(all(job["pixelErrors"] == 0 for job in trial["rows"]))
 
 
 class Replays(unittest.TestCase):
-    def test_fixed_suite(self):
-        from photo_set import expanded_manifest
-        data=json.loads((ROOT/"results/core120.json").read_bytes())
-        self.assertEqual(data["dataset"],expanded_manifest())
-        photos=data["dataset"]["photos"]
-        self.assertEqual(len({p["pixel_sha256"] for p in photos}),120)
-        self.assertEqual(len({p["url"] for p in photos if p["collection"]=="Flowers"}),96)
-        core=[case for case in CATALOG if case.get("core") and case.get("preset")]
-        self.assertEqual(len(core),4)
-        self.assertEqual({case["preset"] for case in core},set(data["cases"]))
-        summary=series(BY_ID["core-baseline"])["三轮中位数"]
-        self.assertEqual([(r["执行端"],r["校验通过"]) for r in summary],[(n,360) for n in (1,2,4,8)])
-        tracks=series(BY_ID["core-baseline"])
-        self.assertEqual(len(tracks["逐轮结果"]),12)
-        for n in (1,2,4,8):
-            for rep in (1,2,3):
-                key=f"{n} 端 · 第 {rep} 轮 · "
-                self.assertCountEqual([r["filename"] for r in tracks[key+"逐张计时"]],[p["name"] for p in photos])
-                self.assertGreater(len(tracks[key+"内存时序"]),1)
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        bundled = patch("replays.BUNDLED", self.root / "examples")
+        bundled.start()
+        self.addCleanup(bundled.stop)
+        self.plan = presets()[0]["plan"]
+        self.folder = new_run(self.root, self.plan)
+        self.matrix = dict(execution=self.plan["execution"], variables=["workers"],
+                           rows=[dict(id=i, jobs=1, values={"workers":i}, workload=dict(dataset=d))
+                                 for i,d in enumerate(("SIPI70-v1","Kodak24-v1"),1)])
+        self.report = dict(id=self.folder.name, plan=self.plan, matrix=self.matrix, trials=[
+            dict(id=i, rep=r, status="passed", pixelErrors=0, verified=1, rows=[{}])
+            for i in (1,2) for r in (1,2,3)])
+        write_record(self.folder / "report.json", self.report)
 
-    def test_coverage(self):
-        self.assertEqual(len({dim for dim, _, _ in GROUPS}), 6)
-        self.assertEqual({e["group"] for e in CATALOG}, set(range(1, 9)))
-        self.assertEqual(len(BY_ID), len(CATALOG))
+    def test_all_groups(self):
+        for template in presets():
+            self.assertEqual(category(template["plan"]), template["code"])
+        self.assertEqual(category({"sweep":{"users":[1,2], "side":[64,128]}}), "custom")
+
+    def test_complete(self):
+        item = publication(self.report, self.folder)
+        self.assertEqual(item["datasets"], ["Kodak24-v1", "SIPI70-v1"])
+        self.assertEqual(item["group"], "T01")
+        write_record(self.folder / "status.json", dict(name="run", status="passed", completed=6,
+                                                      total=6, replay=item))
+        self.assertEqual(catalog(self.root)["cases"], [])
+        self.assertIsNone(lookup(self.root, self.folder.name))
+        for _ in range(2):
+            select_case(self.folder, True)
+        self.assertEqual(len(catalog(self.root)["cases"]), 1)
+        self.assertEqual(catalog(self.root)["cases"][0]["source"], "local")
+        select_case(self.folder, False)
+        self.assertFalse(selected(self.folder))
+        self.assertIsNone(lookup(self.root, self.folder.name))
+        self.assertTrue((self.folder / "report.json").exists())
+        select_case(self.folder, True)
+        self.assertEqual(lookup(self.root, self.folder.name), self.report)
+        write_record(self.folder / "report.json", {})
+        self.assertIsNone(lookup(self.root, self.folder.name))
+
+    def test_case_needs_selected_checks_to_pass(self):
+        self.matrix["checks"] = [{"id":"baseline"}]
+        write_record(self.folder / "report.json", self.report)
+        self.assertIsNone(publication(self.report, self.folder))
+        self.report["verification"] = [dict(id="baseline", state="failed")]
+        self.assertIsNone(publication(self.report, self.folder))
+        self.report["verification"] = [dict(id="baseline", state="passed")]
+        write_record(self.folder / "report.json", self.report)
+        self.assertIsNotNone(publication(self.report, self.folder))
+
+    def test_legacy_and_unpublished_are_inaccessible(self):
+        self.assertEqual(catalog(self.root)["cases"], [])
+        for key in ("core-baseline", "photo-joint", "joint", "../matrix-x", self.folder.name):
+            self.assertIsNone(lookup(self.root, key))
         self.assertEqual(set(CHECKS), set(PRESETS))
-        self.assertEqual({e["preset"] for e in CATALOG if e["preset"]}, set(CHECKS))
-        sources = {e["path"] for e in CATALOG}
-        sources.update("results/" + e["raw"] + ".json.gz" for e in CATALOG if e["raw"])
-        for path in (ROOT / "results").glob("*.json*"):
-            self.assertIn(path.relative_to(ROOT).as_posix(), sources)
-        for source in sources:
-            self.assertTrue((ROOT / source).is_file(), source)
+        ids = [c["id"] for p in presets() for c in p["checks"]]
+        self.assertCountEqual(ids, CHECKS.keys())
 
-    def test_every_series_can_play(self):
-        for entry in CATALOG:
-            with self.subTest(case=entry["id"]):
-                tracks = series(entry)
-                self.assertTrue(tracks)
-                json.dumps(tracks, allow_nan=False)
-                for rows in tracks.values():
-                    self.assertTrue(rows)
-                    self.assertTrue(all(isinstance(r, dict) and r for r in rows))
+    def test_bundled_examples_are_distinct(self):
+        self.report["environment"] = {"time": "2026-12-14T12:00:00+00:00"}
+        write_record(self.folder / "report.json", self.report)
+        item = publication(self.report, self.folder)
+        write_record(self.folder / "status.json", dict(name="run", status="passed", completed=6,
+                                                      total=6, replay=item))
+        path = package(self.folder, self.root / "examples")
+        with self.assertRaises(FileExistsError):
+            package(self.folder, self.root / "examples")
+        select_case(self.folder, True)
+        self.assertEqual([c["source"] for c in catalog(self.root)["cases"]], ["developer", "local"])
+        select_case(self.folder, False)
+        self.assertEqual(lookup(self.root, "example-T01"), self.report)
+        self.assertIsNone(lookup(self.root, self.folder.name))
+        path.write_bytes(b"broken")
+        self.assertEqual(catalog(self.root)["cases"], [])
 
-    def test_recovery(self):
-        for rows in series(BY_ID["recovery"]).values():
-            self.assertEqual(sum(r["事件"]=="committed" for r in rows), 1)
-            self.assertEqual(len({r["PID"] for r in rows if r["事件"]=="started"}), 2)
-            self.assertEqual([r["相对毫秒"] for r in rows], sorted(r["相对毫秒"] for r in rows))
+    def test_unfinished_cannot_be_selected(self):
+        with self.assertRaises(ValueError):
+            select_case(self.folder, True)
+        self.assertFalse(selected(self.folder))
 
-    def test_endurance(self):
-        from endurance import metrics
-        rows = [{"sent_ms":0,"done_ms":250,"wall_ms":250,"pixels":100,"target_ms":0,
-                 "urgent":urgent, "queued":10, "dispatch":20, "last_dispatch":30,
-                 "wait_ms":10, "mixed":sequence}
-                for urgent,sequence in ((True,[1,2,4,5]),(False,[6]))]
-        self.assertEqual(metrics(rows,1000)["longest_mixed_streak"],2)
-        for n in (1,2,4,8):
-            group=series(BY_ID["stream"])[f"{n} 执行端"]
-            final=next(row for row in group if row["policy"]=="final")
-            self.assertLessEqual(final["longest_mixed_streak"],3)
-            self.assertEqual(final["verified"],50)
-        self.assertEqual(len(series(BY_ID["matrix"])["所有轮次"]),84)
-        summary=series(BY_ID["soak"])["排空后采样"]
-        self.assertEqual(len(summary),4)
-        self.assertTrue(all(r["elapsed_s"]>=900 for r in summary))
+    def test_missing_or_duplicate_round(self):
+        last = self.report["trials"].pop()
+        self.assertIsNone(publication(self.report, self.folder))
+        last["rep"] = 1
+        self.report["trials"].append(last)
+        self.assertIsNone(publication(self.report, self.folder))
 
-    def test_scale(self):
-        trials=series(BY_ID["scale"])["所有轮次"]
-        self.assertEqual(len(trials),384)
-        self.assertEqual(sum(t["offer"] for t in trials),12240)
-        for trial in trials:
-            self.assertEqual(trial["offer"], trial["verified"]+trial["rejected_count"]+trial["failures"])
+    def test_trial_not_public(self):
+        for field,value in (("repetitions",1),("verifyPixels",False)):
+            self.matrix["execution"] = dict(self.plan["execution"], **{field:value})
+            self.assertIsNone(publication(self.report, self.folder))
 
-    def test_tail_excludes_refusals(self):
-        entry = BY_ID["continuous-summary"]
-        summary = series(entry)["pressure"]
-        self.assertEqual(sum(s["rejected_count"] for s in summary), 34)
-        self.assertTrue(all(s["jobs"] + s["rejected_count"] == s["offer"] for s in summary))
-        for rows in detailed(entry).values():
-            self.assertTrue(all((r["wall_ms"] is None) == (r["status"]!=201) for r in rows))
+    def test_failed_or_unverified(self):
+        for field,value in (("status","failed"),("verified",0),("pixelErrors",1)):
+            self.report["trials"][0][field] = value
+            self.assertIsNone(publication(self.report, self.folder))
+            self.report["trials"][0][field] = self.report["trials"][1][field]
+
+    def test_sipi_inputs(self):
+        work = dict(self.plan["workload"], dataset="SIPI70-v1")
+        self.assertEqual(len({fixture(work,i,False)[0] for i in range(70)}), 70)
 
     def test_fair_can_still_be_late(self):
         rows = [dict(user=i, urgent=i>1, wait_ms=w, turn_ms=w+1)

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试回放 · TileFlow 图块工坊</title>
+<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/console.css">
+<link rel="stylesheet" href="test_center.css"><link rel="stylesheet" href="/assets/control_panel.css">
+<link rel="stylesheet" href="/assets/studio.css"><link rel="stylesheet" href="observer.css">
+<script defer src="/assets/preferences.js"></script><script defer src="/assets/timeline.js"></script><script defer src="/assets/worker_panel.js"></script>
+<script defer src="verification.js"></script><script defer src="playback.js"></script><script defer src="observer.js"></script></head>
+<body data-view="workbench" data-role="admin">
+<header class="mast"><div class="mast-inner">
+<div class="brand"><i class="brand-mark" aria-hidden="true"></i><span>TileFlow <b>图块工坊</b></span></div>
+<nav id="viewNav" aria-label="工作区导航"><button id="workbenchNav" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M15 8h1"/></svg>图像处理</button><button id="archiveNav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4z M3 3h18v4H3z M9 11h6"/></svg>作业记录</button></nav>
+<div id="controls" role="group" aria-label="回放控制" hidden>
+<button id="prev" title="上一组" aria-label="上一组"><svg viewBox="0 0 20 20"><path d="M4 4v12m11-12-7 6 7 6"/></svg></button>
+<button id="play">播放</button>
+<button id="next" title="下一组，末组跳至结尾" aria-label="下一组"><svg viewBox="0 0 20 20"><path d="M16 4v12M5 4l7 6-7 6"/></svg></button>
+<input id="seek" type="range" aria-label="回放进度" min="0" value="0" step="1">
+<output id="time" for="seek"></output>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option></select>
+<button id="follow" hidden>回到实时</button>
+</div><span id="mode" role="status">连接中</span>
+</div></header>
+<main><div id="console">
+<div class="page-head" id="workbenchHead">
+<div class="overview"><h1 id="workspaceTitle">图像处理</h1>
+<dl class="metrics"><div><dt>作业数</dt><dd id="jobCount">—</dd></div><div><dt>运行中</dt><dd id="activeCount">—</dd></div><div><dt>已完成</dt><dd id="completeCount">—</dd></div></dl></div>
+<div class="heading" id="selection"><span id="runName"></span><select id="trial" aria-label="回放组次" hidden></select></div>
+</div>
+<p id="notice" role="status">正在载入测试记录…</p>
+<aside id="jobTools" hidden>
+<section><div class="heading"><h2>测试用户</h2></div><select id="owner" aria-label="筛选测试用户"><option value="">全部测试用户</option></select></section>
+<section id="queuePanel"><details id="queueDetails"><summary id="queueCount">就绪队列</summary><ol id="queue"></ol></details></section>
+<section class="jobs-pane"><h2 id="jobsTitle">当前作业</h2><nav id="jobs" aria-label="作业列表"></nav><p class="muted" id="noJobs"></p></section>
+</aside>
+<article id="jobArticle" hidden>
+<div id="empty" hidden><h2>等待作业提交</h2><p id="emptyCopy"></p></div>
+<section id="workspace" hidden>
+<div class="heading workspace-head"><div><h2 id="title"></h2><dl id="summary"></dl></div><span id="state"></span></div>
+<div class="execution-workspace"><div class="canvas-pane">
+<div class="heading canvas-heading"><h2>图块画布</h2><span id="canvasLayout"></span></div>
+<div class="canvas-frame"><div id="canvas" role="group" aria-label="图块画布"></div></div>
+<div class="canvas-caption"><p id="progress"></p><p id="tileDimensions" class="muted"></p></div>
+<progress id="tileProgress" aria-label="图块提交进度" value="0" max="1"></progress>
+</div></div>
+<div class="heading timeline-heading"><h2>进程时间线</h2><span id="context" class="muted"></span></div>
+<div class="timeline-legend"><span class="legend-running">普通计算</span><span class="legend-high">高优计算</span><span class="legend-done">持久化</span><span class="legend-failed">异常退出</span><span class="legend-retry">重派</span></div>
+<div id="timeline"></div><div id="runLabels" aria-label="执行标注"></div>
+<h2 id="historyTitle">单块执行历史</h2><ol id="history"></ol>
+</section>
+<div id="verification"></div>
+</article>
+<section id="memoryPanel" aria-label="回放资源" hidden>
+<div class="monitor-heading"><h2>资源监视器</h2><span id="memoryTime"></span></div>
+<div id="hostCharts"></div><dl id="liveReadings"></dl>
+<section id="adminDispatch"><h2>作业与进程</h2>
+<div class="process-grid sort-row"><span>名称</span><span>图块</span><span>PID</span></div>
+<div id="dispatchList"></div></section>
+<details id="servicePanel" hidden><summary>系统进程</summary>
+<div class="process-grid sort-row"><span>名称 / PID</span><span>CPU</span><span>内存</span></div>
+<div id="serviceRows"></div></details>
+<details id="liveDetails"><summary>采样说明</summary><p id="note"></p></details>
+</section></div></main>
+</body></html>

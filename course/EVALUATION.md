@@ -72,4 +72,4 @@ python3 course/evaluation_report.py \
   --output course-runtime/evaluation.md
 ```
 
-[本分支的 Linux 实测](RESULTS.md) · [完整镜像、四进程、重启与备份的运行方法](README.md) · [既有 30 分钟混合负载记录](PROJECT_CONSTRAINTS.md)
+本分支的 Linux 实测（已离线归档） · [完整镜像、四进程、重启与备份的运行方法](README.md) · [既有 30 分钟混合负载记录](PROJECT_CONSTRAINTS.md)

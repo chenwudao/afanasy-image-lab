@@ -11,7 +11,7 @@ from resource_router import choose_route, current_goal, cpu_capacity, goal_capac
 from tile_layout import tile_count
 
 
-def decide(encoded, op, state, budget, store, active, calibration, system, default_side):
+def decide(encoded, op, state, budget, store, active, calibration, system, default_side, *, parallel_sample=False):
     auto = os.getenv("TILEFLOW_ROUTE") == "auto"
     fixed = os.getenv("TILEFLOW_GRID")
     manual = system.get("manual", {})
@@ -19,6 +19,7 @@ def decide(encoded, op, state, budget, store, active, calibration, system, defau
         return None
     with Image.open(BytesIO(encoded), formats=("PNG", "JPEG")) as image:
         size = image.size
+    state = dict(state, competing=len(active))
     if calibration and not state.get("degraded"):
         history = calibration.estimate(*size, op) if os.getenv("TILEFLOW_CALIBRATION") == "apply" else {}
         state.update(competing=len(active), history=history)
@@ -26,6 +27,7 @@ def decide(encoded, op, state, budget, store, active, calibration, system, defau
     backend = os.getenv("IMAGE_LAB_BACKEND", "cpu")
     hw = json.loads(os.getenv("TILEFLOW_HARDWARE", "{}"))
     cap = state.get("maximum", hw.get("configured_workers", 1))
+    workers = cap
     if auto:
         base = choose_route(*size, op, state, budget, backend, current_goal(store))
         control = os.getenv("TILEFLOW_STUDY", "full")
@@ -61,6 +63,29 @@ def decide(encoded, op, state, budget, store, active, calibration, system, defau
         cap = max(1, min(cap, decision["headroom_mib"] // workspace))
     if state.get("degraded"):
         cap = 1
+    from policy_trap import select as policy_select
+    rule = policy_select(manual.get("rules"), "tiles", minPixels=size[0]*size[1],
+                         minPeers=len(active), minWidth=size[0], minHeight=size[1])
+    if rule and rule != "auto" and not state.get("degraded") and not fixed:
+        x, y = rule
+        # A rule cannot bypass the original buffer or native geometry constraints.
+        w, h = (size[0]+x-1)//x, (size[1]+y-1)//y
+        if max(w, h) <= 4096 and w*h*3 <= 12*1024**2:
+            shape = dict(layout="grid", cols=x, rows=y)
+    # Only the built-in gallery signal uses extra waves. Explicit geometry,
+    # protection, competing jobs and non-CPU routes keep their usual policies.
+    demo = (parallel_sample and auto and not fixed and not rule and "layout" not in shape
+            and not active and not state.get("degraded") and decision["backend"] == "cpu"
+            and decision["goal"] != "eco" and decision.get("explanation", {}).get("source") == "cpu")
+    if demo:
+        limits = decision["explanation"]
+        slots = min(8, limits["slot_cap"], limits["memory_cap"])
+        # The landscape sample uses the image grid, the square uses the large tile map.
+        cols, rows = (12, 9) if size[0] > size[1] else (16, 16)
+        decision = apply_grid(dict(decision, planned_slots=slots), *size, cols, rows)
+        decision["layout_reason"] = "parallel_sample"
+        decision["explanation"] = dict(source="parallel_sample", workers=workers, peers=0,
+                                       headroom_mib=decision["headroom_mib"])
     if "layout" in shape:
         decision.pop("cols", None)
         decision.pop("rows", None)
@@ -73,7 +98,7 @@ def decide(encoded, op, state, budget, store, active, calibration, system, defau
             if count > 128:
                 raise ValueError("too_many_tiles")
             decision.update(side=side, tiles=count, planned_slots=min(cap, count))
-        decision.update(mode="grid", layout_reason="manual")
+        decision.update(mode="grid", layout_reason="rule" if shape is not manual and not fixed else "manual")
     if manual:
         decision.update(
             mode="manual",
@@ -84,5 +109,20 @@ def decide(encoded, op, state, budget, store, active, calibration, system, defau
         decision["backend"] == "cpu" or os.getenv("TILEFLOW_GPU_POOL_MIB")
     ):
         decision["compute"] = compute
+    # Snapshot the decision before registration. A later replay must not use live load.
+    if "layout" in shape or "explanation" not in decision:
+        if "layout" in shape:
+            source = "rule" if decision["layout_reason"] == "rule" else shape["layout"]
+        elif state.get("degraded"):
+            source = "protected"
+        elif decision["backend"] != "cpu":
+            source = "gpu"
+        elif auto and hw.get("pipeline") == "fast":
+            source = "geometry" if max(size)>4096 or min(size)<64 else "headroom"
+        else:
+            source = "fallback"
+        decision["explanation"] = dict(source=source, workers=workers, peers=len(active),
+                                       headroom_mib=decision.get("headroom_mib"))
+    decision["explanation"]["protected"] = bool(state.get("degraded"))
     decision["dimensions"] = list(size)
     return decision

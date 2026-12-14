@@ -22,6 +22,8 @@ def digest(path):
 
 def files(root):
     for path in sorted(root.rglob("*")):
+        if path.relative_to(root).parts[0] in {"backup-area","volumes"}:
+            continue
         if path.is_symlink():
             raise ValueError("symbolic link inside instance")
         if path.is_dir():
@@ -34,6 +36,8 @@ def files(root):
             "settings.lock",
             "launcher-active",
             "resources.pending",
+            "workers.pending",
+            "workers.result",
             "snapshot.json",
             "memory.json",
             "cpu-fallback.tmp",
@@ -64,7 +68,7 @@ def copy_instance(source, dest, restore=False):
     lock_path = source / ("snapshot.json" if restore else "console.lock")
     with lock_path.open("rb") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if (source / "resources.pending").exists():
+        if (source / "resources.pending").exists() or (source / "workers.pending").exists():
             raise ValueError("unfinished settings change")
         verify(source)
         manifest = {name: digest(path) for name, path in files(source)}
@@ -74,7 +78,7 @@ def copy_instance(source, dest, restore=False):
             staging = Path(tmp) / "instance"
             staging.mkdir(mode=0o700)
             for directory in source.rglob("*"):
-                if directory.is_dir():
+                if directory.is_dir() and directory.relative_to(source).parts[0] not in {"backup-area","volumes"}:
                     (staging / directory.relative_to(source)).mkdir(
                         mode=0o700, parents=True, exist_ok=True
                     )

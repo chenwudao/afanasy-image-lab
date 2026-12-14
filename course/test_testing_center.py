@@ -1,5 +1,6 @@
 """Testing Center contracts. No live server or administrator credentials required."""
 import copy
+from collections import Counter
 import json
 from pathlib import Path
 import tempfile
@@ -9,7 +10,7 @@ from unittest.mock import patch
 from test_analysis import analyse
 from test_plan import expand, presets, schedule
 from test_runner import new_run, record, run
-from test_workload import arrivals, verify_events
+from test_workload import arrivals, assigned_jobs, verify_events
 
 HOST = dict(cpu=8, logical=16, available=4096, ceiling=0, cuda=False)
 
@@ -17,6 +18,78 @@ HOST = dict(cpu=8, logical=16, available=4096, ceiling=0, cuda=False)
 class Plans(unittest.TestCase):
     def setUp(self):
         self.plan = presets()[0]["plan"]
+
+    def test_monitor_fields_for_replay(self):
+        from test_workload import panel_sample
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIsNone(panel_sample(root))
+            (root / "memory.json").write_text(json.dumps(dict(time_ms=1234, cpu_pct=25, pss=128,
+                process_rows=[dict(pid=42, name="web", pss=64, cpu_pct=12, started=77)], samples=[1, 2, 3])))
+            panel = panel_sample(root)
+            self.assertEqual(panel["processes"], [dict(pid=42, name="web", pss=64, cpu_pct=12)])
+            self.assertEqual(panel["cpu_pct"], 25)
+            self.assertNotIn("samples", panel)
+
+    @patch("test_runner.metadata", return_value={"hardware": HOST})
+    @patch("test_runner.signal.signal")
+    def test_cancel_preserves_the_last_observed_frame(self, *_):
+        from test_workload import Cancelled
+        def stop(row, options, folder, progress):
+            live = dict(jobs=[dict(index=0, state="running", events=[])], elapsed=1.5,
+                        effective={}, epochMs=1234, trace=[dict(ms=800, mib=64)], faults=[])
+            (folder / "live.json").write_text(json.dumps(live))
+            raise Cancelled()
+        with tempfile.TemporaryDirectory() as tmp, patch("test_workload.trial", side_effect=stop):
+            folder = new_run(Path(tmp), self.plan)
+            self.assertFalse(run(folder))
+            self.assertEqual(record(folder)["status"], "cancelled")
+            report = json.loads((folder / "report.json").read_text())
+            partial = report["trials"][0]
+            self.assertTrue(partial["partial"])
+            self.assertEqual(partial["rows"][0]["state"], "running")
+            self.assertEqual(partial["trace"][0]["mib"], 64)
+            self.assertIsNone(report["analysis"]["recommendation"])
+
+    def test_check_selection(self):
+        plan = dict(self.plan, category="T06")
+        self.assertEqual([c["id"] for c in expand(plan, HOST)["checks"]], ["sessions","storage"])
+        self.assertEqual(expand(dict(plan, checks=[]), HOST)["checks"], [])
+        for invalid in (["images"], ["storage","storage"], [{}], "storage"):
+            with self.assertRaises(ValueError):
+                expand(dict(plan, checks=invalid), HOST)
+
+    def test_verification_records_progress_and_respects_stop(self):
+        from verification import execute
+        from unittest.mock import Mock
+        def worker(cmd, **kwargs):
+            target = Path(cmd[-1])
+            (target / "steps.jsonl").write_text('"started"\n')
+            (target / "evidence.json").write_text('{"columns":["sample"], "rows":[{"cells":["1"]}]}')
+            return Mock(poll=lambda: 1)
+        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen", worker):
+            folder = Path(tmp)
+            checks = expand(dict(self.plan, category="T06"), HOST)["checks"]
+            snapshots = []
+            failed = execute(folder, checks, lambda events: snapshots.append(list(events)), True)
+            saved = json.loads((folder / "verification.json").read_text())
+            self.assertEqual([e["state"] for e in saved["events"]], ["running", "step", "evidence", "failed"])
+            self.assertEqual(saved["events"], snapshots[-1])
+            self.assertEqual(failed[0]["id"], "sessions")
+            self.assertFalse((folder / "checks" / "storage").exists())
+
+    def test_verification_cancellation(self):
+        from verification import execute
+        from test_workload import Cancelled
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen") as spawn:
+            folder = Path(tmp)
+            spawn.return_value = Mock(poll=lambda: None)
+            with self.assertRaises(Cancelled):
+                execute(folder, [{"id":"images"}], lambda _: (folder/"cancel").touch())
+            spawn.return_value.terminate.assert_called_once()
+            events = json.loads((folder / "verification.json").read_text())["events"]
+            self.assertEqual(events[-1]["state"], "cancelled")
 
     def test_all_templates(self):
         self.assertEqual([t["code"] for t in presets()], [f"T{i:02}" for i in range(1, 10)])
@@ -26,6 +99,88 @@ class Plans(unittest.TestCase):
             self.assertEqual(item["plan"], before)
             self.assertEqual(len(list(schedule(matrix))), matrix["trials"])
             self.assertNotIn("users", matrix["rows"][0]["settings"]["manual"])
+
+    def test_mixed_templates_and_baselines(self):
+        for n, item in enumerate(presets(), 1):
+            with self.subTest(code=item["code"]):
+                self.assertEqual("baseline" in item, n in (3,4,8,9))
+                if "baseline" not in item:
+                    continue
+                rows = expand(item["plan"], HOST)["rows"]
+                baseline = expand(item["baseline"], HOST)["rows"]
+                self.assertEqual(len(rows), len(baseline))
+                for row, original in zip(rows, baseline):
+                    w = row["workload"]
+                    self.assertEqual(list(arrivals(w)), list(arrivals(original["workload"])))
+                    self.assertEqual(original["workload"]["operation"],"gaussian")
+                    counts = Counter(op for _,op,_ in assigned_jobs(w))
+                    self.assertEqual(row["operationCounts"], counts)
+                    self.assertEqual(len(counts), 5)
+                    self.assertLessEqual(max(counts.values())-min(counts.values()), 1)
+                    self.assertEqual(sum(counts.values()), row["jobs"])
+                    if n != 9:
+                        self.assertEqual(assigned_jobs(w),assigned_jobs(rows[0]["workload"]))
+
+    def test_weighted_workload(self):
+        w = self.plan["workload"]
+        w.pop("operation")
+        w["operationWeights"] = dict(sobel=2, median=1, invert=0)
+        self.plan.update(sweep=dict(users=[2,4,8]))
+        for row in expand(self.plan,HOST)["rows"]:
+            work = row["workload"]
+            self.assertEqual(row["operationCounts"],dict(sobel=work["users"]*2,median=work["users"]))
+            reordered = dict(work,operationWeights=dict(median=1,invert=0,sobel=2))
+            self.assertEqual(assigned_jobs(work),assigned_jobs(reordered))
+        self.assertNotEqual(assigned_jobs(w),assigned_jobs(dict(w,seed=104)))
+        w["operationWeights"] = dict(sobel=9999,gray=1)
+        self.assertTrue(any("未分到" in msg for msg in expand(self.plan,HOST)["warnings"]))
+
+    def test_invalid_mix(self):
+        w = self.plan["workload"]
+        for value in (None, [], {}, {"gray":1}, {"gray":1,"sobel":0}, {"gray":1,"other":1},
+                      *[dict(gray=1,sobel=1,median=v) for v in (-1,10001,True,.5,"1")]):
+            w["operationWeights"] = value
+            with self.assertRaises(ValueError):
+                expand(self.plan, HOST)
+        w["operationWeights"] = dict(gray=1,sobel=1)
+        self.plan["base"]["backend"]="cuda"
+        with self.assertRaisesRegex(ValueError,"CUDA 仅"):
+            expand(self.plan, dict(HOST,cuda=True))
+        self.plan["base"]["backend"]="cpu"
+        self.plan["sweep"]={"operation":["gray","median"]}
+        with self.assertRaisesRegex(ValueError,"混合负载"):
+            expand(self.plan,HOST)
+        self.plan["sweep"]={}
+        w["assignments"]=[]
+        with self.assertRaisesRegex(ValueError,"逐用户"):
+            expand(self.plan,HOST)
+
+    def test_individual_jobs(self):
+        self.plan["workload"].update(users=2, assignments=[
+            [dict(operation="gray", priority="normal"), dict(operation="sobel", priority="high")],
+            [dict(operation="median", priority="high")]])
+        m = expand(self.plan, HOST)
+        self.assertEqual(m["jobs"], 36)
+        w = m["rows"][0]["workload"]
+        self.assertEqual(assigned_jobs(w), [(0, "gray", False), (1, "median", True), (0, "sobel", True)])
+        self.assertEqual([(j[1],j[3]) for j in arrivals(w)], [(0,False),(1,True),(0,True)])
+        for key in ("operation","users","jobsPerUser","urgentRatio"):
+            variant = dict(self.plan, sweep={key:[w[key]]})
+            with self.assertRaises(ValueError):
+                expand(variant, HOST)
+        for bad in ([], [[]], [[dict(operation="bad",priority="normal")],[]],
+                    [[dict(operation="gray",priority="bad")],[]]):
+            self.plan["workload"]["assignments"] = bad
+            with self.assertRaises(ValueError):
+                expand(self.plan, HOST)
+
+    def test_category_survives_changes(self):
+        from replays import category
+        self.plan.update(category="T07", sweep={})
+        expand(self.plan, HOST)
+        self.assertEqual(category(self.plan), "T07")
+        with self.assertRaises(ValueError):
+            expand(dict(self.plan, category="unlisted"), HOST)
 
     def test_example_and_order(self):
         self.plan["base"].update(cpuMode="logical", memory=768)

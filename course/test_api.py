@@ -6,56 +6,28 @@ import re
 import subprocess
 import sys
 import time
-from functools import lru_cache
 
 from flask import Blueprint, abort, g, jsonify, request, send_from_directory
 
+import replays
+from cluster_driver import live_hardware
 from preset_archive import read_record, write_record, runs
 import resource_settings as settings
-from web_native import native_request
-from test_plan import BUDGETS, expand, presets
+from test_plan import ENUM, BUDGETS, expand, presets
 from test_runner import machine, new_run, record
 
 
-@lru_cache(maxsize=1)
-def baseline():
-    path = Path(__file__).with_name("results") / "core120.json"
-    if not path.is_file():
-        return []
-    return read_record(path)["cases"]["baseline"]["series"]["三轮中位数"]
-
-
-COMMANDS = {
-    "GET testing/catalog": "test-catalog",
-    "POST testing/preview": "test-preview",
-    "POST testing/run": "test-run",
-    "GET testing/records": "test-records",
-    "GET testing/records/<key>": "test-report",
-    "POST testing/records/<key>/stop": "test-stop",
-}
-
-
-def install(app, store, archive, lock, current, register, static, cookie_name):
-    # The newer console uses a central rule registry. On older releases the
-    # blueprint performs the same native admin check after session validation.
-    registry = Path(__file__).with_name("command_access.py").is_file()
-    if registry:
-        from command_access import ADMIN, ACCESS
-        ADMIN.update(COMMANDS)
-        ACCESS.update(dict.fromkeys(COMMANDS, "admin"))
-
+def install(app, store, archive, lock, current, register, static):
     api = Blueprint("testing", __name__, url_prefix="/api/testing")
 
     @app.get("/assets/testing/<name>")
     def testing_asset(name):
-        if name not in {"test_center.js", "test_center.css", "test_report.js"}:
+        if name not in {"test_center.js", "test_center.css", "test_report.js", "observer.html", "observer.js", "playback.js", "observer.css", "verification.js"}:
             abort(404)
         return send_from_directory(static, name)
 
     @api.before_request
     def admin():
-        if not registry:
-            native_request("admin", request.cookies.get(cookie_name(), ""))
         if g.user["role"] != "admin":
             abort(403)
 
@@ -64,12 +36,19 @@ def install(app, store, archive, lock, current, register, static, cookie_name):
         return child[1] if child and child[2].poll() is None else None
 
     def folder(key):
-        if not re.fullmatch(r"matrix-[a-z0-9_]+", key) or not (archive/key/"plan.json").is_file():
+        if (not re.fullmatch(r"matrix-[a-z0-9_]+", key) or (archive/key).is_symlink()
+                or not (archive/key/"plan.json").is_file()):
             abort(404)
         return archive/key
 
     def status(path):
         result = record(path)
+        plan = read_record(path / "plan.json")
+        code = replays.category(plan)
+        result["category"] = code
+        result["categoryName"] = next((p["plan"]["name"] for p in presets() if p["code"] == code), "自定义与多因素")
+        result["operator"] = settings.read_json(path / "operator.json", {}).get("operator", "未记录")
+        result["caseSelected"] = replays.selected(path)
         result["stopping"] = (path/"cancel").exists() and result["status"] == "running"
         if result["status"] == "running" and running() != path:
             result.update(status="interrupted", error="执行进程已退出，保留已完成的轮次。")
@@ -77,9 +56,14 @@ def install(app, store, archive, lock, current, register, static, cookie_name):
 
     @api.get("/catalog")
     def catalog():
-        return jsonify(templates=presets(), budgets=BUDGETS, hardware=machine(),
+        templates = presets()
+        for item in templates:
+            for field in ("plan", "baseline"):
+                if field in item:
+                    item[field]["category"] = item["code"]
+        return jsonify(workspaceVersion=3, templates=templates, budgets=BUDGETS, hardware=machine(),
                        ranges=settings.RANGES, choices=settings.VALUES,
-                       baseline=baseline())
+                       datasets=ENUM["dataset"], operationWeights=True)
 
     @api.post("/preview", defaults={"action": "preview"})
     @api.post("/run", defaults={"action": "run"})
@@ -96,7 +80,7 @@ def install(app, store, archive, lock, current, register, static, cookie_name):
         with lock:
             if running() is not None:
                 return jsonify(error="已有测试运行中，请先停止或等待完成。"), 409
-            path = new_run(archive, plan)
+            path = new_run(archive, plan, g.user["name"])
             script = Path(__file__).with_name("test_runner.py")
             env = {k: v for k, v in os.environ.items() if not k.startswith(("TILEFLOW_", "IMAGE_LAB_"))}
             with (path / "check.log").open("wb") as log:
@@ -108,14 +92,49 @@ def install(app, store, archive, lock, current, register, static, cookie_name):
     @api.get("/records")
     def records():
         active = running()
-        return jsonify(active=active.name if active else None, records=[
-            status(p) for p in runs(archive) if p.name.startswith("matrix-") and (p/"status.json").exists()])
+        history = [status(p) for p in runs(archive)
+                   if p.name.startswith("matrix-") and (p/"status.json").is_file() and (p/"plan.json").is_file()
+                   and not p.is_symlink()]
+        return jsonify(active=active.name if active else None,
+                       records=sorted(history, key=lambda item: item["created"], reverse=True))
+
+    @api.get("/samples/<name>")
+    def sample_image(name):
+        from dataset_catalog import ROOT, datasets, sources
+        if name in sources():
+            return send_from_directory(ROOT, sources()[name]["name"])
+        if name in datasets()["SIPI70-v1"]:
+            return send_from_directory(ROOT, name)
+        abort(404)
+
+    @api.get("/records/<key>/previews/<digest>")
+    def result_preview(key, digest):
+        if not re.fullmatch("[0-9a-f]{64}", digest):
+            abort(404)
+        return send_from_directory(folder(key)/"previews", digest+".jpg", mimetype="image/jpeg")
+
+    @api.get("/records/<key>/watch")
+    def watch(key):
+        path = folder(key)
+        return jsonify(status=status(path), live=settings.read_json(path / "live.json"),
+                       verification=settings.read_json(path / "verification.json"))
 
     @api.get("/records/<key>")
     def report(key):
         path = folder(key)
         return jsonify(status=status(path), plan=read_record(path/"plan.json"),
                        report=settings.read_json(path/"report.json"))
+
+    @api.post("/records/<key>/case")
+    @api.post("/records/<key>/unlist")
+    def curate(key):
+        path = folder(key)
+        with lock:
+            try:
+                replays.select_case(path, request.path.endswith("/case"))
+            except ValueError as exc:
+                return jsonify(error=str(exc)), 409
+            return jsonify(caseSelected=replays.selected(path))
 
     @api.post("/records/<key>/stop")
     def stop(key):
@@ -145,7 +164,7 @@ def install(app, store, archive, lock, current, register, static, cookie_name):
         # Already under resource_api's exclusive settings lock. Keep the old
         # configuration before the existing validation and safe handoff.
         before = dict(saved=settings.read_json(store/"resources.json"),
-                      effective=json.loads(os.getenv("TILEFLOW_HARDWARE", "{}")))
+                      effective=live_hardware(store))
         write_record(path / f"before-{time.time_ns()}.json", before)
 
     app.register_blueprint(api)
