@@ -14,7 +14,7 @@ IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --route auto --wo
 
 ### 管理员
 
-1. 在顶部进入「设置」。自动配置可选节省资源、平衡、性能优先。切换到手动时，优化目标禁用，逐项勾选要设置的参数。没有勾选的字段继续使用自动规则和默认安全值。旧工作台的调度选择和资源面板的固定槽位操作已收敛到设置入口。
+1. 进入「设置 → 服务器资源」，每一项直接选择「自动」或具体值。未指定的字段沿用自动规则与默认值。所有项目选自动后启用节省资源、平衡、性能优先。保存后的自动调度使用 adaptive，未保存配置时遵循启动参数。
 2. 可选 CPU 核心组、Worker 上限、计算进程、调度策略、提级阈值、在途作业、矩形网格或块边长、输出提交、无损 PNG、物理内存预算、单计算进程地址空间、用户解码预算、共享池及用户分额、块缓存、镜像容量、原图配额和 CUDA 缓冲区。手动 Worker 数量是常驻上限，系统仍按负载和剩余空间调节活跃槽位。减少时允许已派发任务结束。
 3. 保存全局设置会短暂重启本服务实例，页面尝试自动重连。在途、待确认、暂停、验收任务或其他写请求未结束时返回 409，先处理这些作业再重新保存。保存申请返回 202，须查看重启后的状态。模式与显式参数写入私有存储的 resources.json，重启后优先使用。回到自动时复用当前镜像容量，避免意外缩容。
 4. 物理内存软预算用于 PSS 监测、上传准入与并发调节。独立 systemd 用户单元可以按 [模板](tileflow.service.example)设置 MemoryMax 与同值的 TILEFLOW_UNIT_MEMORY_MIB。仅当启动器是该单元主进程时可在上限内更改自身 memory.max。普通终端启动默认只设软预算。内核对 cgroup 计费范围还包括文件缓存。不会修改宿主机的交换分区和其他服务。
@@ -24,7 +24,7 @@ IMAGE_LAB_BACKEND=cpu python3 course/console_cluster.py --demo --route auto --wo
 
 ### 普通用户
 
-顶部同样有「设置」与「文件系统」。用户可以针对以后提交的作业选择并发上限和分块方式。个人上限不能突破服务端限制，个人网格最多 128 块。管理员固定布局优先，普通用户不能强行覆盖。个人自动模式沿用服务器目标。用户配置保存在账号库中，影响同账号的浏览器和终端。自己的文件视图不返回全局容量、其他用户、物理块号或 inode 编号。
+所有账号都能更改显示名称、设置密码、生成恢复码、注销自己的账号。资源配置只由管理员维护。旧版的个人并发和分块偏好不再读取，浏览器和终端均遵循服务器配置。个人文件系统不返回其他用户、物理块号或 inode 编号。
 
 终端与浏览器共用会话认证和权限检查。示例文件中只列显式覆盖项。用于命令行的 profile 必须先登录。
 
@@ -39,7 +39,7 @@ python3 course/image_cli.py --profile alice storage
 {"mode":"manual","manual":{"cpu":4,"workers":6,"layout":"grid","cols":3,"rows":2,"memory":768,"virtual":512,"disk":128}}
 ```
 
-上例为管理员配置。将 JSON 保存为 settings.json 后，执行 `python3 course/image_cli.py --profile admin settings --system --apply settings.json`。切回自动使用 `{"mode":"auto","goal":"balanced"}`。个人偏好示例为 `{"mode":"manual","manual":{"workers":2}}`，执行 `python3 course/image_cli.py --profile alice settings --apply mine.json`。个人切回自动使用 `{"mode":"auto"}`。
+上例为管理员配置。将 JSON 保存为 settings.json 后，执行 `python3 course/image_cli.py --profile admin settings --system --apply settings.json`。切回自动使用 `{"mode":"auto","goal":"balanced"}`。个人资料只接受 `{"display_name":"小陈"}`，执行 `python3 course/image_cli.py --profile alice settings --apply mine.json`。终端的 `password`、`recovery-code`、`reset-password 用户名`、`close-account` 与网页共享认证 API。密码和恢复码从交互输入读取。关闭账号不会自动删除作业，请先清理本人作业。原登录名保留为不可注册，防止历史作业误归属。
 
 ## P3 运行边界
 

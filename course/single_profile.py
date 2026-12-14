@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import time
 import cv2
+from photo_set import photo
 import numpy as np
 from memory_acceptance import ports
 from filter_benchmark import benchmark_cluster, cpu_seconds
@@ -18,7 +19,7 @@ CASES = [(257, 193, "invert"), (769, 641, "invert"), (769, 641, "gaussian"), (20
 
 
 def sample(w, h, op):
-    img = np.random.default_rng(47).integers(0, 256, (h, w, 3), np.uint8)
+    img = photo(47, w, h)
     payload = cv2.imencode(".png", img)[1].tobytes()
     return (
         payload,

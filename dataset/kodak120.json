@@ -1,0 +1,1085 @@
+{
+  "dataset": "Kodak120-v1",
+  "photos": [
+    {
+      "name": "kodim23.png",
+      "source": "kodim23.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "e3111a2fd4da24af15d6459ef9eacfe54106b38e27b4a21821b75c3f5d2d5baf"
+    },
+    {
+      "name": "kodim19.png",
+      "source": "kodim19.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "b7450b264b1b0a411390d8931b112c27905a992520fc90569dc4b920aa32bbdc"
+    },
+    {
+      "name": "kodim03.png",
+      "source": "kodim03.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "e25ca1ff2f0c0cb5fdfd5f9b0a0bb21ac4c3de3c84a67f35b09a85d3306249db"
+    },
+    {
+      "name": "kodim05.png",
+      "source": "kodim05.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "10349e963c5c813d327852f82c1795fa4148d69fedffc4c589bee458e3ac3d53"
+    },
+    {
+      "name": "kodim07.png",
+      "source": "kodim07.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "b77d3f006f42414bb242222e0482e750c0fb9e5ee8d4bed2f6f11c5605fe54a4"
+    },
+    {
+      "name": "kodim01.png",
+      "source": "kodim01.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "a56e27cbf5f843c048b6af1d6e090760e9c92fadba88b7dee0205918a37523bd"
+    },
+    {
+      "name": "kodim02.png",
+      "source": "kodim02.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "4f4b74a79237e311d72cad958237b5f7088d8bce1c82305ebefe1a70e3022dfd"
+    },
+    {
+      "name": "kodim04.png",
+      "source": "kodim04.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "e3b946107c5d3441c022f678d0c3caf1e224d81b1604ba840a4f88e562de61aa"
+    },
+    {
+      "name": "kodim06.png",
+      "source": "kodim06.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "363510303b715d4cbc384e1ce227e466b613a09e1b71ae985882bf8e7fbd9b18"
+    },
+    {
+      "name": "kodim08.png",
+      "source": "kodim08.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "ba23983c76b4832ee0e8af0592664756841a16779acd69f792e268fb6d13d6e7"
+    },
+    {
+      "name": "kodim09.png",
+      "source": "kodim09.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "6a4361c2fc194feb4edaa9f9a4a0620fb9943e460ac7fdf037fb0f6dd6607a7d"
+    },
+    {
+      "name": "kodim10.png",
+      "source": "kodim10.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "9dfb70f5867c29ff9ed6313683f19b3d867849e40fbc0c4c54a4a89df341cf23"
+    },
+    {
+      "name": "kodim11.png",
+      "source": "kodim11.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "7936814b58b5387fce2e4e2488b4ec830dadd95fa9520f358ddb30990b50f2b6"
+    },
+    {
+      "name": "kodim12.png",
+      "source": "kodim12.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "d78c37c2f04f23761ed2367dd77e2db584ddd4c3950833fecf89f199a8126980"
+    },
+    {
+      "name": "kodim13.png",
+      "source": "kodim13.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "bc34a3ce58dea09dce1704c997171602de90cb34d0c8503a988b77f473d39b08"
+    },
+    {
+      "name": "kodim14.png",
+      "source": "kodim14.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "55a94550ff18f3246c4074fd32b77b0c74447c26b6ad274d564d999c0450ba6e"
+    },
+    {
+      "name": "kodim15.png",
+      "source": "kodim15.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "7538cbb80cb9103606c48b806eae57d56c885c7f90b9b3be70a41160f9cbb683"
+    },
+    {
+      "name": "kodim16.png",
+      "source": "kodim16.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "a89c7268ccd4718ba424a99fc4643c572cf692ca6eae887185ceb4e9f11d2e54"
+    },
+    {
+      "name": "kodim17.png",
+      "source": "kodim17.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "37afcc89fbdcb76d9518e04b2fc011027e2f4cd14b3b2f83cefd721641a47c5b"
+    },
+    {
+      "name": "kodim18.png",
+      "source": "kodim18.png",
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 768,
+      "sha256": "1a9258c365988961d87a0598725b609139c303ad48a5aad6c503c3b1a87849aa"
+    },
+    {
+      "name": "kodim20.png",
+      "source": "kodim20.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "3b46c71e3b92a563820ba32936be8330c586c41f938efd94be938386aae4328a"
+    },
+    {
+      "name": "kodim21.png",
+      "source": "kodim21.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "ac958597c82073f6bb65129c68f72b651db5b9efd82e11547d07350214bc268b"
+    },
+    {
+      "name": "kodim22.png",
+      "source": "kodim22.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "1cee58eb1f2d9c7ebb254d208a03c783ce6cf2c4d8c2cf45e235dd23b4ce1b29"
+    },
+    {
+      "name": "kodim24.png",
+      "source": "kodim24.png",
+      "left": 0,
+      "top": 0,
+      "width": 768,
+      "height": 512,
+      "sha256": "1071c68372cc5a01435c2c225a5cf7d4bb803846ec08bb6b3d6721b156d7cb96"
+    },
+    {
+      "name": "kodim23-q1.png",
+      "source": "kodim23.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "2e0db1b1e49e635d4623dafb12e87d95fcf6e0f0aa6bc1f656022ee39ab97c4d"
+    },
+    {
+      "name": "kodim19-q1.png",
+      "source": "kodim19.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "029a2b5315aa1196f03d14873e9c00d72a1b7f3a9ef1cbcf1c588d87305709cf"
+    },
+    {
+      "name": "kodim03-q1.png",
+      "source": "kodim03.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "310b3de3fd6569561a02cfdef6ff562c8ac2fd63389bd22df69fca6ad6cbb20a"
+    },
+    {
+      "name": "kodim05-q1.png",
+      "source": "kodim05.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "5204a710f3daf27da9e28499799e50d500348e160f64379e4916cc14d20b3cc6"
+    },
+    {
+      "name": "kodim07-q1.png",
+      "source": "kodim07.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "722b53cc5e4fbe638f100f1798a364c62351a20184062e3a9abb56e3c84a00d6"
+    },
+    {
+      "name": "kodim01-q1.png",
+      "source": "kodim01.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "7703418673f5c9ef26cb5f754606c53b17f4b6a69451f6154bbbcb15a13ca242"
+    },
+    {
+      "name": "kodim02-q1.png",
+      "source": "kodim02.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "bd01769f3fa190f196f0774f885ea2f8d7c56185c23558db76254f5dcecc3b7e"
+    },
+    {
+      "name": "kodim04-q1.png",
+      "source": "kodim04.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "6d30606461a1eaec677a8abdcc7fd9e7b372e54334520030fef8dca9a1344e74"
+    },
+    {
+      "name": "kodim06-q1.png",
+      "source": "kodim06.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "f2ca07596779a006c70a1684ebbe00ea85da7dedb4c6e561d8fdbb7709255be8"
+    },
+    {
+      "name": "kodim08-q1.png",
+      "source": "kodim08.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "5185c47a75ca1113b236002d77335dc4110b9d1106a5276d5a2009f76f871235"
+    },
+    {
+      "name": "kodim09-q1.png",
+      "source": "kodim09.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "b76d51e47df83e9f6ae5dca4f6776d226157728086f5afba877c29219a067838"
+    },
+    {
+      "name": "kodim10-q1.png",
+      "source": "kodim10.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "36c4e2d10470c88d6c3e36be8fcd674c66e1e5b10b40906c8e194ace30b9c43e"
+    },
+    {
+      "name": "kodim11-q1.png",
+      "source": "kodim11.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "a71707fc142cd53f5c6a101e86eb2e200daf4b9cc149603787bfa51450359dda"
+    },
+    {
+      "name": "kodim12-q1.png",
+      "source": "kodim12.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "eaf97aa5ba09533e26efd1881cdfe61c30851548c794b6f9b1e1fb847e3fac23"
+    },
+    {
+      "name": "kodim13-q1.png",
+      "source": "kodim13.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "195578bd6029625e2236dec5e4e17a7110cb174a3b9d0b6f8e29369efd686fc8"
+    },
+    {
+      "name": "kodim14-q1.png",
+      "source": "kodim14.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "f820817c010976a946fd83a38c7e4b671fa0f515559a2657717e879885cd8089"
+    },
+    {
+      "name": "kodim15-q1.png",
+      "source": "kodim15.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "63af074e9b4dbcace6081c72c9eca223ac4c90f307fa1ac9c4d71f63cbba6e2b"
+    },
+    {
+      "name": "kodim16-q1.png",
+      "source": "kodim16.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "2a636e7586e8e7491b9778944b5368499cec21922c1ed93fd7b810f5c1468cd6"
+    },
+    {
+      "name": "kodim17-q1.png",
+      "source": "kodim17.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "6e26457422ad5e13e730f4671fe1db9e64266da67cbbb0f0bd8c89bafb4b0246"
+    },
+    {
+      "name": "kodim18-q1.png",
+      "source": "kodim18.png",
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "300aadb330480f454609d5bf679521c51b490737930a395f4e16720c7c999bc5"
+    },
+    {
+      "name": "kodim20-q1.png",
+      "source": "kodim20.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "c5fc395412b4c61d8c5ddd37c109477ce73a8c6c40c4cb0a8ddf6ba7651fae5f"
+    },
+    {
+      "name": "kodim21-q1.png",
+      "source": "kodim21.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "96406eef677341bee962153bee5070f43742260b3f4ec6d2e21261c96fe3c0ef"
+    },
+    {
+      "name": "kodim22-q1.png",
+      "source": "kodim22.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "ec676cd111ce34c06087b0929b270bbcaa12d72c69f52424c1d3891444543ba9"
+    },
+    {
+      "name": "kodim24-q1.png",
+      "source": "kodim24.png",
+      "left": 0,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "119ab44df596e5f61ae62f420e566442e729ec6a9cf5820128cc65e9914eca55"
+    },
+    {
+      "name": "kodim23-q2.png",
+      "source": "kodim23.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "4b084ae100951b639502c26431fcc95856441aa8fa7eaeacbfdedbcc734d8099"
+    },
+    {
+      "name": "kodim19-q2.png",
+      "source": "kodim19.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "a4fefa0f82ccbd58faceecc239e4bc0467fb0fd8fed39824b4d01c89eb6c266a"
+    },
+    {
+      "name": "kodim03-q2.png",
+      "source": "kodim03.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "54f68651599181e82a40511528cbaafd237aebddb373ef64052dbe9f4acc2a65"
+    },
+    {
+      "name": "kodim05-q2.png",
+      "source": "kodim05.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "2535f6ad8d10e78e1b13f5d0ff27de3692e83c43165515f3cd03836262465d00"
+    },
+    {
+      "name": "kodim07-q2.png",
+      "source": "kodim07.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "28c0c51f4d2bd413478f78b0c5a714dacaa5516379350168a4e96969a5b79cf7"
+    },
+    {
+      "name": "kodim01-q2.png",
+      "source": "kodim01.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "09649ef0ceeefb29928ca756dc25da186db4074ab5fdeffd2a086c657983fff5"
+    },
+    {
+      "name": "kodim02-q2.png",
+      "source": "kodim02.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "0a34d03a8bdcc4372d74fe1ff37f51ba36defc82cd1faed9be4b497229eabe2e"
+    },
+    {
+      "name": "kodim04-q2.png",
+      "source": "kodim04.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "65931e502d9f1805a7514f8de9d0cee0e6acc344468fbd9fe136ce2c1643e4bb"
+    },
+    {
+      "name": "kodim06-q2.png",
+      "source": "kodim06.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "73392fed603cc9a4b24fc69f01de0f94693898f684b5ae1eb5f26112ecb14c21"
+    },
+    {
+      "name": "kodim08-q2.png",
+      "source": "kodim08.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "65215d8c44bd27db499851352689bd92c41d405416a0eee1fd06ee2a339e211b"
+    },
+    {
+      "name": "kodim09-q2.png",
+      "source": "kodim09.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "b1ec5e09f0eb370269a8d25700a5b22e243f31e162c016770b92d991ff36a408"
+    },
+    {
+      "name": "kodim10-q2.png",
+      "source": "kodim10.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "cb20ebf70688173c83beba77003f8dc3787e1e96eaabf2c17ce833bc6145d483"
+    },
+    {
+      "name": "kodim11-q2.png",
+      "source": "kodim11.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "a2ffbb6a1c9679d0a10311911c376a5db5ac937b1539e27dea8500eeb8805de1"
+    },
+    {
+      "name": "kodim12-q2.png",
+      "source": "kodim12.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "ca5a0a9d8c4e26620fa7f90ef453923a4195ad6d3b730ac981a829f6afc2bfc1"
+    },
+    {
+      "name": "kodim13-q2.png",
+      "source": "kodim13.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "ea56c8c7e676400c48397785f926a7ed6706ca543544c5e369d5444ba7dfd340"
+    },
+    {
+      "name": "kodim14-q2.png",
+      "source": "kodim14.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "78fc3a685d476a8b65bc366a53e493acaea6cf03f1e07558aae2194b22928c1b"
+    },
+    {
+      "name": "kodim15-q2.png",
+      "source": "kodim15.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "25deab98103e356c8ac4135c643bbae4734535a69f2de9636ef1b631fbe25e4e"
+    },
+    {
+      "name": "kodim16-q2.png",
+      "source": "kodim16.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "12bf3c96b988173fa96e25a72c04e6ac134c5c8f7936ae1334c6352ee1229854"
+    },
+    {
+      "name": "kodim17-q2.png",
+      "source": "kodim17.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "9b7cd83c0c082b4a5d6a241575aa164154842e8bb242470cae53349eec1ed753"
+    },
+    {
+      "name": "kodim18-q2.png",
+      "source": "kodim18.png",
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 384,
+      "sha256": "596e96946bfad14d1e0b01acaa87b91b172a678d32ec04668f90f01b69d31099"
+    },
+    {
+      "name": "kodim20-q2.png",
+      "source": "kodim20.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "c7149b470b654721c29076a7b5b9719fd4eddf4a25eb8f966de0499aa00e44b7"
+    },
+    {
+      "name": "kodim21-q2.png",
+      "source": "kodim21.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "dfe833235271e7435aa3388f21cab1fb9695a582e8ea4ab77441d5c12d8d070c"
+    },
+    {
+      "name": "kodim22-q2.png",
+      "source": "kodim22.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "b22c0e842d42935f6191e03b7309132a8b1b1fa05c1baff9b710fe135c85645b"
+    },
+    {
+      "name": "kodim24-q2.png",
+      "source": "kodim24.png",
+      "left": 384,
+      "top": 0,
+      "width": 384,
+      "height": 256,
+      "sha256": "4686a056e104eabcc90c0d9ec8c70bd31c5b3b7f765269dcc82bbb5c8c3df6be"
+    },
+    {
+      "name": "kodim23-q3.png",
+      "source": "kodim23.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "cb0691c9972eb91e97e7445fa144989e9fcd5fcee9eb081113cee0900b10a44d"
+    },
+    {
+      "name": "kodim19-q3.png",
+      "source": "kodim19.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "8b23d4e1b5cbbbf1f9ef8736ceaddc5c9a1944ad611ae66008a15985635b656f"
+    },
+    {
+      "name": "kodim03-q3.png",
+      "source": "kodim03.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "2c16ba940b12ae445fd0becfc4984cd4c08f2546701f6d7c9a7f837e01a51bfe"
+    },
+    {
+      "name": "kodim05-q3.png",
+      "source": "kodim05.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "650d17803520b80d44026a855efcfe34439c3174e906d4b79f16bf4235bb1572"
+    },
+    {
+      "name": "kodim07-q3.png",
+      "source": "kodim07.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "ff93754b80a1d35cb6ca241a715185d4284d3b0dcabc2b79130f80c2ba963fbd"
+    },
+    {
+      "name": "kodim01-q3.png",
+      "source": "kodim01.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "ea33855a99eaf1285bfdcb4ea3bd9df315d3c893ad05337e28eb096e36a7da59"
+    },
+    {
+      "name": "kodim02-q3.png",
+      "source": "kodim02.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "07c4407674ed0dfce710764c80951d1c793acdd2024d9a145140331575c97cdf"
+    },
+    {
+      "name": "kodim04-q3.png",
+      "source": "kodim04.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "c08569c361c73b6883df8b0ed9d31ab1ff1e216fcef2e6f7d279142bdadf2f9c"
+    },
+    {
+      "name": "kodim06-q3.png",
+      "source": "kodim06.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "7988c6bd2d9d478fe7b72113cef841479c425b65ad7b3d30ddbfd9ea986485e6"
+    },
+    {
+      "name": "kodim08-q3.png",
+      "source": "kodim08.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "c3760a78e3e4c6afe23a41e1271dfdd57b01657cb0839ea77cf83cf35f4cedaa"
+    },
+    {
+      "name": "kodim09-q3.png",
+      "source": "kodim09.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "a2b57c1a983edebb5e71d34e0a07e3e15da0f1a278a8e80879a67ce365745586"
+    },
+    {
+      "name": "kodim10-q3.png",
+      "source": "kodim10.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "cc9f94013c93d578740fe9e7353ec541b663045b4171fe89f2de84729d009ee5"
+    },
+    {
+      "name": "kodim11-q3.png",
+      "source": "kodim11.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "43032d9f844ee4a8999efd948796e0941872b0cf67f5f2b066631b8f9bf5b0f3"
+    },
+    {
+      "name": "kodim12-q3.png",
+      "source": "kodim12.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "fd81155f95f42ea8d4a8c4f778d2ffacda7854d417cff6c059c90f7befa1d495"
+    },
+    {
+      "name": "kodim13-q3.png",
+      "source": "kodim13.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "6e14b864ec0e39cf599c9793f51e1ca005bcd24136d20e1797abb1a2cdb768c1"
+    },
+    {
+      "name": "kodim14-q3.png",
+      "source": "kodim14.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "8604adbff49e362f87e8c944483cb568e5d381b1ea5197a6cde0125f2394aeac"
+    },
+    {
+      "name": "kodim15-q3.png",
+      "source": "kodim15.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "13ab6ae397517b8f4017e6fe14789537387e6ca7c4149eb28530dce6e3c6578f"
+    },
+    {
+      "name": "kodim16-q3.png",
+      "source": "kodim16.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "e866aeccd4560b50f9b72973a5acd5548742625a49976dc5dafc27bf23a20ca6"
+    },
+    {
+      "name": "kodim17-q3.png",
+      "source": "kodim17.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "96b2c993e8587b80977c37e658d19d692f62f62db36d6f8fcbc9796fb09e09c4"
+    },
+    {
+      "name": "kodim18-q3.png",
+      "source": "kodim18.png",
+      "left": 0,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "790bb866bd3b86231d032bd2656094eb6104ea7aead15fbb136ad56c8450438e"
+    },
+    {
+      "name": "kodim20-q3.png",
+      "source": "kodim20.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "b8bfe642718391fed8ec7ff3777a8e2095f925216a54ca6d11b68c670850757b"
+    },
+    {
+      "name": "kodim21-q3.png",
+      "source": "kodim21.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "011af287bf62a1ff9eaee0e5f3960e6ff038350709688d0e8b8d5351b0aea9c1"
+    },
+    {
+      "name": "kodim22-q3.png",
+      "source": "kodim22.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "826eadf5d64994fb65a5cd3e07672210a2f20b07c389f794186585bc77b4e938"
+    },
+    {
+      "name": "kodim24-q3.png",
+      "source": "kodim24.png",
+      "left": 0,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "0dfc1220187c6fd99e32a7a4a2b159f4db50709e451139efd94a8b32cd75e615"
+    },
+    {
+      "name": "kodim23-q4.png",
+      "source": "kodim23.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "6ff3e614a91c2ea54c0c7812edf119e8ef0998812cb3f55b4137ad27ca94bd2e"
+    },
+    {
+      "name": "kodim19-q4.png",
+      "source": "kodim19.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "a1250fcb2e639a788850ddeb3390dae49787570358d8ba3dbbeb29fd3eb356ea"
+    },
+    {
+      "name": "kodim03-q4.png",
+      "source": "kodim03.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "8011beab42ac0e7a7bfb1021e78763f40b0f155f6cc1c67b525ab5201a4b7aef"
+    },
+    {
+      "name": "kodim05-q4.png",
+      "source": "kodim05.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "7b456b64bdd95909850bdcc68e797e86fc48d1a109ebb9b6841731540657c911"
+    },
+    {
+      "name": "kodim07-q4.png",
+      "source": "kodim07.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "ee634ba09cf77d06d53a8f6380ec5fea44c994b6826beb9efdfe95aba79e9e49"
+    },
+    {
+      "name": "kodim01-q4.png",
+      "source": "kodim01.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "aab8622acb3dee9c69bceb2bb2ec28917c980feda87f40f10fe8c760bc6bd356"
+    },
+    {
+      "name": "kodim02-q4.png",
+      "source": "kodim02.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "cca08d8d1635eb0306f0b8f26018e49b04bd1544def2c92e4f8852f7e7010c8b"
+    },
+    {
+      "name": "kodim04-q4.png",
+      "source": "kodim04.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "1a2cd510729f389de615f2a9679ccab6892912627802e19ccc93c83b4c5b57b2"
+    },
+    {
+      "name": "kodim06-q4.png",
+      "source": "kodim06.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "6bb35af39bbe2d5fd2a71b6700ac04c1ebef62d11720bc398ba4baaf2cf5f2a3"
+    },
+    {
+      "name": "kodim08-q4.png",
+      "source": "kodim08.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "48aa3d1a4ac6d524b5d242eed119a7c4c3e3f9da03adfa32750fa3a07a59c490"
+    },
+    {
+      "name": "kodim09-q4.png",
+      "source": "kodim09.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "7aed381ae457cfa6cc988ca4df881be065cd6bb7b9c9deeb18e18793b9b2938e"
+    },
+    {
+      "name": "kodim10-q4.png",
+      "source": "kodim10.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "11a53d9b296df1ce90f7aec93d7e130f9ea5b6582b1e4d3f373122751926ac08"
+    },
+    {
+      "name": "kodim11-q4.png",
+      "source": "kodim11.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "86a370cb9d733afbb6abd13ae3a0cecd706edf5cc3d03a2fcc13dc5dff793c1f"
+    },
+    {
+      "name": "kodim12-q4.png",
+      "source": "kodim12.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "656aeedfdaaa179e5c6c575df7826c09bd790e1819e571a735530d0f71a60f4f"
+    },
+    {
+      "name": "kodim13-q4.png",
+      "source": "kodim13.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "524f0a3b1bb97d528b892bfb361aa3030b043c910a5fc92fc01451165d409564"
+    },
+    {
+      "name": "kodim14-q4.png",
+      "source": "kodim14.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "091757383c15ea4df55fb23b1dea80bfec6a6865e6d24cb1dc4aff6f63cb0835"
+    },
+    {
+      "name": "kodim15-q4.png",
+      "source": "kodim15.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "dee784803709b32de0e52361668ce6da690199f21a5626f3810d42969b4d2cab"
+    },
+    {
+      "name": "kodim16-q4.png",
+      "source": "kodim16.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "dd6dac27cf6ed0104173b9ba1c41f84a085ea3bbe4d6a6df3da8d87cf1d4358c"
+    },
+    {
+      "name": "kodim17-q4.png",
+      "source": "kodim17.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "15812a233482c89645d840d7d66e593ba3661629c90229105b07e13b7a951a29"
+    },
+    {
+      "name": "kodim18-q4.png",
+      "source": "kodim18.png",
+      "left": 256,
+      "top": 384,
+      "width": 256,
+      "height": 384,
+      "sha256": "d7d1bf88199bb4ae2432248dfca6f5f5f283fc00d341bed1f2ad065b7503f48d"
+    },
+    {
+      "name": "kodim20-q4.png",
+      "source": "kodim20.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "254513414a7f1372720b7b6e12e814ca39d98122234a280cfe1ec8705874c36d"
+    },
+    {
+      "name": "kodim21-q4.png",
+      "source": "kodim21.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "807e376f56406ab3d8ca9674c0359068f9a21fe1e53ef3fe8dbcb9ad40c9d6c8"
+    },
+    {
+      "name": "kodim22-q4.png",
+      "source": "kodim22.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "b7eabcd22194135ecbdac17a1131a37dede0958b903d9a8f47cd0f4e86a9d978"
+    },
+    {
+      "name": "kodim24-q4.png",
+      "source": "kodim24.png",
+      "left": 384,
+      "top": 256,
+      "width": 384,
+      "height": 256,
+      "sha256": "e4c8f85d396f38ecd0053883ab4ec795990c45435864f021e6fff9297a1760bf"
+    }
+  ]
+}

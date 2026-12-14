@@ -5,6 +5,7 @@ import re
 import sqlite3
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from filter_benchmark import benchmark_cluster
@@ -15,7 +16,7 @@ from memory_acceptance import ports
 
 def check():
     args = ports()
-    with benchmark_cluster(args, "cpu", False, launcher_args=["--route", "auto"]) as (
+    with benchmark_cluster(args, "cpu", False, image_blocks=4096, launcher_args=["--route", "auto"]) as (
         root,
         admin,
         _,
@@ -26,7 +27,7 @@ def check():
         assert not fs("list", "/", root=root)
         free = int(fs("free", root=root))
         fs("put", "/filler", data=bytes((free - 1) * 4092), root=root)
-        image = np.random.default_rng(8).integers(0, 256, (97, 113, 3), np.uint8)
+        image = photo(8, 113, 97)
         encoded = cv2.imencode(".png", image)[1].tobytes()
 
         def submit(payload):
@@ -40,7 +41,7 @@ def check():
 
         assert submit(b"not-an-image").status_code == 400
         answer = submit(encoded)
-        assert answer.status_code == 507 and answer.json()["error"] == "image_full", answer.text
+        assert answer.status_code == 507 and answer.json()["error"] == "capacity_requested", answer.text
         assert fs("list", "/", root=root).splitlines() == [b"filler"]
         assert not any(re.fullmatch("[a-f0-9]{32}", p.name) for p in root.iterdir())
         with sqlite3.connect(root / "web.sqlite") as db:

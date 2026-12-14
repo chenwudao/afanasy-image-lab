@@ -11,12 +11,11 @@ from resource_router import choose_route, current_goal, cpu_capacity, goal_capac
 from tile_layout import tile_count
 
 
-def decide(encoded, op, state, budget, store, active, calibration, personal, system, default_side):
+def decide(encoded, op, state, budget, store, active, calibration, system, default_side):
     auto = os.getenv("TILEFLOW_ROUTE") == "auto"
     fixed = os.getenv("TILEFLOW_GRID")
     manual = system.get("manual", {})
-    own = personal["manual"]
-    if not (auto or fixed or own or manual):
+    if not (auto or fixed or manual):
         return None
     with Image.open(BytesIO(encoded), formats=("PNG", "JPEG")) as image:
         size = image.size
@@ -55,7 +54,7 @@ def decide(encoded, op, state, budget, store, active, calibration, personal, sys
         x, y = map(int, fixed.split("x"))
         shape = dict(layout="grid", cols=x, rows=y)
     else:
-        shape = manual if "layout" in manual else own
+        shape = manual
     if state.get("automatic") and auto:
         cap = goal_capacity(cpu_capacity(cap, state), decision["goal"], state.get("cpu_budget"))
         workspace = 128 if decision["backend"] in ("cuda", "auto") else 16
@@ -75,13 +74,11 @@ def decide(encoded, op, state, budget, store, active, calibration, personal, sys
                 raise ValueError("too_many_tiles")
             decision.update(side=side, tiles=count, planned_slots=min(cap, count))
         decision.update(mode="grid", layout_reason="manual")
-    if own or manual:
-        if "layout" in shape and decision["tiles"] > 128 and not (manual.get("layout") or fixed):
-            raise ValueError("too_many_tiles")
+    if manual:
         decision.update(
             mode="manual",
             policy="profile",
-            planned_slots=max(1, min(decision["planned_slots"], cap, own.get("workers", cap))),
+            planned_slots=max(1, min(decision["planned_slots"], cap)),
         )
     if compute in ("isolated", "resident") and (
         decision["backend"] == "cpu" or os.getenv("TILEFLOW_GPU_POOL_MIB")

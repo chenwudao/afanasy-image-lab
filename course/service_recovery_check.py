@@ -11,6 +11,7 @@ import subprocess
 import secrets
 
 import cv2
+from photo_set import photo
 import numpy as np
 import requests
 
@@ -60,7 +61,7 @@ def check(target, resident=False, fast=False):
         user = dict(name=name, password=password)
         client.post(url + "register", json=dict(user, role="user"), timeout=5).raise_for_status()
         client.post(url + "login", json=user, timeout=5).raise_for_status()
-        image = np.random.default_rng(47).integers(0, 256, (385, 513, 3), np.uint8)
+        image = photo(47, 513, 385)
         upload = cv2.imencode(".png", image)[1].tobytes()
         headers = {"Idempotency-Key": secrets.token_hex(16)}
 

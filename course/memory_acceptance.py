@@ -9,6 +9,7 @@ import time
 from types import SimpleNamespace
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from filter_benchmark import benchmark_cluster, cpu_seconds
@@ -71,7 +72,7 @@ def check(pool_mib, lifecycle):
 
             until("metrics", lambda: memory().get("processes"))
             assert alice.get(url + "memory").status_code == 403
-            image = np.random.default_rng(47).integers(0, 256, (385, 513, 3), np.uint8)
+            image = photo(47, 513, 385)
             reference = serial_reference(image, "gaussian")
             if lifecycle:
                 assert send(bob, np.zeros((1024, 1024, 3), np.uint8)).status_code == 429

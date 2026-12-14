@@ -25,12 +25,12 @@ def fixtures(pages, rep):
     examples = []
     for kind, op, length in (
         ("photo", "gaussian", 1120),
-        ("document", "sobel", 768),
-        ("screen", "median", 960),
+        ("scene", "sobel", 768),
+        ("detail", "median", 960),
         ("photo", "invert", 384),
     ):
         name = SOURCES[kind][rep % 3]
-        image = cv2.imread(str((pages if kind == "document" else ROOT) / name))
+        image = cv2.imread(str(ROOT / name))
         h, w = image.shape[:2]
         w, h = round(w * length / max(w, h)), round(h * length / max(w, h))
         data = cv2.imencode(

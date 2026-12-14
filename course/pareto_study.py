@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from filter_benchmark import benchmark_cluster, cpu_seconds
@@ -28,7 +29,7 @@ def run(width, height, op, workers, side, auto=False, options=()):
     args = ports()
     args.side = side
     args.workers = workers
-    image = np.random.default_rng(47).integers(0, 256, (height, width, 3), np.uint8)
+    image = photo(47, width, height)
     payload = cv2.imencode(".png", image)[1].tobytes()
     expected = serial_reference(image, op)
     flags = ["--route", "auto", "--auto-slots"] if auto else list(options)

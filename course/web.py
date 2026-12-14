@@ -11,7 +11,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from threading import Lock, Thread
+from threading import BoundedSemaphore, Lock, Thread
 from queue import Queue
 import time
 from contextlib import closing, ExitStack
@@ -41,10 +41,22 @@ from web_native import AccessError, native_request
 from preset_checks import DATASET, PRESETS, PRESET_SAMPLES, SAMPLES, sample
 from preset_archive import read_record, runs
 import replays
+import account_settings
+import urgent_quota
+import queue_share
+import disk_budget
+import photo_archive
 
 BROWSER = Path(__file__).resolve().parents[1] / "afanasy/browser"
 STATIC = BROWSER / "image_lab"
 COOKIE = "image_lab_session"
+
+
+def cookie_name():
+    slot = request.args.get("window", "")
+    if slot and not re.fullmatch("[a-f0-9]{32}", slot):
+        abort(400)
+    return COOKIE + ("_" + slot if slot else "")
 
 
 def connect():
@@ -60,11 +72,8 @@ def initialize(bootstrap=False):
         db.executescript("""
             CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, password TEXT NOT NULL,
                 role TEXT NOT NULL CHECK(role IN ('user','admin')));
-            CREATE TABLE IF NOT EXISTS urgent_requests(owner TEXT NOT NULL, received INTEGER NOT NULL);
-            CREATE INDEX IF NOT EXISTS urgent_requests_time ON urgent_requests(received);
             CREATE TABLE IF NOT EXISTS upload_budget(
                 job_key TEXT PRIMARY KEY, owner TEXT NOT NULL, original_bytes INTEGER NOT NULL);
-            CREATE TABLE IF NOT EXISTS placement_preferences(owner TEXT PRIMARY KEY,value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS job_routes(job_key TEXT PRIMARY KEY, decision TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS paused_jobs(job_key TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS removed_jobs(job_key TEXT PRIMARY KEY,owner TEXT NOT NULL);
@@ -77,6 +86,10 @@ def initialize(bootstrap=False):
             CREATE TABLE IF NOT EXISTS setup(id INTEGER PRIMARY KEY, token TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
         """)
+        account_settings.schema(db)
+        urgent_quota.schema(db)
+        queue_share.schema(db)
+        disk_budget.schema(db)
         db.execute("BEGIN IMMEDIATE")
         if bootstrap and not db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
             prepare_setup(db)
@@ -120,6 +133,10 @@ def account(name, password, role):
         raise ValueError("invalid account")
     initialize()
     with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT 1 FROM retired_names WHERE name=?", (name,)).fetchone():
+            raise ValueError("account retired")
+        db.execute("DELETE FROM recovery_codes WHERE name=?", (name,))
         db.execute("INSERT OR REPLACE INTO users VALUES(?,?,?)",
                    (name, generate_password_hash(password, method="pbkdf2:sha256:600000"), role))
         db.execute("DELETE FROM sessions WHERE name=?", (name,))
@@ -133,7 +150,7 @@ def manifest(key):
     if not re.fullmatch("[0-9a-f]{32}", key):
         abort(404)
     try:
-        lines = native_request("manifest", request.cookies.get(COOKIE, ""), key=key).decode().split("\n", 1)
+        lines = native_request("manifest", request.cookies.get(cookie_name(), ""), key=key).decode().split("\n", 1)
     except AccessError as error:
         abort(error.status)
     fields = lines[0].split()
@@ -150,21 +167,6 @@ def encoded_image(rgb):
     if not ok:
         abort(500)
     return Response(buf.tobytes(), mimetype="image/png")
-
-
-def reserve_urgent(owner, limit, now):
-    with closing(connect()) as db, db:
-        db.execute("BEGIN IMMEDIATE")
-        return charge_urgent(db, owner, limit, now)
-
-
-def charge_urgent(db, owner, limit, now):
-    db.execute("DELETE FROM urgent_requests WHERE received <= ?", (now - 60,))
-    count = db.execute("SELECT count(*) FROM urgent_requests WHERE owner=?", (owner,)).fetchone()[0]
-    if count >= limit:
-        return False
-    db.execute("INSERT INTO urgent_requests VALUES (?, ?)", (owner, now))
-    return True
 
 
 def create_app(*, urgent_limit=4, recovery=None):
@@ -186,6 +188,12 @@ def create_app(*, urgent_limit=4, recovery=None):
     budget = Admission(int(os.getenv("TILEFLOW_BUDGET","0")),int(os.getenv("TILEFLOW_USER_BUDGET","0")),pool)
     calibration=Calibration(store) if os.getenv("TILEFLOW_ONLINE") else None
     lifecycle_lock = Lock()
+    # SQLite has one writer. Queue registration transactions before opening a
+    # connection, without serializing the image work or native dispatch.
+    registration_lock = Lock()
+    # Keep a bounded set of transactions in flight so acknowledgements can
+    # finish before the next burst occupies every unconfirmed submission slot.
+    upload_lanes = BoundedSemaphore(6)
     run_lock = Lock()
     queue_lock = Lock()
     queue_cache = {}
@@ -219,7 +227,15 @@ def create_app(*, urgent_limit=4, recovery=None):
         files = [name for name in ("result.png", "report.json", "check.log")
                  if run["status"] != "running" and (folder / name).is_file()]
         report = folder / "evidence.json"
+        traces={}
+        if (folder/"pss.json").is_file():
+            traces["服务 PSS"]=read_record(folder/"pss.json")
+        if run["preset"]=="baseline" and (folder/"report.json").is_file():
+            for row in read_record(folder/"report.json")["trials"]:
+                if row.get("memory_trace"):
+                    traces[f'{row["workers"]} 端 · 第 {row.get("rep",1)} 轮 · 服务组内存']=row["memory_trace"]
         return dict(run, log=evidence, files=files, history=history,
+                    traces=traces,
                     evidence=read_record(report) if report.is_file() else None,
                     active=any(item["status"] == "running" for item in history))
 
@@ -227,7 +243,10 @@ def create_app(*, urgent_limit=4, recovery=None):
         pattern = f"{key}.json" if key else "*.json"
         for folder in runs(archive):
             for path in (folder / "jobs").glob(pattern):
-                record = read_record(path)
+                try:
+                    record = read_record(path)
+                except FileNotFoundError:
+                    continue
                 runtime = (folder / record["root"]).resolve()
                 if runtime.is_relative_to(folder) and (runtime / "disk.img").is_file():
                     yield record, runtime
@@ -258,15 +277,17 @@ def create_app(*, urgent_limit=4, recovery=None):
         if request.method == "POST":
             if request.headers.get("X-Image-Lab") != "1" or request.headers.get("Origin",request.host_url.rstrip("/")) != request.host_url.rstrip("/"):
                 abort(403)
-        if request.path.startswith("/api/") and request.path not in ("/api/login", "/api/setup", "/api/register"):
-            token = request.cookies.get(COOKIE,"")
-            admin_endpoints = {"invite", "presets", "preset_sample", "start_preset", "latest_preset",
-                               "replay_catalog", "replay_data",
+        if request.path.startswith("/api/") and request.path not in ("/api/login", "/api/setup", "/api/register", "/api/reset-password"):
+            token = request.cookies.get(cookie_name(),"")
+            admin_endpoints = {"invite", "urgent_manage", "presets", "preset_sample", "start_preset", "latest_preset",
+                               "replay_catalog", "replay_data", "capacity", "allocation", "photo_source", "photo_index",
                                "preset_file", "workers", "queue", "manual_demo", "terminate", "set_slots", "scheduler", "memory_status", "service_history","set_goal","performance_results"}
             operation = "admin" if request.endpoint in admin_endpoints else "session"
             g.user = json.loads(native_request(operation, token))
 
+    urgent_quota.install(app,connect,urgent_limit,max_active)
     resource_api.install(app,store,connect,lambda: current_run is not None and current_run[2].poll() is None)
+    account_settings.install(app,connect,cookie_name,digest)
 
     @app.errorhandler(subprocess.CalledProcessError)
     def storage_failure(error):
@@ -291,7 +312,7 @@ def create_app(*, urgent_limit=4, recovery=None):
     def assets(name):
         if name in ("common.js","tasks.js","style.css"):
             return send_from_directory(BROWSER, name)
-        if name in ("console.js","console.css","timeline.js","worker_panel.js","memory.js","performance.js","control_panel.js","control_panel.css","replay.js","studio.css"):
+        if name in ("console.js","console.css","timeline.js","worker_panel.js","memory.js","history.js","control_panel.js","control_panel.css","replay.js","studio.css","operations.js","folders.js","urgent.js"):
             return send_from_directory(STATIC, name)
         abort(404)
 
@@ -333,9 +354,12 @@ def create_app(*, urgent_limit=4, recovery=None):
         name, password, role = (body.get(k) for k in ("name", "password", "role"))
         if not isinstance(name, str) or not re.fullmatch(r"[\w.-]{1,64}", name) or not isinstance(password, str) or not password or role not in ("admin", "user"):
             abort(400)
+        password_hash=generate_password_hash(password, method="pbkdf2:sha256:600000")
         with closing(connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT 1 FROM setup").fetchone():
+                abort(409)
+            if db.execute("SELECT 1 FROM retired_names WHERE name=?", (name,)).fetchone():
                 abort(409)
             if role == "admin":
                 code = body.get("code")
@@ -343,7 +367,7 @@ def create_app(*, urgent_limit=4, recovery=None):
                         (digest(code), int(time.time()))).rowcount:
                     abort(403)
             try:
-                db.execute("INSERT INTO users VALUES(?,?,?)", (name, generate_password_hash(password, method="pbkdf2:sha256:600000"), role))
+                db.execute("INSERT INTO users VALUES(?,?,?)", (name, password_hash, role))
             except sqlite3.IntegrityError:
                 abort(409)
         return jsonify(ok=True), 201
@@ -353,32 +377,77 @@ def create_app(*, urgent_limit=4, recovery=None):
         form = request.get_json()
         if not isinstance(form, dict) or not isinstance(form.get("name"), str) or not isinstance(form.get("password"), str):
             abort(401)
-        principal = json.loads(native_request("login", request.cookies.get(COOKIE, ""),
+        principal = json.loads(native_request("login", request.cookies.get(cookie_name(), ""),
                                               name=form["name"], password=form["password"]))
         token = principal.pop("token")
-        response = jsonify(principal)
-        response.set_cookie(COOKIE,token,max_age=28800,httponly=True,samesite="Strict")
+        response = jsonify(with_display_name(principal))
+        response.set_cookie(cookie_name(),token,max_age=28800,httponly=True,samesite="Strict")
         return response
+
+    def with_display_name(principal):
+        with closing(connect()) as db:
+            row=db.execute("SELECT display_name FROM profiles WHERE name=?", (principal["name"],)).fetchone()
+        return dict(principal, display_name=row[0]) if row else principal
 
     @app.get("/api/me")
     def me():
-        return jsonify(dict(g.user))
+        return jsonify(with_display_name(dict(g.user)))
 
     @app.post("/api/logout")
     def logout():
-        native_request("logout", request.cookies[COOKIE])
+        native_request("logout", request.cookies[cookie_name()])
         response = jsonify(ok=True)
-        response.delete_cookie(COOKIE)
+        response.delete_cookie(cookie_name())
         return response
 
     @app.get("/api/replays")
     def replay_catalog():
-        return jsonify(groups=replays.GROUPS, cases=replays.CATALOG)
+        available = [case for case in replays.CATALOG if (replays.ROOT / case["path"]).is_file()]
+        if (photo_archive.DATA/"index.json.gz").is_file():
+            available=photo_archive.read("index")["catalog"]+available
+        if photo_soak.is_file() and not any(c["id"]=="photo-long" for c in available):
+            available.append(dict(id="natural-soak",title="自然照片连续运行",group=1,multi=True,
+                dataset=photo_archive.VERSION,guide="每批校验 4 张照片后清理作业。达到 7200 秒后完成。",
+                load="4 用户 · 本机记录",path="natural-soak.json"))
+        if soak_path.is_file():
+            available.append(dict(id="soak2h",title="两小时连续运行",group=1,multi=True,
+                guide="采样回看，重新选择案例可读取最新批次。达到 7200 秒才算完成。",
+                load="4 用户 · 本机采样",path="soak-2h.json"))
+        return jsonify(groups=replays.GROUPS, cases=available)
+
+    @app.get("/api/photos/<int:number>")
+    def photo_source(number):
+        if not 1 <= number <= 120:
+            abort(404)
+        from photo_set import expanded
+        name,raw=expanded(number-1)
+        return Response(raw,mimetype="image/jpeg" if name.endswith(".jpg") else "image/png",
+                        headers={"Content-Disposition":f'inline; filename="{Path(name).name}"'})
+
+    @app.get("/api/photos")
+    def photo_index():
+        return send_from_directory(DATASET,"natural120.json")
+
+    soak_path = replays.ROOT.parent/"course-runtime"/"scale"/"soak-2h.json"
+    photo_soak = replays.ROOT.parent/"course-runtime"/"photos"/"natural-soak.json"
 
     @app.get("/api/replays/<name>")
     def replay_data(name):
+        if name.startswith("photo-") and (photo_archive.DATA/"index.json.gz").is_file():
+            item=next((c for c in photo_archive.read("index")["catalog"] if c["id"]==name),None)
+            if not item:
+                abort(404)
+            if "download" in request.args:
+                return send_from_directory(replays.ROOT,item["path"],as_attachment=True)
+            return jsonify(series=list(photo_archive.read(name[6:])["series"].items()))
+        local=photo_soak if name=="natural-soak" else soak_path
+        if name in ("soak2h","natural-soak") and local.is_file() and not local.is_symlink():
+            samples=read_record(local)
+            if "download" in request.args:
+                return send_from_directory(local.parent,local.name,as_attachment=True)
+            return jsonify(series=[["已记录批次",[{k:v for k,v in r.items() if k not in ("rows","server_sha256")} for r in samples]]])
         entry = replays.BY_ID.get(name)
-        if not entry:
+        if not entry or not (replays.ROOT / entry["path"]).is_file():
             abort(404)
         if "download" in request.args:
             path = entry["path"]
@@ -434,9 +503,48 @@ def create_app(*, urgent_limit=4, recovery=None):
                 abort(404)
             return send_from_directory(archive / run_id, name, as_attachment=name != "result.png")
 
+    # Follow actual compute attempts, including re-dispatch on a resident PID.
+    # Read only the event streams already visible to this session.
+    progress_lock = Lock()
+    progress_cache = {}
+
+    def mark_execution(info, root=None):
+        key=info["key"]
+        path=(root or store)/key/"events.tsv"
+        try:
+            stat=path.stat()
+        except FileNotFoundError:
+            return
+        with progress_lock:
+            stamp,offset,live,latest=progress_cache.get(path,(None,0,{},None))
+            if stamp!=stat.st_ino or stat.st_size<offset:
+                offset,live,latest=0,{},None
+            if stat.st_size!=offset:
+                offset,delta=read_events(key,offset,root=root or store)
+                for event in delta:
+                    identity=(event["tile"],event["attempt"])
+                    state=event["state"]
+                    if state=="started":
+                        latest={k:event[k] for k in ("time_ms","tile","attempt","pid")}
+                        live[identity]=latest
+                    elif state.startswith(("signal-","exit-")) or state in (
+                            "committed","failed","killed","requeued","recovered","commit_failed"):
+                        live.pop(identity,None)
+                if len(progress_cache)>=1024:
+                    progress_cache.pop(next(iter(progress_cache)))
+                progress_cache[path]=(stat.st_ino,offset,live,latest)
+            if live and not {"DON","ERR","OFF"}.intersection(info.get("state","").split()):
+                info["execution"]=max(live.values(),key=lambda e:e["time_ms"])
+            if latest:
+                info["last_start"]=latest
+
     @app.get("/api/jobs")
     def jobs():
         regular = visible_jobs()
+        follow=request.args.get("follow")
+        if follow=="main":
+            for info in regular:
+                mark_execution(info)
         if g.user["role"] != "admin" or request.args.get("scope") == "regular":
             return jsonify(regular)
         tests = []
@@ -445,6 +553,8 @@ def create_app(*, urgent_limit=4, recovery=None):
         for record, runtime in test_records():
             info = public_test_job(record)
             info["run_status"] = states.get(record["run_id"], "archived")
+            if follow==record["run_id"] and info["run_status"]=="running":
+                mark_execution(info,runtime)
             tests.append(info)
         return jsonify(sorted(tests, key=lambda item: item["created"], reverse=True) + regular)
 
@@ -487,6 +597,9 @@ def create_app(*, urgent_limit=4, recovery=None):
 
     @app.get("/api/performance")
     def performance_results():
+        profile="continuous" if request.args.get("scope")=="load" else "performance"
+        if (photo_archive.DATA/(profile+".json.gz")).exists():
+            return jsonify(photo_archive.read(profile))
         name="continuous-summary.json" if request.args.get("scope")=="load" else "p1-summary.json"
         return send_from_directory(Path(__file__).parent/"results",name)
 
@@ -648,26 +761,27 @@ def create_app(*, urgent_limit=4, recovery=None):
                                for key, count in groups.items()],
                        count=len(rows), offset=offset, rows=rows[offset:offset+limit])
 
-    def admission(db, owner):
+    def admission(db, owner, estimate=0, native=None, high=False, resume=False):
         # Caller holds BEGIN IMMEDIATE so uploads and resumes consume the same capacity.
-        if not (max_active or owner_active):
-            return set(), None
-        native = driver.jobs()
+        if native is None:
+            if not (max_active or owner_active):
+                return set(), None
+            native = driver.jobs()
         if native is None:
             abort(503)
-        active = {j["name"][6:] for j in native if j.get("name","").startswith("Image ")
-                  and not {"DON","ERR","OFF"}.intersection(j.get("state","").split())}
-        active.update(r[0] for r in db.execute(
-            "SELECT job_key FROM submissions WHERE native_id IS NULL "
-            "AND job_key NOT IN (SELECT job_key FROM removed_jobs)"))
-        if max_active and len(active) >= max_active:
-            return active, "queue_full"
+        active = queue_share.active_keys(db,native)
+        limit=disk_budget.queue_limit(max_active,os.getenv("TILEFLOW_ELASTIC_QUEUE")=="1",
+                                      estimate,latest_memory(),budget.limit)
         if owner_active and len(active) >= owner_active:
             own = sum(k in active for (k,) in db.execute(
                 "SELECT job_key FROM upload_budget WHERE owner=?", (owner,)))
             if own >= owner_active:
                 return active, "owner_queue_full"
-        return active, None
+        if high and not resume and urgent_limit is not None:
+            base, overrides = urgent_quota.limits(db,urgent_limit)
+            if urgent_quota.usage(db,native)[owner]>=overrides.get(owner,base):
+                return active,"urgent_limit"
+        return active, queue_share.admit(db,native,active,limit,owner,high)
 
     @app.post("/api/jobs")
     def upload():
@@ -696,8 +810,8 @@ def create_app(*, urgent_limit=4, recovery=None):
         # Older clients can retry an unconfirmed send; explicit keys also cover lost HTTP replies.
         rid = supplied if supplied is not None else "pending:" + fingerprint
         owner = g.user["name"]
-        with ExitStack() as resources:
-            with closing(connect()) as db, db:
+        with upload_lanes, ExitStack() as resources:
+            with registration_lock, closing(connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
                 active=set()
                 row = db.execute("SELECT * FROM submissions WHERE owner=? AND request_id=?", (owner,rid)).fetchone()
@@ -712,7 +826,10 @@ def create_app(*, urgent_limit=4, recovery=None):
                         return jsonify(id=row["native_id"], key=row["job_key"]), 201
                     key, side = row["job_key"], row["side"]
                 else:
-                    active, refusal = admission(db, owner)
+                    native = driver.jobs() if priority=="high" and urgent_limit is not None else None
+                    if priority=="high" and urgent_limit is not None and native is None:
+                        abort(503)
+                    active, refusal = admission(db, owner, estimate, native, priority=="high")
                     if refusal:
                         return jsonify(error=refusal),429,{"Retry-After":"2"}
                     if max_bytes:
@@ -728,14 +845,24 @@ def create_app(*, urgent_limit=4, recovery=None):
                 except MemoryError:
                     return jsonify(error="memory_budget", estimated_bytes=estimate), 429
                 if row is None:
+                    key = secrets.token_hex(16)
+                    if os.getenv("TILEFLOW_MANAGED"):
+                        try:
+                            accepted = disk_budget.reserve(db,store,key,encoded,active)
+                        except (OSError,ValueError):
+                            abort(400)
+                        if not accepted:
+                            return jsonify(error="capacity_requested"),507
                     if priority == "high" and urgent_limit is not None:
-                        if not charge_urgent(db, owner, urgent_limit, int(time.time())):
+                        if not urgent_quota.reserve(db, native, owner, key, urgent_limit):
+                            db.rollback()
                             return jsonify(error="urgent_limit"), 429
-                    key, side = secrets.token_hex(16), tile_side
+                    side = tile_side
                     try:
                         decision=decide(encoded,op,sample_now,budget.limit,store,active,calibration,
-                                        resource_api.preferences(db,owner),read_json(store/"resources.json",{}),tile_side)
+                                        read_json(store/"resources.json",{}),tile_side)
                     except (OSError,ValueError):
+                        db.rollback()
                         return jsonify(error="invalid_layout"),400
                     if decision:
                         side=decision["side"]
@@ -764,7 +891,7 @@ def create_app(*, urgent_limit=4, recovery=None):
                     backend="cpu"
             try:
                 profile = {} if os.getenv('TILEFLOW_PROFILE') else None
-                job,d = submit_encoded(encoded,op,priority,session_token=request.cookies[COOKIE], adaptive=True,
+                job,d = submit_encoded(encoded,op,priority,session_token=request.cookies[cookie_name()], adaptive=True,
                                        side=side, filename=filename, job_key=key, pool=pool if pool.capacity else None, backend=backend, profile=profile, placement=placement,
                                        delay_ms=int(os.getenv("IMAGE_LAB_DEMO_DELAY_MS","0")))
             except (ValueError,cv2.error,AccessError) as exc:
@@ -786,7 +913,7 @@ def create_app(*, urgent_limit=4, recovery=None):
                 return jsonify(error="registration_unconfirmed", key=key), 503
             if calibration and row is None and placement and not int(os.getenv("IMAGE_LAB_DEMO_DELAY_MS","0")):
                 calibration.track(key,op,*placement["dimensions"],placement)
-            with closing(connect()) as db, db:
+            with registration_lock, closing(connect()) as db, db:
                 if supplied is None:
                     db.execute("DELETE FROM submissions WHERE job_key=?", (key,))
                 else:
@@ -798,7 +925,7 @@ def create_app(*, urgent_limit=4, recovery=None):
 
     @app.post("/api/jobs/demo")
     def manual_demo():
-        job, path = submit_encoded(sample(0, 192, 192), "gray", session_token=request.cookies[COOKIE],
+        job, path = submit_encoded(sample(0, 192, 192), "gray", session_token=request.cookies[cookie_name()],
                                    filename="鹦鹉（手动演示）.png", delay_ms=6500)
         return jsonify(id=job, key=path.name), 201
 
@@ -829,6 +956,32 @@ def create_app(*, urgent_limit=4, recovery=None):
             abort(400)
         offset, records = read_events(key,cursor,root=root)
         return jsonify(cursor=offset,events=records)
+
+    @app.get("/api/jobs/<key>/usage")
+    def history_usage(key):
+        if g.user["role"]!="admin":
+            abort(403)
+        _,root=job_for_session(key)
+        if root is not None:
+            return jsonify([])
+        events=read_events(key,root=store)[1]
+        if not events:
+            return jsonify([])
+        start,end=events[0]["time_ms"],events[-1]["time_ms"]
+        points=[]
+        for name in ("usage.previous.jsonl","usage.jsonl"):
+            try:
+                with (store/name).open() as stream:
+                    for line in stream:
+                        try:
+                            point=json.loads(line)
+                        except ValueError:
+                            continue
+                        if start<=point["time_ms"]<=end:
+                            points.append(dict(point,ms=point["time_ms"]-start))
+            except FileNotFoundError:
+                pass
+        return jsonify(points)
 
     @app.get("/api/jobs/<key>/tiles/<int:tile>")
     def preview(key,tile):
@@ -958,7 +1111,9 @@ def create_app(*, urgent_limit=4, recovery=None):
                         return jsonify(ok=True,state="active")
                     with closing(connect()) as db, db:
                         db.execute("BEGIN IMMEDIATE")
-                        _, refusal = admission(db, owner)
+                        high = job.get("priority")==100 or bool(db.execute(
+                            "SELECT 1 FROM urgent_jobs WHERE job_key=?",(key,)).fetchone())
+                        _, refusal = admission(db, owner, high=high, resume=True)
                         if refusal:
                             return jsonify(error=refusal),429,{"Retry-After":"2"}
                         driver.control(job["id"],"start")
@@ -978,6 +1133,18 @@ def create_app(*, urgent_limit=4, recovery=None):
             if deleting:
                 if paused and "DON" not in states and "ERR" not in states:
                     abort(409)
+                # Output publication can finish just ahead of the native status update.
+                # Only wait for completed images. Never delete a live computation.
+                if (not states.intersection({"OFF","ERR"}) and ("DON" not in states or "RUN" in states)
+                        and "result.png" in names(directory(key))):
+                    for _ in range(15):
+                        time.sleep(.05)
+                        current = lookup()
+                        if not current:
+                            abort(409)
+                        states = set(current["state"].split())
+                        if "DON" in states and "RUN" not in states:
+                            break
                 if not states.intersection({"DON","ERR","OFF"}) or "RUN" in states:
                     abort(409)
                 with closing(connect()) as db, db:

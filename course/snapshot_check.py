@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import cv2
+from photo_set import photo
 import numpy as np
 import requests
 
@@ -67,7 +68,7 @@ def test():
                 timeout=8,
             ).raise_for_status()
             client.post(url + "login", json=dict(name="user", password=pw), timeout=8).raise_for_status()
-            img = np.random.default_rng(99).integers(0, 256, (233, 377, 3), np.uint8)
+            img = photo(99, 377, 233)
             ack = client.post(
                 url + "jobs",
                 files={"image": ("sample.png", cv2.imencode(".png", img)[1].tobytes())},

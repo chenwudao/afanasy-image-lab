@@ -10,6 +10,8 @@ import secrets
 import tempfile
 from unittest.mock import patch
 
+from photo_set import photo
+from image_acceptance import serial_reference
 import cv2
 import numpy as np
 
@@ -29,7 +31,9 @@ def observe(root, boundary, explicit=True, restart=False, abandoned=False):
     headers = {"X-Image-Lab": "1"}
     login = client.post("/api/login", json={"name": "tester", "password": password}, headers=headers)
     assert login.status_code == 200
-    payload = cv2.imencode(".png", np.zeros((32, 32, 3), np.uint8))[1].tobytes()
+    source=photo(0,32,32)
+    reference=serial_reference(source,"median")
+    payload=cv2.imencode(".png",source)[1].tobytes()
 
     def submit(active_client=None):
         return (active_client or client).post(
@@ -63,7 +67,7 @@ def observe(root, boundary, explicit=True, restart=False, abandoned=False):
         integration.until("orphan completion", lambda: client.get(endpoint).json["complete"], 30)
         result = client.get(endpoint + "/download")
         np.testing.assert_array_equal(cv2.imdecode(np.frombuffer(result.data, np.uint8), 1),
-                                      np.zeros((32, 32, 3), np.uint8))
+                                      reference)
         assert [j["name"] for j in af.Cmd().getJobList() if j["name"].startswith("Image ")] == ["Image " + key]
         assert [j["key"] for j in client.get("/api/jobs").json] == [key]
         assert fs("list", "/").decode().splitlines() == [key]
@@ -110,7 +114,7 @@ def observe(root, boundary, explicit=True, restart=False, abandoned=False):
     result = client.get(f"/api/jobs/{key}/download")
     assert result.status_code == 200
     np.testing.assert_array_equal(cv2.imdecode(np.frombuffer(result.data,np.uint8),cv2.IMREAD_COLOR),
-                                  np.zeros((32,32,3),np.uint8))
+                                  reference)
     assert len([j for j in af.Cmd().getJobList() if j["name"].startswith("Image ")]) == 1
     assert len(client.get("/api/jobs").json) == 1
     assert fs("list", "/").decode().splitlines() == [key]

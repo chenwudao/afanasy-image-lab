@@ -1,5 +1,9 @@
 # 图像实验样本
 
+本版采用 [Natural120-v1](natural120.json) 的 120 张独立实拍照片。24 张 Kodak PNG 与 [TensorFlow Flowers](https://www.tensorflow.org/tutorials/load_data/images) 中的 96 张 JPEG 分别保留原文件。花卉集包括 20 张雏菊、19 张蒲公英、19 张玫瑰、19 张向日葵、19 张郁金香。所选 JPEG 来自不同摄影者，遵循 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)。[署名与原图链接](flowers/credits.json)和各文件一起分发。清单记录文件和解码像素的 SHA-256。选择补充图片时用灰度 DCT 感知哈希过滤近似图，汉明距离小于 12 的候选跳过。此前的 kodak120.json 仅为旧裁片实验的历史清单。
+
+复现导入时下载 [flower_photos.tgz](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz)，在 Linux 下执行 `python3 course/import_photos.py /path/to/flower_photos.tgz`。网页样本顺序与统一清单一致。
+
 本目录中的 PNG 可直接上传。第三方图片按各来源的使用说明提供。
 
 - kodim01.png 至 kodim24.png 来自 [Kodak Lossless True Color Image Suite](https://r0k.us/graphics/kodak/)，保留原始 PNG。每张对应 96 个 64×64 图块。

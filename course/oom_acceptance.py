@@ -11,6 +11,7 @@ import time
 import secrets
 import requests
 import cv2
+from photo_set import photo
 import numpy as np
 from integration import until
 from memory_acceptance import ports
@@ -97,7 +98,7 @@ for _ in range(21):
             s.post(url + "login", json=dict(name="manager", password=pw), timeout=4).raise_for_status()
 
             def transform():
-                im = np.random.default_rng(1).integers(0, 256, (40, 48, 3), np.uint8)
+                im = photo(1, 48, 40)
                 response = s.post(
                     url + "jobs",
                     files={"image": ("oom.png", cv2.imencode(".png", im)[1].tobytes())},

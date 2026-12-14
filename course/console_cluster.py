@@ -43,7 +43,7 @@ def main():
         help="experimental CUDA buffer cap per resident worker, zero disables",
     )
     parser.add_argument(
-        "--image-mib", type=int, default=64, help="capacity for new images only (1..1024 MiB)"
+        "--image-mib", type=int, default=None, help="capacity for new images only (1..1024 MiB)"
     )
     parser.add_argument("--cpu-cores", help="bind one logical CPU per visible core, N or auto")
     parser.add_argument("--pipeline", choices=("legacy", "shared", "async", "fast"))
@@ -248,6 +248,9 @@ def main():
         fcntl.flock(instance_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         parser.error("this runtime directory already has an active console")
+    if args.image_mib is None:
+        from disk_budget import initial
+        args.image_mib = initial(store)
     if not 1 <= args.image_mib <= 1024:
         parser.error("new image must be 1..1024 MiB")
     print("Verified image:", verify_store(store, args.image_mib * 256), flush=True)

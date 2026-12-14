@@ -19,22 +19,18 @@ from single_profile import measure
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    "photo": ("dataset/kodim23.png", "dataset/kodim05.png", "dataset/kodim19.png"),
-    "document": ("page1.png", "page2.png", "page3.png"),
-    "screen": (
-        "docs/afanasy/images/afwatch_jobs.png",
-        "docs/afanasy/images/afwatch_farm.png",
-        "docs/afanasy/images/afwatch_users.png",
-    ),
+    "photo": ("dataset/kodim23.png","dataset/kodim05.png","dataset/kodim19.png"),
+    "scene": ("dataset/kodim03.png","dataset/kodim13.png","dataset/kodim14.png"),
+    "detail": ("dataset/kodim07.png","dataset/kodim17.png","dataset/kodim01.png"),
 }
 SIZES = ((512, 1152, 1792), (576, 1216, 1856), (640, 1280, 1920))
-OPS = {"photo": ("invert", "gaussian"), "document": ("invert", "sobel"), "screen": ("invert", "median")}
+OPS = {"photo": ("invert", "gaussian"), "scene": ("invert", "sobel"), "detail": ("invert", "median")}
 
 
 def inputs(folder, validation):
     for kind, pair in SOURCES.items():
         source = pair[int(validation)]
-        path = (folder if kind == "document" else ROOT) / source
+        path = ROOT / source
         img = cv2.imread(str(path), 1)
         if img is None:
             raise ValueError(str(path))

@@ -9,6 +9,7 @@ import tempfile
 from unittest.mock import patch
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from control import read_events
@@ -26,7 +27,7 @@ def verify(missing):
             shutil.copy2(binary.with_name("image-filter.ptx"), folder)
         args = ports()
         args.side = 1024
-        image = np.random.default_rng(7).integers(0, 256, (2048, 2048, 3), np.uint8)
+        image = photo(7, 2048, 2048)
         data = cv2.imencode(".png", image)[1].tobytes()
         with patch.dict(os.environ, PATH=folder + ":" + os.environ["PATH"]):
             with benchmark_cluster(

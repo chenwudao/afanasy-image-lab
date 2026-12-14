@@ -16,6 +16,61 @@ from web_native import AccessError, native_request
 
 
 class NativeAccessTest(unittest.TestCase):
+    def test_window_sessions_do_not_replace_each_other(self):
+        from web import create_app
+        client=create_app().test_client()
+        admin="?window="+"a"*32
+        other="?window="+"b"*32
+        headers={"X-Image-Lab":"1"}
+        for slot,name in [(admin,"manager"),(other,"甲")]:
+            reply=client.post("/api/login"+slot,json=dict(name=name,password="pass"),headers=headers)
+            self.assertEqual(reply.status_code,200)
+        self.assertEqual(client.get("/api/me"+admin).json["name"],"manager")
+        self.assertEqual(client.get("/api/me"+other).json["name"],"甲")
+        self.assertEqual(client.get("/api/me").status_code,401)
+        self.assertEqual(client.get("/api/capacity"+other).status_code,403)
+        self.assertEqual(client.post("/api/logout"+other,headers=headers).status_code,200)
+        self.assertEqual(client.get("/api/me"+other).status_code,401)
+        self.assertEqual(client.get("/api/me"+admin).status_code,200)
+
+    def test_account_lifecycle_and_resource_boundary(self):
+        from web import create_app
+        app = create_app()
+        a, b, manager = (app.test_client() for _ in range(3))
+        def post(client, action, **body):
+            return client.post("/api/"+action, json=body, headers={"X-Image-Lab":"1"})
+        for client, name in ((a,"甲"), (b,"甲"), (manager,"manager")):
+            self.assertEqual(post(client, "login", name=name, password="pass").status_code, 200)
+        self.assertEqual(post(a,"settings/me",display_name="小甲").json["name"],"甲")
+        self.assertEqual(b.get("/api/me").json["display_name"],"小甲")
+        for bad in ({"role":"admin"}, {"workers":4}, {"layout":"grid"},
+                    {"mode":"manual","manual":{"workers":1,"side":128}}):
+            self.assertEqual(post(a,"settings/me",**bad).status_code,403)
+        self.assertEqual(post(a,"settings/system",mode="auto").status_code,403)
+        self.assertEqual(post(manager,"settings/close",current_password="pass",confirm="manager").json["error"],"last_admin")
+        self.assertEqual(post(manager,"settings/me",display_name="教员").json["role"],"admin")
+        self.assertEqual(post(a,"settings/password",current_password="wrong",new_password="change1").status_code,403)
+        old = post(a,"settings/recovery",current_password="pass").json["code"]
+        self.assertEqual(post(a,"settings/password",current_password="pass",new_password="change1").status_code,200)
+        self.assertEqual(b.get("/api/me").status_code,401)
+        self.assertEqual(post(b,"reset-password",name="甲",code=old,new_password="change2").status_code,403)
+        self.assertEqual(post(a,"login",name="甲",password="pass").status_code,401)
+        self.assertEqual(post(a,"login",name="甲",password="change1").status_code,200)
+        code = post(a,"settings/recovery",current_password="change1").json["code"]
+        self.assertEqual(post(b,"reset-password",name="甲",code=code,new_password="change2").status_code,200)
+        self.assertEqual(post(b,"reset-password",name="甲",code=code,new_password="change3").status_code,403)
+        self.assertEqual(a.get("/api/me").status_code,401)
+        self.assertEqual(post(a,"login",name="甲",password="change2").status_code,200)
+        with sqlite3.connect(self.database) as db:
+            db.execute("INSERT INTO upload_budget VALUES('job','甲',17)")
+        self.assertEqual(post(a,"settings/close",current_password="change2",confirm="甲").json["error"],"account_has_jobs")
+        with sqlite3.connect(self.database) as db:
+            db.execute("DELETE FROM upload_budget WHERE job_key='job'")
+        self.assertEqual(post(a,"settings/close",current_password="change2",confirm="甲").status_code,200)
+        self.assertEqual(a.get("/api/me").status_code,401)
+        self.assertEqual(post(a,"login",name="甲",password="change2").status_code,401)
+        self.assertEqual(post(a,"register",name="甲",password="pass2",role="user").status_code,409)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

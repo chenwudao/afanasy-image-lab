@@ -27,7 +27,19 @@ def add(group, name, title, load, guide, *, preset=None, path=None, section=None
                         path=path or "results/" + name + ".json", section=section, preset=preset, raw=raw))
 
 
-add(6, "competition", "四用户错峰竞争", "4 用户 · 每策略 16 张", "比较急件与普通首派。普通等待达到 3 秒单列，Jain 只比较两位同负载普通用户。每策略一轮。", preset="competition", multi=True)
+add(6,"scale","多用户容量与拒绝率","1 至 128 用户 · 4 种策略",
+    "同档比较成功、拒绝与耗时。吞吐只计像素正确的成品，内存为实例累计峰值。",
+    path="results/user-scale.json.gz",multi=True)
+add(6,"admissions","在途上限与自动准入","128 用户 · 4 档执行端",
+    "独立试跑，每档一轮。自动组同时开启自适应路由，不能把差异只归因于上限。",
+    path="results/user-scale.json.gz",multi=True)
+for group,key,title,load,guide in [
+    (5,"stream","持续急件与普通等待","14 用户 · 40 秒到达窗口","每秒 1 张急件，每 4 秒再来 1 张普通图。比较同一端数下的首派与尾延迟。每块有观察延时。"),
+    (2,"matrix","七种调度性能复测","16 用户 · 84 轮","每轮 12 张急件和 4 张普通图。无观察延时，四个逻辑 CPU。每种策略取三轮中位数。"),
+    (1,"soak","连续运行与资源回收","4 用户 · 四档执行端","每批 4 张图，校验并删除后检查队列。对照首尾各 10 批的描述符和 PSS 中位数。")]:
+    add(group,key,title,load,guide,path="results/endurance.json.gz",section=key,multi=True)
+
+add(6, "competition", "四用户错峰竞争", "4 用户 · 每策略 16 张", "普通首派达到 3 秒单列。Jain 只比较同负载普通用户。", preset="competition", multi=True)
 add(7, "joint", "急件插队与进程故障", "2 用户 + 管理员 · 17 张", "按事件顺序跟踪故障块与急件，核对换进程、重派和最终提交。", preset="joint", multi=True)
 add(7, "recovery", "计算进程接替", "单图 · 两种终止方式", "选择一条轨迹。沿图块 1 查看旧 PID 退出、重排和新 PID 提交。", preset="recovery", path=EVIDENCE+"recovery.json")
 for group, name, title, load, guide in [
@@ -90,6 +102,16 @@ for group,key,title,load in [
     add(group,key,title,load,"执行端专项归档。逐条检查原始计数与校验，展开记录查看完整条件。",
         path="results/worker-acceptance-20261212.json",section=key,multi=load in ("2 用户","多用户"))
 
+for key,preset,title,group,scope,guide in [
+    ("core-images","images","图块拼接是否正确",1,"4 组边界 · 像素差","检查普通图、窄边和单像素。所有成品应与串行参考一致。"),
+    ("core-baseline","baseline","增加执行端快多少",2,"120 张 × 4 档 × 3 轮","4 个用户，2 个逻辑 CPU，256×192，128 像素块。每档 3 轮，中位数对照；曲线取吞吐居中的实际轮次。"),
+    ("core-shares","shares","急件和普通作业如何借位",5,"4 个名额 · 双向竞争","对照 50% 和自动。单类应能借满，另一类因满载被拒后应能通过重试拿回空位。"),
+    ("core-recovery","recovery","中断后能否继续",7,"2 种中断 · 局部重派","核对原 PID、接替 PID 和正式提交次数。观察延时不计入性能对照。")]:
+    add(group,key,title,scope,guide,preset=preset,path="results/core120.json",multi=preset in ("shares","baseline"))
+    CATALOG[-1].update(core=True,dataset="Natural120-v1")
+add(4,"core-memory","内存分配与缓存置换","6 阶段 · 45 组缓存","逐步回看进程常驻内存和缓存置换。",path="results/memory-live.json")
+CATALOG[-1].update(core=True,dataset="memory")
+add(2,"previous24","上一轮 24 张性能基线","旧版固定集","沿用旧版参数，供追溯。",path="results/core24.json")
 BY_ID = {entry["id"]:entry for entry in CATALOG}
 
 
@@ -135,6 +157,26 @@ def series(entry):
     """Map an allowlisted experiment to selectable sequences, preserving recorded order."""
     path = ROOT / entry["path"]
     name = entry["id"]
+    if name=="core-memory":
+        data=json.loads(path.read_bytes())
+        return {"内存映射":data["virtual"]["samples"],"置换算法":data["cache"]}
+    if name=="previous24":
+        return json.loads(path.read_bytes())["cases"]["baseline"]["series"]
+    if entry.get("core"):
+        return json.loads(path.read_bytes())["cases"][entry["preset"]]["series"]
+    if name in ("scale","admissions"):
+        from scale_report import playback
+        with gzip.open(path) as f:
+            data=json.load(f)
+        if name=="admissions":
+            return {label:[{k:v for k,v in r.items() if k not in ("rows","limit","admission")}
+                           for r in data if r.get("admission")==group]
+                    for group,label in [("auto","自动准入"),("cap","固定上限 64")]}
+        return playback(data)
+    if path.name=="endurance.json.gz":
+        from endurance_report import tracks
+        with gzip.open(path) as f:
+            return tracks(name,json.load(f)[name])
     if path.suffix == ".md":
         lines = path.read_text(encoding="utf-8").split("\n## ")[entry["section"]+1].splitlines()
         tables = {}

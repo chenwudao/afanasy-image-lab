@@ -21,19 +21,27 @@ from image_job import submit_encoded
 from image_store import read
 from integration import check_full_image, shutdown, start, until
 from preset_archive import write_record
+from core_checks import shares, baseline
+from photo_set import supplement
 
 
 SAMPLES = (
     ("彩色鹦鹉", "kodim23.png"),
     ("灯塔", "kodim19.png"),
-    ("标尺与细线", "sipi-ruler.512.png"),
+    ("自然照片 03", "kodim03.png"),
     ("赛车", "kodim05.png"),
     ("花窗", "kodim07.png"),
+    ("雏菊",supplement()[0]["name"]),
+    ("向日葵",supplement()[58]["name"]),
 )
 DATASET = Path(__file__).resolve().parents[1] / "dataset"
-PRESET_SAMPLES = {"images": (0, 2, 4), "priority": (3, 0, 1), "recovery": (0,), "sessions": (0, 1)}
+PRESET_SAMPLES = {"images": (0, 5, 4), "priority": (3, 0, 1), "recovery": (6,), "sessions": (0, 1)}
 
 PRESETS = {
+    "baseline":("固定照片性能对照","核心","4 人处理 120 张不同实拍照片，固定 256×192、高斯模糊和 128 像素分块。对比 1、2、4、8 端。",
+                "每档三轮，每轮 120 张逐像素正确且无重复提交。需要 systemd 用户会话。"),
+    "shares":("全局名额借用与收回","核心","总上限 4，分别让急件和普通图占满，再由另一类申请。对照 50% 和自动比例。",
+              "空闲可借满，竞争时另一类能获得释放的名额，重试不重复计数。"),
     "competition": ("四用户错峰竞争", "调度与公平性",
                     "两人各交 4 张普通图，另两人分四波交急件。对照严格优先、等待老化和加权轮转。",
                     "每种策略都应完成 16 张图，像素一致且没有重复提交。普通首派等待达到 3 秒单列，不据此判定失败。"),
@@ -41,16 +49,16 @@ PRESETS = {
               "四端处理甲的 16 张普通图，乙加入急件，管理员终止一个正在计算的进程。",
               "17 张成品逐像素一致，已保存块不变，故障块仅重派一次，末尾队列清空。"),
     "images": ("图片分块与像素校验", "课程要求",
-               "先看 384×256 鹦鹉图的 6×4 分块，再用标尺和花窗检查半宽、窄边及单像素。",
+               "先看 384×256 鹦鹉图的 6×4 分块，再用雏菊和花窗检查半宽、窄边及单像素。",
                "对比整图计算结果，像素差应为 0，同时核对边缘块尺寸。"),
     "priority": ("四进程与优先级", "课程要求",
                  "赛车图切成 5×3。等四个 PID 同时计算，再提交鹦鹉和灯塔两个高优先级单块作业。",
                  "已运行的普通块继续执行。下两个空位按入队顺序派给高优先级作业。"),
     "recovery": ("终止一个进程并重派", "课程要求",
-                 "鹦鹉图切成 3×3。分别通过管理员接口和 Linux 信号，各终止一个计算 PID。",
+                 "向日葵照片切成 3×3。分别通过管理员接口和 Linux 信号，各终止一个计算 PID。",
                  "其他块继续运行。受影响的块重新入队，换 PID 后只提交一次，整张图最终完成。"),
     "storage": ("镜像满盘与重启导出", "课程要求",
-                "用 64×64 棋盘格测试独立镜像满盘、释放空间后的重试，以及正常重启导出。",
+                "用 64×64 自然照片测试独立镜像满盘、释放空间后的重试，以及正常重启导出。",
                 "满盘时不增加完成数。腾出空间后提交成功，重启导出的 PNG 与重启前一致。"),
     "sessions": ("双客户端并发与权限", "课程要求",
                  "两个普通账号同时提交鹦鹉与灯塔，测试错误文件拒绝和跨账号访问。",
@@ -67,12 +75,8 @@ def require(condition, description):
 
 
 def sample(index, width, height, suffix=".png"):
-    source = cv2.imread(str(DATASET / SAMPLES[index][1]), cv2.IMREAD_COLOR)
-    require(source is not None, "无法读取仓库样图")
-    h, w = source.shape[:2]
-    crop_w, crop_h = min(w, max(1, h*width//height)), min(h, max(1, w*height//width))
-    x, y = (w-crop_w)//2, (h-crop_h)//2
-    raster = cv2.resize(source[y:y+crop_h, x:x+crop_w], (width, height), interpolation=cv2.INTER_AREA)
+    from photo_set import photo
+    raster=photo(index,width,height)
     ok, data = cv2.imencode(suffix, raster)
     require(ok, "样图编码失败")
     return data.tobytes()
@@ -110,7 +114,7 @@ def images(runtime, output):
     evidence = []
     for index, width, height, suffix, op, label in (
         (0, 384, 256, ".png", "gray", "鹦鹉（等大分块）"),
-        (2, 160, 160, ".png", "invert", "标尺（可见边缘）"),
+        (24, 160, 160, ".png", "invert", "雏菊（可见边缘）"),
         (4, 65, 63, ".jpg", "invert", "花窗（1 像素窄边）"),
         (2, 1, 1, ".png", "invert", "单像素"),
     ):
@@ -191,7 +195,7 @@ def recovery(runtime, output):
 
     start(runtime)
     manager, = session_clients(create_app(), ("manager1", "admin"))
-    encoded = sample(0, 192, 192)
+    encoded = sample(82, 192, 192)
     evidence = []
     for method, expected_signal in (("管理员接口", signal.SIGTERM), ("Linux 信号", signal.SIGKILL)):
         job, directory = submit_encoded(encoded, "invert", delay_ms=3000, filename=f"{method}故障重派")
@@ -226,8 +230,7 @@ def recovery(runtime, output):
 
 def storage(runtime, output):
     start(runtime, image_blocks=128)
-    y, x = np.indices((64, 64))
-    checker = (((x//8 + y//8) % 2)*255).astype(np.uint8)
+    checker = cv2.imdecode(np.frombuffer(sample(0,64,64), np.uint8), cv2.IMREAD_GRAYSCALE)
     pixels = np.repeat(checker[:, :, None], 3, axis=2).tobytes()
     evidence = []
 
@@ -237,16 +240,16 @@ def storage(runtime, output):
         print("镜像满时已提交 0 块，成品未发布。")
 
     print("正在独立小镜像中保留一个空闲块，等待计算进程返回。")
-    job, directory = check_full_image(done, full, pixels=pixels, filename="棋盘格（满盘与重启）")
+    job, directory = check_full_image(done, full, pixels=pixels, filename="自然照片（满盘与重启）")
     result = read(directory, "result.png")
     actual = cv2.imdecode(np.frombuffer(result, np.uint8), cv2.IMREAD_GRAYSCALE)
-    require(np.array_equal(actual, 255-checker), "棋盘格成品像素不符")
+    require(np.array_equal(actual, 255-checker), "自然照片成品像素不符")
     print("释放空间后提交 1 块并生成 PNG，正在正常关闭并重启。")
     shutdown()
     start(runtime, image_blocks=128)
     until("重启后找回作业", lambda: done(job))
     require(read(directory, "result.png") == result, "重启导出的 PNG 内容不同")
-    evidence.extend([dict(cells=["释放空间后重试", "1 / 1", "棋盘格反色完成"], job=directory.name),
+    evidence.extend([dict(cells=["释放空间后重试", "1 / 1", "自然照片反色完成"], job=directory.name),
                      dict(cells=["正常重启后导出", "1 / 1", "两次 PNG 逐字节一致"], job=directory.name)])
     publish(output, ["阶段", "已提交图块", "观察结果"], evidence)
     (output / "result.png").write_bytes(result)
@@ -373,7 +376,7 @@ def competition(runtime, output):
         publish(output, ["策略", "急件首派中位 ms", "普通最长 ms", "等待 ≥ 3 秒", "普通 Jain", "周转 P95 ms"], rows)
 
 
-CHECKS = dict(images=images, priority=priority, recovery=recovery, storage=storage, sessions=sessions,
+CHECKS = dict(baseline=baseline, shares=shares, images=images, priority=priority, recovery=recovery, storage=storage, sessions=sessions,
               load=load, joint=joint, competition=competition)
 
 
@@ -391,7 +394,7 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     socket.setdefaulttimeout(5)
     os.environ.pop("IMAGE_LAB_AUTH_DB", None)
-    if args.preset in ("competition", "joint"):
+    if args.preset in ("competition", "joint", "baseline", "shares"):
         for name in list(os.environ):
             if name.startswith(("TILEFLOW_", "IMAGE_LAB_")):
                 del os.environ[name]
@@ -401,6 +404,22 @@ def main():
     os.environ["IMAGE_LAB_PRESET_ROOT"] = str(output)
     runtime = Path(tempfile.mkdtemp(prefix="cluster-", dir=output))
     started = time.monotonic()
+    import threading
+    import integration
+    from memory_manager import memory_sample
+    stop_sampling=threading.Event()
+    points=[]
+    def monitor():
+        while not stop_sampling.is_set():
+            pids=[p.pid for p in list(integration.processes) if p.poll() is None]
+            if pids:
+                mem=memory_sample(pids)
+                if "pss" in mem:
+                    points.append(dict(ms=round((time.monotonic()-started)*1000),
+                                       mib=round(mem["pss"]/1048576,2)))
+            stop_sampling.wait(.4)
+    sampler=threading.Thread(target=monitor,daemon=True)
+    sampler.start()
     status = "failed"
     try:
         CHECKS[args.preset](runtime, output)
@@ -409,6 +428,10 @@ def main():
         print(f"验证失败：{error}", flush=True)
         raise
     finally:
+        stop_sampling.set()
+        sampler.join()
+        if points:
+            write_record(output/"pss.json",points)
         shutdown()
         write_record(output / "status.json", dict(status=status, elapsed_s=round(time.monotonic()-started, 3)))
 

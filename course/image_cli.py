@@ -30,11 +30,24 @@ def arguments():
                         help="为不同账号选择独立的本机会话")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("login").add_argument("name")
-    for name in ("logout", "me", "history", "workers", "memory","storage"):
+    commands.add_parser("password",help="修改密码并退出所有会话")
+    commands.add_parser("recovery-code",help="生成一次性恢复码")
+    commands.add_parser("reset-password",help="使用一次性恢复码重置密码").add_argument("name")
+    commands.add_parser("close-account",help="注销当前账号")
+    for name in ("logout", "me", "history", "workers", "memory","storage","urgent"):
         commands.add_parser(name)
+    request_quota=commands.add_parser("request-urgent",help="申请提高本账号的在途急件总上限")
+    request_quota.add_argument("requested", type=int)
+    request_quota.add_argument("--reason",default="")
+    manage=commands.add_parser("manage-urgent",help="管理员查看额度、设置上限或审批")
+    manage.add_argument("action",choices=("list","default","set","inherit","approve","reject","share"),nargs="?",default="list")
+    manage.add_argument("--percent",help="1 到 99 或 auto")
+    manage.add_argument("--owner")
+    manage.add_argument("--limit",type=int)
+    manage.add_argument("--id",type=int)
     settings=commands.add_parser("settings")
     settings.add_argument("--system",action="store_true",help="管理员服务设置")
-    settings.add_argument("--apply",type=Path,help="提交 JSON 配置，全局设置会在空闲时重启本实例")
+    settings.add_argument("--apply",type=Path,help="个人仅可修改 display_name。管理员用 --system 应用服务器配置")
     commands.add_parser("queue").add_argument("--offset", type=int, default=0)
     commands.add_parser("scheduler").add_argument("policy", choices=POLICIES, nargs="?")
     commands.add_parser("slots").add_argument("count",type=lambda s: s if s=="auto" else int(s))
@@ -134,6 +147,9 @@ def run(args):
                     except ValueError:
                         problem = None
                     reasons = {"memory_budget":"超出内存预算，请稍后重试或缩小图片",
+                               "urgent_limit":"在途急件已满，可用 request-urgent 申请提额或等急件结束",
+                               "owner_queue_full":"本账号在途作业已达上限",
+                               "class_reserved":"空位暂为另一类作业保留，请稍后重试",
                                "queue_full":"队列已满，请稍后重试", "upload_quota":"原图存储额度不足"}
                     if problem in reasons:
                         raise ValueError(f"HTTP {response.status_code} {reasons[problem]}")
@@ -145,6 +161,21 @@ def run(args):
             response = api("login", "POST", json={"name": args.name, "password": getpass.getpass("密码: ")})
             save(token_file, response.cookies[COOKIE].encode("ascii"))
             show(response.json())
+        elif command in ("password","reset-password","close-account","recovery-code"):
+            path={"password":"settings/password","reset-password":"reset-password",
+                  "close-account":"settings/close","recovery-code":"settings/recovery"}[command]
+            data=({"name":args.name,"code":getpass.getpass("恢复码 ")} if command=="reset-password"
+                  else {"current_password":getpass.getpass("当前密码 ")})
+            if command in ("password","reset-password"):
+                data["new_password"]=getpass.getpass("新密码 ")
+                if data["new_password"]!=getpass.getpass("确认新密码 "):
+                    raise ValueError("两次密码不一致")
+            if command=="close-account":
+                data["confirm"]=input("注销后账号不可恢复，输入登录用户名确认 ")
+            result=api(path,"POST",json=data)
+            if command!="recovery-code":
+                token_file.unlink(missing_ok=True)
+            show(result.json())
         elif command == "logout":
             api("logout", "POST")
             token_file.unlink(missing_ok=True)
@@ -190,6 +221,16 @@ def run(args):
         elif command == "scheduler":
             response = api("scheduler","POST",json={"policy":args.policy}) if args.policy else api("scheduler")
             show(response.json())
+        elif command == "request-urgent":
+            show(api("urgent/apply","POST",json=dict(requested=args.requested,reason=args.reason)).json())
+        elif command == "manage-urgent":
+            path="urgent/manage"
+            body=dict(action=args.action,id=args.id,owner=args.owner,limit=args.limit)
+            if args.action=="share":
+                if not args.percent:
+                    raise ValueError("请用 --percent 指定百分比或 auto")
+                body["percent"]=None if args.percent=="auto" else int(args.percent)
+            show((api(path) if args.action=="list" else api(path,"POST",json=body)).json())
         elif command == "settings":
             route = "settings/system" if args.system else "settings/me"
             show((api(route,"POST",json=json.loads(args.apply.read_text())) if args.apply else api(route)).json())

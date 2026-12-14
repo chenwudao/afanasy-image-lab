@@ -11,6 +11,7 @@ import secrets
 import tempfile
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 import integration
@@ -33,7 +34,7 @@ def session(app, name, password):
 
 
 def submit_image(client, width, height, priority, op):
-    bgr = np.random.default_rng(width).integers(0, 256, (height, width, 3), np.uint8)
+    bgr = photo(width, width, height)
     payload = cv2.imencode(".png", bgr)[1].tobytes()
     response = client.post(
         "/api/jobs",

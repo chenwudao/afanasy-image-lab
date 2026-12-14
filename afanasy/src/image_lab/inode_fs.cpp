@@ -534,6 +534,16 @@ std::string Disk::inventory() const {
     return rows.str();
 }
 
+std::string Disk::allocation(const std::string &path) const {
+    const auto id=p->lookup(path);
+    const auto &node=p->nodes[id];
+    require(node.kind==2, "expected file");
+    std::ostringstream out;
+    out<<p->generation<<" "<<id<<" "<<node.length;
+    for(auto block:p->chain(node)) out<<" "<<block;
+    return out.str();
+}
+
 unsigned Disk::verify() { p->verify(); return p->s.version; }
 
 void Disk::backup(const std::string &destination) {

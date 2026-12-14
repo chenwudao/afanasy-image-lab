@@ -40,6 +40,7 @@ public:
     void rename(const std::string &from, const std::string &to);
     unsigned verify();
     std::string inventory() const;
+    std::string allocation(const std::string &path) const;
     void save();
     void discardChanges();
     static void backup(const std::string &destination);

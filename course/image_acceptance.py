@@ -1,5 +1,6 @@
 """Compare exported PNG pixels to a whole-image serial reference."""
 import cv2
+from photo_set import photo
 import numpy as np
 
 from image_store import names, read
@@ -32,8 +33,7 @@ def serial_reference(decoded, operation):
 
 def check_images(runtime, until, done, operations=("gray", "invert")):
     width, height = 130, 150
-    y, x = np.indices((height, width))
-    pattern = np.stack(((13*x+7*y)%256, (x*x+19*y)%256, (x+3*y*y)%256), axis=-1).astype(np.uint8)
+    pattern = photo(0,width,height)
     jobs = []
     for suffix in ("png", "jpg"):
         source = runtime / f"source.{suffix}"

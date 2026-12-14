@@ -13,7 +13,7 @@ from pareto_report import dominates
 GOALS = ("eco", "balanced", "performance")
 WORKERS = (1, 2, 4, 8)
 CONTROLS = ("full", "no-side", "no-slots", "no-reuse", "heuristic")
-KINDS = ("photo", "document", "screen")
+KINDS = ("photo", "scene", "detail")
 
 
 def stats(rows):

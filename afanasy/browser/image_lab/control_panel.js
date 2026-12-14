@@ -42,140 +42,188 @@
         el("settingsResult").classList.toggle("warning",error);
     };
     const issues={settings_busy:"正在处理作业或验收任务。请等队列清空，并先处理暂停的作业。",
-        settings_pending:"正在应用配置，请稍后再试。",conflicting_mode:"请在手动模式下至少启用一项参数。",
+        settings_pending:"正在应用配置，请稍后再试。",conflicting_mode:"请检查自选参数与优化目标。",
         invalid_grid:"网格尺寸超出限制。",layout_locked:"管理员已固定分块方式。",worker_budget:"执行端数量超过可用内存预算。",
         memory_budget:"解码或共享池预算超过服务预算。",pool_budget:"每用户原图池不能超过总量。",
         maintenance_required:"当前实例处于保护模式或未托管，不能从网页调整。",
         cuda_unavailable:"当前未安装完整的 CUDA 组件。",gpu_pool_requires_cuda:"显存池需要同时选择 CUDA 和常驻进程。",
         cuda_address_space:"CUDA 驱动需要较大的虚拟地址空间，请取消手动限制。"};
-    let model, fields=[], applying=false;
-    function number(name,label,min,max,value,unit){
+    let model, fields=[], applying=false, revision=0;
+    const presets={
+        cpu:[1,2,4,6,8,12,16,24,32,48,64], workers:[1,2,4,8,12,16,24,32,48,64],
+        aging:[500,1000,2000,3000,5000,10000,30000,60000],
+        memory:[256,384,512,768,1024,1536,2048,4096,8192,16384,32768],
+        disk:[4,16,32,64,96,128,256,512,1024]
+    };
+    function numeric(label,key,min,max,value,unit){
         const box=create("label"), input=create("input");
         box.className="number-field";
-        Object.assign(input,{type:"number",id:"opt-"+name,min,max,step:1,value,required:true});
+        Object.assign(input,{type:"number",id:"opt-"+key,min,max,step:1,value,required:true});
         input.setAttribute("aria-label",label);
         box.append(input,create("span",unit));
         return box;
     }
     function sync(){
-        const manual=form.elements.mode.value==="manual";
-        el("settingsGoal").disabled=manual||!isAdmin()||applying;
-        el("resourceExplanation").textContent=isAdmin()
-            ?(manual?"手动配置时不使用优化目标。勾选要手动管理的项目，其余参数自动分配。":"自动选择分块、每份作业的并发数和计算进程。磁盘保留原容量。")
-            :"只影响你之后提交的作业。其他用户和服务器的资源配置保持不变。";
-        for(const f of fields){
-            const on=manual&&f.toggle.checked&&!f.locked;
-            f.toggle.disabled=!manual||f.locked||applying;
-            f.row.classList.toggle("chosen",on);
-            f.control.disabled=!on||applying;
-            if(f.name==="layout"){
-                for(const k of ["side","cols","rows"]){
-                    const visible=k==="side"?f.control.value==="side":f.control.value==="grid";
-                    el("opt-"+k).parentElement.hidden=!visible;
-                    el("opt-"+k).disabled=!on||!visible||applying;
-                }
+        const overrides=fields.some(f=>f.control.value!=="");
+        el("settingsGoal").disabled=overrides||applying;
+        el("settingsGoal").title=overrides?"所有项目选自动后可调整目标":"";
+        el("automaticAll").disabled=applying||!overrides;
+        for(const {row,control} of fields){
+            const value=control.value;
+            row.classList.toggle("chosen",value!=="");
+            control.disabled=applying;
+            for(const input of row.querySelectorAll("input")){
+                const k=input.id.slice(4);
+                const show=k==="side"?value==="side":["cols","rows"].includes(k)?value==="grid":value==="custom";
+                input.parentElement.hidden=!show;
+                input.disabled=!show||applying;
             }
         }
-        el("saveSettings").disabled=applying||(manual&&!fields.some(f=>f.toggle.checked&&!f.locked))||(isAdmin()&&!model.managed);
+        el("saveSettings").disabled=applying||!model.managed;
         el("revertSettings").disabled=applying;
-        for(const radio of form.querySelectorAll('input[name="mode"]')) radio.disabled=applying;
     }
     function renderSettings(){
         fields=[];
-        const global=isAdmin(), state=model.settings||{mode:model.mode,manual:{}}, actual=model.effective||{};
-        form.elements.mode.value=state.mode;
-        el("settingsScope").textContent=global?"管理员配置，对整个服务生效":"个人偏好";
-        el("settingsGoalRow").hidden=!global;
-        el("settingsGoal").value=model.goal||state.goal||"balanced";
-        el("autoCopy").textContent=global?"按设备资源、作业大小和负载分配":"使用管理员设置和系统推荐值";
-        el("changeScope").textContent=global?"保存后本实例会短暂重启。请等所有作业结束后再应用。调整磁盘需要额外的宿主存储空间。":"并发上限不能超过服务器允许值。网格最多 128 块，管理员固定分块时优先使用全局设置。";
-        el("saveSettings").textContent=global?"保存并重启服务":"保存个人设置";
-        facts(el("effectiveSettings"),global?[
-            ["配置方式",model.mode==="auto"?"自动":"手动"],["CPU 核心组",actual.cpu],["执行端上限",actual.workers],
-            ["内存软预算",actual.memory?actual.memory+" MiB":"未限制"],["服务组硬上限",actual.hard_memory?actual.hard_memory+" MiB":"由宿主设置"],["进程地址空间",actual.virtual?actual.virtual+" MiB":"跟随 Linux"],
+        const chosen=model.settings?.manual||{}, actual=model.effective||{};
+        el("settingsGoal").value=model.goal||model.settings?.goal||"balanced";
+        el("changeScope").textContent="保存后重启服务。请先完成所有作业。";
+        el("saveSettings").textContent="保存并重启";
+        facts(el("effectiveSettings"),[
+            ["CPU 核心组",actual.cpu],["执行端上限",actual.workers],
+            ["内存软预算",actual.memory?actual.memory+" MiB":"未限制"],
+            ["进程地址空间",actual.virtual?actual.virtual+" MiB":"跟随 Linux"],
             ["虚拟磁盘",actual.disk+" MiB"],["共享原图",actual.pool+" MiB"],["块缓存",actual.cache?.toUpperCase()],
             ["计算设备",actual.backend?.toUpperCase()],["调度策略",policies[actual.scheduler]]
-        ]:[["服务器上限",model.workers],["个人上限",state.manual.workers||"自动"],["分块方式",model.fixed_layout?"管理员指定":state.manual.layout==="grid"?state.manual.cols+" × "+state.manual.rows:state.manual.layout==="side"?state.manual.side+" px":"自动"]]);
+        ]);
         const target=el("settingGroups");
         target.replaceChildren();
         for(const [title,items] of sections){
-            const choices=items.filter(([k])=>global||["layout","workers"].includes(k));
-            if(!choices.length)continue;
             const section=create("section");
             section.className="setting-card";
             section.append(create("h2",title));
-            for(const [k,label,help,range,max,unit] of choices){
-                const row=create("div"),toggle=create("input"),caption=create("label"),content=create("div"),right=create("div");
+            for(const [k,label,help,range,max,unit] of items){
+                const row=create("div"),caption=create("label",label),right=create("div"),control=create("select");
                 row.className="preference";
-                toggle.type="checkbox";
-                toggle.id="enable-"+k;
-                toggle.setAttribute("aria-label","手动设置"+label);
-                toggle.checked=k in state.manual;
-                const locked=k==="layout"&&model.fixed_layout;
-                caption.append(toggle,create("strong",label));
-                content.append(caption,create("small",locked?"由管理员固定":k==="memory"&&model.limits?.ceiling?"同步限制服务组内存，最高 "+model.limits.ceiling+" MiB。":help));
                 right.className="field-input";
-                const v=state.manual[k]??actual[k];
-                let control;
-                if(typeof range==="object"){
-                    control=create("select");
-                    control.id="opt-"+k; control.setAttribute("aria-label",label);
+                control.id="opt-"+k;
+                control.title=caption.title=help;
+                caption.htmlFor=control.id;
+                control.add(new Option("自动",""));
+                right.append(control);
+                const isNumber=typeof range==="number";
+                if(!isNumber){
                     for(const [value,txt] of Object.entries(range)){
                         const option=new Option(txt,value);
                         option.disabled=value==="cuda"&&!model.limits?.cuda;
                         control.add(option);
                     }
-                    if(v in range)control.value=v;
-                    right.append(control);
                     if(k==="layout"){
-                        right.append(number("cols","网格列数",1,global?4096:128,state.manual.cols||2,"列"),
-                                     number("rows","网格行数",1,global?4096:128,state.manual.rows||2,"行"),
-                                     number("side","块边长",1,4096,state.manual.side||actual.side||512,"px"));
+                        right.append(numeric("网格列数","cols",1,4096,chosen.cols||2,"列"),
+                                     numeric("网格行数","rows",1,4096,chosen.rows||2,"行"),
+                                     numeric("块边长","side",1,4096,chosen.side||actual.side||512,"px"));
                     }
                 }else{
-                    const ceiling=k==="cpu"?model.limits?.cpu:k==="workers"&&!global?model.workers:k==="memory"&&model.limits?.ceiling?model.limits.ceiling:max;
-                    const val=k==="virtual"&&!v?512:v??(k==="workers"?model.workers:range);
-                    const field=number(k,label,range,ceiling||max,val,unit);
-                    control=field.querySelector("input");right.append(field);
+                    const ceiling=(k==="cpu"?model.limits?.cpu:k==="memory"?model.limits?.ceiling:max)||max;
+                    const value=chosen[k]??actual[k]??range;
+                    const values=new Set([range,chosen[k],actual[k],...(presets[k]||[1,2,4,8,16,32,64,128,256,512,768,1024,2048,4096,8192])]);
+                    for(const v of [...values].filter(v=>Number.isInteger(v)&&v>=range&&v<=ceiling).sort((a,b)=>a-b)){
+                        const text=v===0?(["ownerActive","uploadQuota"].includes(k)?"不限":"停用"):v+" "+unit;
+                        control.add(new Option(text,String(v)));
+                    }
+                    control.add(new Option("其他数值…","custom"));
+                    right.append(numeric(label+"数值",k+"Value",range,ceiling,Math.min(ceiling,Math.max(range,value)),unit));
                 }
-                row.append(content,right);
-                section.append(row);
-                fields.push({name:k,row,toggle,control,locked});
+                control.value=String(chosen[k]??"");
+                if(control.selectedIndex<0)control.value="";
+                row.append(caption,right);section.append(row);
+                fields.push({name:k,row,control,isNumber});
             }
             target.append(section);
         }
         sync();
     }
     async function settings(){
-        const role=isAdmin()?"system":"me";
-        const result=await api("settings/"+role);
-        if(document.body.dataset.view!=="settings")return;
-        model=result;
-        renderSettings();
-        status(model.pending?"等待服务应用设置":model.last?.ok===false?"上一次磁盘迁移未通过校验，已保留原配置。":"",model.last?.ok===false);
+        const generation=++revision;
+        el("quotaOptions").setAttribute("aria-pressed","false");
+        el("quotaPanel").hidden=true;
+        el("settingsTabs").hidden=!isAdmin();
+        el("myAccount").setAttribute("aria-pressed","true");
+        el("serverOptions").setAttribute("aria-pressed","false");
+        el("accountPane").hidden=false;
+        el("systemPane").hidden=true;
+        el("profileStatus").textContent="";
+        el("inviteCode").textContent="";
+        const profile=await api("settings/me");
+        if(generation!==revision)return;
+        showAccount(profile);
     }
+    function showAccount(profile){
+        el("profileForm").elements.display_name.value=profile.display_name;
+        el("accountName").textContent=profile.name;
+        el("accountRole").textContent=profile.role==="admin"?"管理员":"普通用户";
+        el("avatar").textContent=Array.from(profile.display_name)[0].toUpperCase();
+        el("identity").firstChild.textContent=profile.display_name;
+        el("identity").firstChild.title=profile.name;
+    }
+    el("myAccount").onclick=()=>settings().catch(message);
+    el("quotaOptions").onclick=()=>{
+        if(!isAdmin())return;
+        revision++;
+        el("myAccount").setAttribute("aria-pressed","false");
+        el("serverOptions").setAttribute("aria-pressed","false");
+        el("quotaOptions").setAttribute("aria-pressed","true");
+        el("accountPane").hidden=el("systemPane").hidden=true;
+        el("quotaPanel").hidden=false;
+        window.loadQuotas();
+    };
+    el("serverOptions").onclick=async()=>{
+        if(!isAdmin()||applying)return;
+        const generation=++revision;
+        try{
+            const result=await api("settings/system");
+            if(generation!==revision||document.body.dataset.view!=="settings")return;
+            model=result;
+            el("accountPane").hidden=true;
+            el("systemPane").hidden=false;
+            el("myAccount").setAttribute("aria-pressed","false");
+            el("serverOptions").setAttribute("aria-pressed","true");
+            el("quotaOptions").setAttribute("aria-pressed","false");
+            el("quotaPanel").hidden=true;
+            renderSettings();
+            status(model.pending?"等待重启":model.last?.ok===false?"磁盘迁移失败，已保留原配置。":"",model.last?.ok===false);
+        }catch(error){message(error);}
+    };
+    el("profileForm").onsubmit=async e=>{
+        e.preventDefault();
+        try{
+            const saved=await post("settings/me", {display_name:e.target.elements.display_name.value});
+            showAccount(saved);
+            el("profileStatus").textContent="显示名称已保存";
+        }catch(error){el("profileStatus").textContent=error.message;}
+    };
     form.onchange=()=>{if(model){sync();status("有未保存的修改");}};
     el("revertSettings").onclick=()=>{renderSettings();status("");};
+    el("automaticAll").onclick=()=>{
+        for(const f of fields) f.control.value="";
+        sync();status("已恢复自动，保存后生效");
+    };
     form.onsubmit=async e=>{
         e.preventDefault();
-        if(!model||applying)return;
-        const body={mode:form.elements.mode.value,manual:{}};
-        if(body.mode==="auto"){
-            if(isAdmin())body.goal=el("settingsGoal").value;
-        }else for(const f of fields){
-            if(f.control.disabled)continue;
-            body.manual[f.name]=f.control.type==="number"?f.control.valueAsNumber:f.control.value;
-            if(f.name==="layout")for(const k of ["side","cols","rows"]){
-                if(!el("opt-"+k).disabled)body.manual[k]=el("opt-"+k).valueAsNumber;
+        if(!isAdmin()||!model||applying)return;
+        const manual={};
+        for(const f of fields){
+            const value=f.control.value;
+            if(!value)continue;
+            manual[f.name]=value==="custom"?el("opt-"+f.name+"Value").valueAsNumber:f.isNumber?Number(value):value;
+            if(f.name==="layout") for(const k of ["side","cols","rows"]){
+                if(!el("opt-"+k).disabled)manual[k]=el("opt-"+k).valueAsNumber;
             }
         }
+        const body=Object.keys(manual).length?{mode:"manual",manual}:{mode:"auto",goal:el("settingsGoal").value};
         applying=true;sync();
         try{
-            const path="settings/"+(isAdmin()?"system":"me");
+            const path="settings/system";
             await post(path,body);
-            if(!isAdmin()){
-                await settings();status("已保存，下次提交时生效。");return;
-            }
             status("正在重新启动服务，当前页面会自动重新连接。");
             for(let i=0;i<60;i++){
                 await new Promise(resolve=>setTimeout(resolve,1000));
@@ -213,9 +261,18 @@
     }
     function drawStorage(){
         const {owners,jobs,disk,block_size:bs}=volume;
+        window.drawFolders(volume);
         const total=jobs.reduce((s,j)=>s+j.blocks*bs,0);
         el("volumeLabel").textContent=disk?"disk.img":"我的文件";
         el("diskStat").textContent=disk?"剩余 "+size(disk.free*bs)+"，总容量 "+size(disk.blocks*bs):"已分配 "+size(total);
+        if(disk?.recommendation>disk?.blocks/256){
+            const suggest=create("button","建议扩至 "+disk.recommendation+" MiB");
+            suggest.onclick=async()=>{
+                try{await post("capacity",{action:"recommend"});await window.refreshCapacity();window.scrollTo(0,0);}
+                catch(e){message("请检查已有的扩容申请。");}
+            };
+            el("diskStat").append(" ",suggest);
+        }
         const items=owners.slice(0,5).map((o,i)=>({name:o.owner,bytes:o.blocks*bs,color:palette[i]}));
         if(owners.length>5)items.push({name:"其他用户",bytes:owners.slice(5).reduce((a,o)=>a+o.blocks*bs,0),color:palette[5]});
         if(disk)items.push({name:"系统及其他",bytes:(disk.system+disk.other)*bs,color:palette[6]},

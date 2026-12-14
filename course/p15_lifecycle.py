@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 import cv2
+from photo_set import photo
 import numpy as np
 from control import read_events
 from filter_benchmark import benchmark_cluster
@@ -36,7 +37,8 @@ def check():
         _,
     ):
         with login(url, "first") as a, login(url, "second") as b:
-            image = np.random.default_rng(3).integers(0, 256, (193, 257, 3), dtype=np.uint8)
+            image = photo(3,257,193)
+
             encoded = cv2.imencode(".png", image)[1].tobytes()
 
             def submit(client, priority):

@@ -90,6 +90,7 @@ def serve():
 
 def fixtures(args):
     import cv2
+    from photo_set import photo
     import numpy as np
     from image_acceptance import serial_reference
     from werkzeug.datastructures import FileStorage
@@ -116,8 +117,7 @@ def fixtures(args):
         variant = (uid + batch + (priority == "high" and not args.rates)) % 2
         codec, op, mime = ((".jpg", "invert", "image/jpeg") if variant
                            else (".png", "gray", "image/png"))
-        rng = np.random.default_rng(args.seed + index)
-        source = rng.integers(0, 256, (h, w, 3), dtype=np.uint8)
+        source = photo(args.seed+index,w,h)
         ok, encoded = cv2.imencode(codec, source)
         check(ok, "could not encode fixture")
         data = encoded.tobytes()

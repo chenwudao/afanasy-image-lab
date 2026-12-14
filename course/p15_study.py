@@ -18,7 +18,7 @@ from p1_study import ROOT, peak
 
 def inputs():
     for op in ("median", "gaussian", "invert"):
-        source = "docs/afanasy/images/afwatch_jobs.png" if op == "median" else "dataset/kodim23.png"
+        source = "dataset/kodim03.png" if op == "median" else "dataset/kodim23.png"
         img = cv2.imread(str(ROOT / source))
         h = 1580 if op == "median" else 1195
         img = cv2.resize(img, (1792, h), interpolation=cv2.INTER_CUBIC)

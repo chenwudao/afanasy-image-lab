@@ -15,6 +15,10 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) throw std::runtime_error("expected init, prepare, read, list, mkdir, put, rm, backup or restore");
         std::string op=argv[1];
+        if (op=="allocation" && argc==3) {
+            std::cout<<Disk().allocation(argv[2])<<"\n";
+            return 0;
+        }
         if (op=="inventory" && argc==2) {
             std::cout<<Disk().inventory();
             return std::cout ? 0 : 1;

@@ -74,6 +74,7 @@ function renderWorkerCards(target, rows, options) {
         if (row.key) {
             card.dataset.jobKey = row.key;
             card.dataset.tile = row.tile;
+            if(row.key===options.key&&row.tile===options.selected)card.setAttribute("aria-current","true");
         }
         if (row.pid) card.dataset.pid = row.pid;
         const header = create("div");

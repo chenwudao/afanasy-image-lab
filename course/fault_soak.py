@@ -34,9 +34,8 @@ def check(condition, message):
 def fixture(index):
     width, height = ((193, 129) if index == 0 else (32, 32) if index in (1, 2)
                      else [(130, 129), (193, 97), (127, 130), (129, 129)][index % 4])
-    y, x = np.indices((height, width))
-    bgr = np.stack(((x * 7 + y + index) % 256, (y * 9 + index * 3) % 256,
-                    (x * y + 19 * index) % 256), axis=2).astype(np.uint8)
+    from photo_set import photo
+    bgr = photo(index,width,height)
     extension = ".jpg" if index % 3 == 0 else ".png"
     ok, data = cv2.imencode(extension, bgr)
     check(ok, "fixture encoding failed")

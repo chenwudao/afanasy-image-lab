@@ -12,6 +12,7 @@ import subprocess
 import time
 
 import cv2
+from photo_set import photo
 import numpy as np
 import requests
 
@@ -27,7 +28,7 @@ def fixtures(case):
     shapes = [(513, 513), (513, 513), (129, 97)] if case == "mixed" else [(1025, 769)]
     items = []
     for i, (w, h) in enumerate(shapes):
-        image = np.random.default_rng(i).integers(0, 256, (h, w, 3), np.uint8)
+        image = photo(i, w, h)
         op = "invert" if case == "invert" else "gaussian"
         encoded = cv2.imencode(".png", image)[1].tobytes()
         items.append((encoded, serial_reference(image, op), op))

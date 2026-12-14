@@ -1,3 +1,4 @@
+from photo_set import photo
 """Measure image-job workloads using isolated, native Afanasy clusters on Linux."""
 import argparse
 from collections import Counter, defaultdict
@@ -274,8 +275,7 @@ def make_inputs(out, cases):
 
     inputs = {}
     for w, h in sorted({(job.width, job.height) for jobs in cases.values() for job in jobs}):
-        y, x = np.ogrid[:h, :w]
-        bgr = np.stack(((13*x+7*y)%256, (x*x+19*y)%256, (x+3*y*y)%256), axis=-1).astype(np.uint8)
+        bgr = photo((w+h)%24, w, h)
         path = out / f"input-{w}x{h}.png"
         if not cv2.imwrite(str(path), bgr):
             raise RuntimeError(f"cannot write benchmark input {path}")

@@ -3,6 +3,7 @@
 import json
 import secrets
 import cv2
+from photo_set import photo
 import numpy as np
 import requests
 from filter_benchmark import benchmark_cluster
@@ -35,7 +36,7 @@ def exercise():
             assert admin.get(url + "memory", timeout=5).json()["goal"] == goal
         for ext in ("png", "jpg"):
             for op in OPERATIONS:
-                image = np.random.default_rng(123).integers(0, 256, (257, 385, 3), np.uint8)
+                image = photo(123, 385, 257)
                 payload = cv2.imencode("." + ext, image)[1].tobytes()
                 reply = owner.post(
                     url + "jobs",

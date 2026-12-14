@@ -29,6 +29,11 @@ async function run(){
             return (await response.json()).key;
         }
         await login(a,"alice");await login(b,"bob");
+        await a.locator("#settingsNav").click();
+        await a.locator("#accountName").filter({hasText:"alice"}).waitFor();
+        assert(await a.locator("#serverOptions").isHidden());
+        assert(await a.locator("#systemPane").isHidden());
+        await a.locator("#workbenchNav").click();
         assert.equal((await ordinary.request.get(base+"/api/presets")).status(),403);
         assert.equal((await ordinary.request.get(base+"/api/replays/joint")).status(),403);
         assert.equal((await ordinary.request.get(base+"/api/workers")).status(),403);
@@ -52,8 +57,18 @@ async function run(){
         await b.getByRole("button",{name:"登录",exact:true}).waitFor();
         assert.equal((await operator.request.get(base+"/api/jobs")).status(),401);
         await login(b,"manager");
+        await b.locator("#settingsNav").click();
+        await b.locator("#serverOptions").click();
+        await b.locator("#opt-workers").waitFor();
+        assert.equal(await b.locator("#resourceForm input[type=checkbox]").count(),0);
+        await b.locator("#opt-workers").selectOption("2");
+        assert(await b.locator("#settingsGoal").isDisabled());
+        await b.locator("#automaticAll").click();
+        assert(await b.locator("#settingsGoal").isEnabled());
+        await b.locator("#workbenchNav").click();
         const key=await submit(a,"source.png");
-        await b.getByRole("button",{name:/source\.png，/}).click({timeout:30000});
+        await b.locator("#title").filter({hasText:"source.png"}).waitFor({timeout:30000});
+        await b.locator("#runLabels button").filter({hasText:"alice"}).first().waitFor({timeout:60000});
         const stop=b.locator('#workerCards [data-job-key="'+key+'"]').getByRole("button",{name:/^终止 PID /}).first();
         await stop.waitFor({timeout:60000});
         const old=Number((await stop.textContent()).split(" ").pop());
@@ -79,6 +94,11 @@ async function run(){
         await recovery.getByText(/已接手，完成提交/).waitFor();
         assert.match(await recovery.textContent(),new RegExp("PID "+old));
         assert.match(await recovery.textContent(),new RegExp("PID "+next));
+        await b.route("**/api/workers",route=>route.fulfill({status:503,body:""}));
+        await b.locator("#workerSync").filter({hasText:"监控暂时离线"}).waitFor();
+        assert.equal(await b.locator("#workerCards .worker-stop").count(),0);
+        await b.unroute("**/api/workers");
+        await b.locator("#workerSync").filter({hasText:"实时监控"}).waitFor();
         await b.reload();
         await b.locator("#archiveNav").click();
         await b.locator("#jobs button").filter({hasText:"source.png"}).first().click();
@@ -92,11 +112,6 @@ async function run(){
         await b.screenshot({path:path.join(root,"projection.png")});
         await b.getByRole("button",{name:"退出投影"}).click();
         assert.match(await recovery.textContent(),/重新派发/);
-        await b.route("**/api/workers",route=>route.fulfill({status:503,body:""}));
-        await b.locator("#workerSync").filter({hasText:"监控暂时离线"}).waitFor();
-        assert.equal(await b.locator("#workerCards .worker-stop").count(),0);
-        await b.unroute("**/api/workers");
-        await b.locator("#workerSync").filter({hasText:"实时监控"}).waitFor();
         await b.screenshot({path:path.join(root,"admin-recovery.png"),fullPage:true});
         await a.getByRole("link",{name:"下载 PNG"}).waitFor({timeout:90000});
         await a.waitForFunction(()=>Array.from(document.querySelectorAll("#canvas img")).length===9&&
@@ -130,8 +145,10 @@ async function run(){
         await b.locator("#player").waitFor();
         assert.equal(await b.locator("#dimension option").count(),7);
         assert.equal(await b.locator("#studyGroup option").count(),9);
+        assert.equal(await b.locator("#caseList button").count(),5);
+        await b.locator("#toggleArchive").click();
         await b.locator("#multi").check();
-        await b.locator('[data-id="joint"]').click();
+        await b.locator('[data-id="photo-joint"],[data-id="joint"]').first().click();
         await b.locator("#caseTitle").filter({hasText:"急件插队与进程故障"}).waitFor();
         await b.locator("#next").click();
         assert.match(await b.locator("#frameNo").textContent(),/第 2 /);
@@ -139,8 +156,17 @@ async function run(){
         await b.locator("#runLab").click();
         const imagePreset=b.getByRole("button",{name:"运行图片分块与像素校验"});
         await imagePreset.waitFor();
-        assert.equal(await b.locator("#presetCards button").count(),8);
+        assert.equal(await b.locator("#presetCards button").count(),10);
         await imagePreset.click();
+        await b.locator('body[data-view="trace"]').waitFor({timeout:60000});
+        await b.waitForFunction(()=>{
+            const job=document.querySelector("#jobs [aria-current=true]");
+            const card=document.querySelector("#workerCards [aria-current=true]");
+            const tile=document.querySelector("#canvas .selected");
+            return job&&card&&tile&&job.dataset.jobKey===card.dataset.jobKey&&Number(card.dataset.tile)>0&&
+                tile.getAttribute("aria-label")==="图块 "+card.dataset.tile;
+        },{},{timeout:60000});
+        await b.locator("#jobTestResult").click();
         await b.locator("#presetResult").waitFor();
         await b.locator('#presetStatus[data-status="passed"]').waitFor({timeout:150000});
         const evidence=b.locator("#presetEvidence tbody tr");

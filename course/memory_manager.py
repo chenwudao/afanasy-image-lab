@@ -338,4 +338,14 @@ class Monitor:
             io=dict(self.io),
         )
         atomic_text(self.root / "memory.json", json.dumps(mem))
+        # Bounded server-level telemetry, kept separately from private job event logs.
+        trace = self.root / "usage.jsonl"
+        try:
+            if trace.exists() and trace.stat().st_size >= 4*MIB:
+                os.replace(trace,self.root/"usage.previous.jsonl")
+            with trace.open("a",encoding="utf-8") as output:
+                output.write(json.dumps({"time_ms":mem["time_ms"],"mib":round(mem.get("pss",0)/MIB,2),
+                    "cpu":mem.get("cpu_pct"), "busy":mem.get("busy"),"ready":mem.get("ready")})+"\n")
+        except OSError:
+            pass
         return pressure

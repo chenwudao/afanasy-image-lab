@@ -15,6 +15,16 @@ from memory_manager import MIB
 
 
 class Resources(unittest.TestCase):
+    def test_small_job_admission(self):
+        from disk_budget import queue_limit
+        state={"headroom":512*MIB,"pss":128*MIB}
+        self.assertEqual(queue_limit(32,True,MIB,state,768*MIB),64)
+        self.assertEqual(queue_limit(32,False,MIB,state,768*MIB),32)
+        self.assertEqual(queue_limit(16,True,MIB,state,768*MIB),16)
+        self.assertEqual(queue_limit(32,True,3*MIB,state,768*MIB),32)
+        self.assertEqual(queue_limit(32,True,MIB,dict(state,ready=400),768*MIB),32)
+        self.assertEqual(queue_limit(32,True,MIB,dict(state,degraded=True),768*MIB),32)
+
     limits = dict(cpu=12, available=2048, ceiling=1024, workers=4, cuda=False)
 
     def test_exclusive_modes(self):
@@ -51,23 +61,6 @@ class Resources(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(dict(mode="manual", manual=m), self.limits)
 
-    def test_personal(self):
-        for m in (
-            {"memory": 256},
-            {"scheduler": "fifo"},
-            {"ownerActive": 1},
-            {"workers": 5},
-            {"cpu": 1},
-            {"disk": 128},
-            {"layout": "grid", "rows": 16, "cols": 9},
-        ):
-            with self.assertRaises(ValueError):
-                validate(dict(mode="manual", manual=m), self.limits, True)
-        self.assertEqual(
-            validate(dict(mode="manual", manual={"workers": 2}), self.limits, True)["manual"],
-            {"workers": 2},
-        )
-
     def test_dynamic_upper_bound(self):
         img = cv2.imencode(".png", np.zeros((128, 256, 3), np.uint8))[1].tobytes()
         state = dict(automatic=True, maximum=8, headroom=512 * MIB, cpu_budget=1)
@@ -75,19 +68,7 @@ class Resources(unittest.TestCase):
         with TemporaryDirectory() as folder, patch.dict(
             os.environ, {"TILEFLOW_ROUTE": "auto", "TILEFLOW_COMPUTE": "resident"}, clear=True
         ):
-            for requested, expected in [(8, 2), (1, 1)]:
-                plan = decide(
-                    img,
-                    "invert",
-                    state,
-                    768 * MIB,
-                    Path(folder),
-                    [],
-                    None,
-                    {"manual": {"workers": requested, "layout": "side", "side": 512}},
-                    system,
-                    64,
-                )
-                self.assertEqual(plan["tiles"], 6)
-                self.assertEqual(plan["planned_slots"], expected)
-                self.assertEqual(plan["mode"], "manual")
+            plan = decide(img, "invert", state, 768*MIB, Path(folder), [], None, system, 64)
+            self.assertEqual(plan["tiles"], 6)
+            self.assertEqual(plan["planned_slots"], 2)
+            self.assertEqual(plan["mode"], "manual")

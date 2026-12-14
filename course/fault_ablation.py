@@ -21,6 +21,7 @@ import tempfile
 import time
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from control import read_events, terminate_attempt
@@ -43,9 +44,7 @@ def require(condition, message):
 
 
 def fixture(width, height, seed, operation, owner):
-    y, x = np.indices((height, width))
-    bgr = np.stack(((5*x + y + seed) % 256, (x*y + seed*7) % 256,
-                    (3*x + 9*y + seed) % 256), axis=-1).astype(np.uint8)
+    bgr = photo(seed,width,height)
     ok, encoded = cv2.imencode(".png", bgr)
     require(ok, "fixture encoding failed")
     decoded = cv2.imdecode(encoded, cv2.IMREAD_COLOR)

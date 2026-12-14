@@ -17,7 +17,7 @@
         const rows=data.views[el("perfScope").value];
         if(!rows) return;
         const multi=!!rows[0].stats;
-        el("perfContext").textContent="归档实验，两个逻辑 CPU，768 MiB 内存。"+
+        el("perfContext").textContent=(data.dataset?"Kodak 24 实拍照片":"早期归档")+"，两个逻辑 CPU，768 MiB 内存。"+
             (multi?"四个用户每 900 毫秒同时提交，共 48 批。":"每次只处理一张图。");
         el("perfLoad").hidden=!multi;
         if(multi)el("perfLoad").textContent="选择一行查看吞吐率、急件首派、普通作业尾延迟和公平性。";
@@ -103,6 +103,15 @@
         el("performance").hidden=false;
         try{
             if(!data) data=await api("performance");
+            if(data.dataset){
+                for(const [key,value] of [["scene","document"],["detail","screen"]]){
+                    const option=el("perfScope").querySelector('option[value="'+value+'"]');
+                    if(option){
+                        option.value=key;
+                        option.textContent=key==="scene"?"场景照片":"细节照片";
+                    }
+                }
+            }
             draw();
         }catch(err){el("perfNote").textContent="暂时无法读取归档实验。";}
     };

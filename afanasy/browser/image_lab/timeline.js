@@ -36,6 +36,8 @@ function timelineModel(sources) {
 }
 
 function drawTimeline(target, model, options) {
+    const index=el("runLabels");
+    index.replaceChildren();
     const {attempts, arrivals} = model;
     if (!attempts.length) {
         target.replaceChildren(create("p", "等待执行端启动计算…"));
@@ -110,11 +112,11 @@ function drawTimeline(target, model, options) {
             const {job, tile, attempt, start, end, commit, failure, retry} = item;
             const until = Math.max(start.time_ms, end?.time_ms ?? now);
             const fault = Boolean(failure || (end && end.state !== "exit-0"));
-            const caption = (job.key === options.key ? "" : job.filename + "，")
-                + "图块 " + tile + "，第 " + attempt + " 次计算，PID " + start.pid;
+            const name=(job.owner||"测试集群")+" · #"+(job.id??job.key.slice(0,8))+" · 块 "+tile;
+            const caption=name+"　"+job.filename+"，第 "+attempt+" 次计算，PID "+start.pid;
             if (start.time_ms <= to && until >= from) {
                 const bar = create("button");
-                const text = create("span","图块 "+tile);
+                const text = create("span",name);
                 bar.append(text);
                 bar.type = "button";
                 bar.className = "timeline-bar";
@@ -128,6 +130,11 @@ function drawTimeline(target, model, options) {
                     : options.live ? "计算中" : "没有退出记录");
                 bar.setAttribute("aria-label", caption);
                 bar.onclick = () => options.pick(job.key,tile);
+                const tag=create("button",title.textContent+"　"+name+"　PID "+start.pid+"　尝试 "+attempt);
+                tag.title=caption;
+                tag.classList.toggle("selected",isSelected(item));
+                tag.onclick=bar.onclick;
+                index.append(tag);
                 track.append(bar);
             }
             for (const [event, type, icon, description] of [

@@ -46,7 +46,7 @@ struct Decision {
 
 // Called on the solver thread. Probing a job must never consume a turn.
 class Scheduler {
-    std::string previousMode, lastOwner;
+    std::string previousMode, lastOwner, lastNormalOwner, lastUrgentOwner;
     unsigned streak = 0;
 
 public:
@@ -62,9 +62,11 @@ public:
         const unsigned used = mode==previousMode ? streak : 0;
         std::string rule = mode;
         if (mode=="adaptive") {
-            if (overdue) rule="aging";
-            else if (both) rule="weighted";
+            // Aging alone can place a whole, older batch ahead of the next
+            // ordinary request. Reserve grants while both classes are eligible.
+            if (both) rule=overdue ? "interleave" : "weighted";
             else if (severalOwners) rule="fair";
+            else if (overdue) rule="aging";
             else rule="sjf";
         }
         auto rank = [&](const Candidate &c) -> int64_t {
@@ -72,6 +74,7 @@ public:
             if (rule=="sjf") return c.tiles * (c.high ? 1 : 3);
             if (rule=="aging" && !c.high && c.waitMs>=threshold) return 0;
             if (rule=="weighted" && both && used>=3) return c.high ? 1 : 0;
+            if (rule=="interleave" && used>=1) return c.high ? 1 : 0;
             return c.high ? 0 : 1;
         };
         auto ownerRank = [&](const Candidate &c) {
@@ -80,6 +83,10 @@ public:
         auto better = [&](const Candidate &a, const Candidate &b) {
             if (rule=="fair" && a.owner!=b.owner) return ownerRank(a)<ownerRank(b);
             if (rank(a)!=rank(b)) return rank(a)<rank(b);
+            const auto &cursor = a.high ? lastUrgentOwner : lastNormalOwner;
+            if (mode=="adaptive" && both && a.owner!=b.owner && previousMode==mode && !cursor.empty()) {
+                return std::make_pair(a.owner<=cursor,a.owner) < std::make_pair(b.owner<=cursor,b.owner);
+            }
             return a.sequence<b.sequence;
         };
         auto winner = std::min_element(ready.begin(),ready.end(),better);
@@ -87,9 +94,15 @@ public:
     }
 
     void dispatched(const Decision &decision, const Candidate &c) {
+        if (decision.mode!=previousMode) {
+            lastNormalOwner.clear();
+            lastUrgentOwner.clear();
+        }
+        (c.high ? lastUrgentOwner : lastNormalOwner)=c.owner;
         previousMode=decision.mode;
         lastOwner=c.owner;
-        streak=decision.rule=="weighted" && decision.both && c.high ? decision.streak+1 : 0;
+        streak=(decision.rule=="weighted" || decision.rule=="interleave") &&
+               decision.both && c.high ? decision.streak+1 : 0;
     }
 };
 }

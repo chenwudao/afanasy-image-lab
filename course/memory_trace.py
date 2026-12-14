@@ -47,8 +47,10 @@ def cache_trials():
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, IMAGE_LAB_ROOT=folder)
         subprocess.run(["af-image-fs", "init", "32"], env=env, check=True)
+        from photo_set import expanded
+        blocks={ch:expanded(i)[1][:4092] for ch,i in zip("ABCD",(0,24,63,101))}
         for ch in "ABCD":
-            subprocess.run(["af-image-fs", "put", "/" + ch], input=ch.encode(), env=env, check=True)
+            subprocess.run(["af-image-fs", "put", "/" + ch], input=blocks[ch], env=env, check=True)
         for trace in traces:
             for policy in ("lru", "fifo", "clock"):
                 for capacity in (0, 1, 2, 3, 4):
@@ -58,7 +60,7 @@ def cache_trials():
                             ["af-image-fs", "trace", *["/" + c for c in trace]], env=env
                         )
                     )
-                    assert result["crc32"] == zlib.crc32(trace.encode())
+                    assert result["crc32"] == zlib.crc32(b"".join(blocks[ch] for ch in trace))
                     assert result["hits"] + result["data_preads"] == len(trace)
                     results.append(dict(trace=trace, policy=policy, **result))
     return results

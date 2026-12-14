@@ -5,6 +5,7 @@ import os
 import statistics
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from control import read_events
@@ -15,8 +16,7 @@ def check_schedulers(runtime, start, shutdown, until, done):
     side = 64
     inputs = {}
     for label, size in (("normal", 194), ("high", 190)):
-        y, x = np.indices((size, size))
-        image = np.stack(((13*x+7*y)%256, (x*x+19*y)%256, (x+3*y*y)%256), axis=-1).astype(np.uint8)
+        image = photo(size,size,size)
         path = runtime / f"scheduler-input-{label}.png"
         assert cv2.imwrite(str(path), image)
         inputs[label] = path, 255-image

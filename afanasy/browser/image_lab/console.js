@@ -4,6 +4,7 @@ const create = (tag, text) => Object.assign(document.createElement(tag), {textCo
 let user, key, cursor = 0, events = [], selected = 0, job, busy = false, version = 0, listSignature;
 let presetList, presetSignature, presetBusy = false, presetRunning = false, presetPolling = false, presetVersion = 0;
 let presetSelection, scrollToJob = false, currentPresetRun;
+let watchRun;
 let jobRunFilter, jobView="workbench";
 const currentJobs=new Set();
 function scopedJobs() {
@@ -23,20 +24,37 @@ function message(error) {
     el("notice").textContent = error.message || String(error);
     el("notice").dataset.kind = "error";
 }
+function accountUrl(path){
+    const slot=new URLSearchParams(location.search).get("window");
+    if(!slot)return path;
+    const url=new URL(path,location.origin);
+    url.searchParams.set("window",slot);
+    return url.pathname+url.search;
+}
+el("newWindow").onclick=()=>{
+    const width=Math.min(screen.availWidth,Math.max(720,Math.floor(screen.availWidth/2)));
+    window.open("/?window="+crypto.randomUUID().replaceAll("-",""),"_blank",
+        "noopener,popup,width="+width+",height="+Math.max(600,screen.availHeight-100)+",left="+(screen.availWidth-width));
+};
 async function api(path, options={}) {
-    const r = await fetch("/api/"+path, options);
+    const r = await fetch(accountUrl("/api/"+path), options);
     if (!r.ok) {
-        const error=new Error(({400:"输入或图片格式无效",401:"请登录或检查账号密码",403:"权限不足",404:"作业或图块不可用",409:"当前尝试已结束或结果尚未完成",413:"图片超过上传大小限制",429:"本分钟急件额度已用完。可改为普通优先级，或稍后再提交。"})[r.status] || "服务暂时不可用");
+        const error=new Error(({400:"输入或图片格式无效",401:"请登录或检查账号密码",403:"权限不足",404:"作业或图块不可用",409:"当前尝试已结束或结果尚未完成",413:"图片超过上传大小限制",429:"急件名额已满。可申请提额，或等急件结束后再提交。"})[r.status] || "服务暂时不可用");
         const problem=await r.json().catch(()=>null);
         if(problem?.error==="invalid_layout") error.message="分块不适用于这张图片，请增大边长或减少网格数量。";
         if(problem?.error==="settings_pending") error.message="全局设置正在应用，请稍后重试。";
         if(problem?.error==="memory_protection") error.message="当前处于内存保护模式。请先检查内存与服务恢复记录。";
+        if(problem?.error==="capacity_requested"){
+            error.message="空间不足，已通知管理员。扩容后请重新提交。";
+            window.refreshCapacity?.();
+        }
         if(problem?.error==="image_full") error.message="镜像空间或 inode 不足，请清理已结束的作业。";
         if(problem?.error==="result_integrity") error.message="成品校验失败，请联系管理员核验镜像和备份。";
         if(problem?.error==="host_memory_pressure") error.message="服务器当前可用内存不足，请稍后重试。";
         if(problem?.error==="memory_budget") error.message="本次解码预计需 "+Math.ceil(problem.estimated_bytes/1048576)+" MiB，超出当前内存预算。可稍后重试或缩小图片。";
         if(problem?.error==="owner_queue_full") error.message="本账号的在途作业已达上限，待作业完成或暂停后重试。";
         if(problem?.error==="queue_full") error.message="队列已满，请等已有作业完成后重试。";
+        if(problem?.error==="class_reserved") error.message="空位暂为另一类作业保留，请稍后重试。";
         if(problem?.error==="upload_quota") error.message="原图存储额度不足，请删除已结束的作业后重试。";
         error.status=r.status;
         error.reason=problem?.error;
@@ -75,13 +93,14 @@ function facts(element, pairs) {
 function signedIn(info) {
     el("registration").hidden=true; el("initialSetup").hidden=true; el("invitePanel").hidden=info.role!=="admin";
     user=info; el("login").hidden=true; el("console").hidden=false; el("logout").hidden=false;
-    el("identity").replaceChildren(create("strong",info.name),create("span",info.role==="admin"?"管理员":"普通用户"));
+    el("identity").replaceChildren(create("strong",info.display_name||info.name),create("span",info.role==="admin"?"管理员":"普通用户"));
     el("jobsTitle").textContent="当前作业";
     el("viewNav").hidden=false;
     el("reportNav").hidden=el("demoActions").hidden=el("manualDemo").hidden=info.role!=="admin";
-    el("memoryNav").hidden=info.role!=="admin" || typeof refreshMemory!=="function";
-    if (info.role==="admin") el("demoSample").src="/api/presets/samples/0";
+    el("memoryPanel").hidden=info.role!=="admin";refreshMemory();
+    if (info.role==="admin") el("demoSample").src=accountUrl("/api/presets/samples/0");
     document.body.dataset.role=info.role;
+    window.refreshQuota?.();
     el("archiveNav").textContent=info.role==="admin"?"全部作业":"我的作业";
     el("listHint").textContent="本次提交及正在处理的作业";
     refresh();
@@ -89,6 +108,7 @@ function signedIn(info) {
 async function refreshSetup() {
     const {pending,demo}=await api("setup");
     if(demo){
+        el("experience").hidden=false;
         const range=(prefix,n)=>prefix+"1"+(n>1?" – "+prefix+n:"");
         facts(el("demoCredentials"),[["管理员",range("manager",demo.managers)],
             ["普通用户",range("user",demo.users)],["演示密码","123456"]]);
@@ -125,7 +145,7 @@ el("register").onsubmit=async e=>{
     } catch(err){message(err.status===403?"邀请码无效或已过期":err.status===409?"用户名已被使用或首次设置尚未完成":err);}
 };
 el("createInvite").onclick=async()=>{
-    try {el("inviteCode").textContent=(await post("invite",{})).code;}
+    try {el("inviteCode").textContent=(await post("invite",{})).code+" （1 小时内有效）";}
     catch(err){message(err);}
 };
 el("login").onsubmit=async e=>{
@@ -133,6 +153,72 @@ el("login").onsubmit=async e=>{
     try {signedIn(await post("login",Object.fromEntries(new FormData(e.target))));e.target.reset();el("notice").textContent="";}
     catch(err){message(err);}
 };
+const guide=el("guide"), accountDialog=el("accountDialog");
+el("guideButton").onclick=el("helpLogin").onclick=()=>guide.showModal();
+for(const button of document.querySelectorAll("dialog [data-close]"))
+    button.onclick=()=>button.closest("dialog").close();
+const credentials=el("accountAction");
+const operations={
+    changePass:["修改密码","settings/password",["current_password","new_password","repeat"],"修改后，所有设备需要重新登录。"],
+    createKey:["生成恢复码","settings/recovery",["current_password"],"有效期 30 天。生成新码后，旧码立即失效。"],
+    closeAccount:["注销账号","settings/close",["current_password","confirm"],"请先删除名下作业。注销后不能恢复账号或重新使用该用户名。"],
+    forgot:["重置密码","reset-password",["name","code","new_password","repeat"],"使用设置中生成的一次性恢复码。没有恢复码请联系本机维护人员。"]
+};
+let credentialAction,submitting=false;
+for(const [id,[title,path,keys,note]] of Object.entries(operations)){
+    el(id).onclick=()=>{
+        if(submitting)return;
+        credentials.reset();
+        credentialAction={id,path};
+        el("actionTitle").textContent=title;
+        el("actionNote").textContent=note;
+        el("actionResult").textContent="";
+        el("accountSubmit").hidden=false;
+        el("accountSubmit").textContent=title;
+        el("accountSubmit").classList.toggle("danger",id==="closeAccount");
+        for(const input of credentials.querySelectorAll("input")){
+            input.disabled=input.parentElement.hidden=!keys.includes(input.name);
+        }
+        if(id==="forgot") credentials.elements.name.value=el("login").elements.name.value;
+        accountDialog.showModal();
+    };
+}
+accountDialog.onclose=()=>{
+    credentials.reset();
+    el("actionResult").textContent="";
+};
+credentials.onsubmit=async e=>{
+    e.preventDefault();
+    if(submitting)return;
+    const {id,path}=credentialAction, data=Object.fromEntries(new FormData(credentials));
+    const output=el("actionResult");
+    if(data.repeat!==data.new_password){output.textContent="两次输入的新密码不同。";return;}
+    if(id==="closeAccount"&&data.confirm!==user.name){output.textContent="请输入登录用户名。";return;}
+    delete data.repeat;
+    submitting=true;el("accountSubmit").disabled=true;
+    try{
+        const result=await post(path,data);
+        if(id==="createKey"){
+            credentials.reset();
+            for(const input of credentials.querySelectorAll("input"))input.parentElement.hidden=input.disabled=true;
+            el("accountSubmit").hidden=true;
+            el("actionNote").textContent="请妥善保存，关闭后无法再次查看。";
+            if(accountDialog.open)output.textContent=result.code;
+            return;
+        }
+        sessionStorage.setItem("accountMessage",id==="closeAccount"?"账号已注销。":"密码已更新，请重新登录。");
+        location.reload();
+    }catch(error){
+        output.textContent=({last_admin:"请先添加另一位管理员。",account_has_jobs:"请先处理并删除自己的作业。"})[error.reason]||
+            (error.status===403?(id==="forgot"?"用户名或恢复码无效。":"当前密码不正确。"):error.message);
+    }finally{submitting=false;el("accountSubmit").disabled=false;}
+};
+const accountMessage=sessionStorage.getItem("accountMessage");
+if(accountMessage){
+    sessionStorage.removeItem("accountMessage");
+    el("notice").textContent=accountMessage;
+    el("notice").dataset.kind="success";
+}
 el("logout").onclick=async()=>{try{await post("logout",{});location.reload();}catch(e){message(e);}};
 const uploadForm = el("upload");
 uploadForm.elements.image.addEventListener("change", () => {
@@ -165,8 +251,11 @@ uploadForm.onsubmit=async e=>{
             const result=await post("jobs",data);
             sessionStorage.removeItem(pending);
             accepted++;
+            if(data.get("priority")==="high")window.refreshQuota?.();
             currentJobs.add(result.key);
-            choose(result.key);
+            if(document.body.dataset.view!=="workbench")setView("workbench");
+            if(!jobItems.some(item=>item.execution))choose(result.key,0,true);
+            else refresh();
         }
         uploadForm.reset();
         el("notice").textContent="";
@@ -226,6 +315,7 @@ el("toolsToggle").onclick=()=>{
     toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
 };
 function choose(id, tile=0, scroll=false, focus=false) {
+    window.endHistory?.();
     el("toolsToggle").setAttribute("aria-expanded","false");
     el("pauseJob").hidden=el("ownJobAction").hidden=el("jobLifecycle").hidden=true;
     key=id;version++;cursor=0;events=[];selected=tile;job=null;listSignature=null;related=new Map();
@@ -274,6 +364,18 @@ function showPresetRun(run) {
     el("presetStatus").replaceChildren(create("strong",statusLabels[run.status]));
     if(run.elapsed_s!=null) el("presetStatus").append(create("span","用时 "+run.elapsed_s.toFixed(1)+" 秒"));
     el("presetStatus").dataset.status=run.status;
+    const traces=Object.entries(run.traces||{});
+    el("runMemory").hidden=!traces.length;
+    if(traces.length){
+        const track=el("runTrack"),seek=el("runSeek");
+        track.replaceChildren(...traces.map(([label],n)=>new Option(label,n)));
+        seek.oninput=()=>{
+            const [title,points]=traces[Number(track.value)];
+            window.plotUsage(el("runUsage"),points,points[Number(seek.value)]?.ms??Infinity,title);
+        };
+        track.onchange=()=>{seek.max=traces[Number(track.value)][1].length-1;seek.value=seek.max;seek.oninput();};
+        track.onchange();
+    }
     const history=el("presetHistory");
     history.replaceChildren(...run.history.map(record=>new Option(title(record.preset)+"（"+statusLabels[record.status]+"）"
         +"  "+new Date(record.updated_ms).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),
@@ -288,7 +390,7 @@ function showPresetRun(run) {
     el("presetFiles").replaceChildren(...run.files.map(name=>{
         const link=create("a",{"result.png":"下载验证成品 PNG","report.json":"下载详细负载报告 JSON",
                                "check.log":"下载完整测试日志"}[name]);
-        link.href="/api/presets/run/"+run.id+"/"+name;
+        link.href=accountUrl("/api/presets/run/"+run.id+"/"+name);
         link.download=name;
         return link;
     }));
@@ -335,6 +437,7 @@ async function runPreset(id) {
         const run=await post("presets/"+id,{});
         presetSelection=run.id;
         showPresetRun(run);
+        watchRun=run.id;
         el("presetResult").scrollIntoView({block:"nearest"});
         el("notice").textContent="";
         refresh();
@@ -354,9 +457,13 @@ async function refreshPresets() {
     try {
         if (!presetList) {
             presetList=await api("presets");
+            const order=["images","baseline","shares","recovery"];
+            const rank=id=>order.includes(id)?order.indexOf(id):order.length;
+            presetList.cards.sort((a,b)=>rank(a.id)-rank(b.id));
             el("presetCards").replaceChildren(...presetList.cards.map(card=>{
                 const item=create("section");
                 item.className="preset-card";
+                item.dataset.extra=String(!order.includes(card.id));
                 const detail=create("details");
                 detail.append(create("summary","步骤与判定"),create("p",card.scenario),create("p","通过条件："+card.expected));
                 item.append(create("h3",card.title));
@@ -365,7 +472,7 @@ async function refreshPresets() {
                     gallery.className="sample-gallery";
                     gallery.append(...card.samples.map(({id,label})=>{
                         const image=create("img");
-                        image.src="/api/presets/samples/"+id;
+                        image.src=accountUrl("/api/presets/samples/"+id);
                         image.alt=image.title=label;
                         image.loading="lazy";
                         return image;
@@ -379,6 +486,10 @@ async function refreshPresets() {
                 item.append(button,detail);
                 return item;
             }));
+            const more=create("details");
+            more.id="extraChecks";
+            more.append(create("summary","其他专项测试"),...el("presetCards").querySelectorAll('[data-extra="true"]'));
+            el("presetCards").append(more);
         }
         const run=await api("presets/run"+(presetSelection?"?id="+encodeURIComponent(presetSelection):""));
         if (version===presetVersion) showPresetRun(run);
@@ -491,7 +602,7 @@ function renderJobs() {
         const state=["DON","OFF","ERR","RUN","RDY"].find(s=>item.state?.includes(s));
         const title=item.filename===item.key?"作业 #"+item.id:item.filename;
         const detail=item.preset
-            ? "验收："+({joint:"综合故障",competition:item.trial,load:item.trial,images:"图片校验",priority:"优先级",recovery:"故障重派",storage:"镜像",sessions:"双客户端"})[item.preset]
+            ? "验收："+({baseline:"性能复测",shares:"名额借还",joint:"综合故障",competition:item.trial,load:item.trial,images:"图片校验",priority:"优先级",recovery:"故障重派",storage:"镜像",sessions:"双客户端"})[item.preset]
                 +({running:"（运行中）",passed:"（通过）",failed:"（失败）"}[item.run_status]||"")
             : ({DON:"完成",OFF:item.paused?"已暂停":"已取消",ERR:"错误",RUN:"运行中",RDY:"就绪"}[state]||item.state);
         const owner=user.role==="admin" && item.owner ? item.owner : "";
@@ -505,6 +616,7 @@ function renderJobs() {
         metadata.className="job-meta";
         button.append(filename,metadata);
         button.dataset.state=item.paused?"PAUSED":state||"";
+        button.dataset.jobKey=item.key;
         button.setAttribute("aria-label",[title,detail,owner].filter(Boolean).join("，"));
         button.setAttribute("aria-current",String(item.key===key));
         button.onclick=()=>{choose(item.key);};
@@ -523,7 +635,7 @@ const policyHints = {
     sjf:"总块数除以权重，得分低的先派。急件权重 3，普通权重 1。",
     fair:"按用户轮转，每次一块。用户内部急件优先。",
     aging:"普通块等待达到阈值后，与急件一起按入队顺序派发。",
-    adaptive:"等待超时先提级，两级积压按 3∶1 轮转，同级按用户或作业长度选择。"
+    adaptive:"两级积压时按 3∶1 派发，普通块超时后按 1∶1 交替。"
 };
 el("policySelect").onchange=async e=>{
     const select=e.target;
@@ -536,6 +648,7 @@ el("policySelect").onchange=async e=>{
 };
 function dispatchReason(d) {
     if(!d)return "";
+    if(d.rule==="interleave")return "普通块达到等待阈值，两级交替派发，同级按用户轮转。";
     const name=d.policy==="adaptive"?"自适应选用"+policies[d.rule]:policies[d.rule];
     const high=d.priority==="high";
     let why=high?"急件优先":"按就绪顺序";
@@ -560,7 +673,8 @@ function renderQueue(result) {
     {
         el("policySelect").value=result.policy;
         const threshold=["aging","adaptive"].includes(result.policy) ? " 提级阈值 "+result.aging_ms+" ms。" : "";
-        el("policyHint").textContent=(policyHints[result.policy]||"")+threshold+" 在设置中手动调整。";
+        el("policyHint").textContent=threshold;
+        el("policySelect").title=policyHints[result.policy]||"";
     }
     const wait=result.normal_wait;
     el("queueWait").hidden=!wait?.count;
@@ -604,6 +718,7 @@ function setView(view) {
     const changedScope=["archive","trace","workbench"].includes(view) && view!==jobView;
     document.body.dataset.view=view;
     if(!report) window.stopReplay?.();
+    if(!changedScope && job?.complete && !el("eventPlayback").hidden)el("eventEnd").click();
     if(changedScope) {
         jobView=view;
         const trace=view==="trace", archive=view==="archive";
@@ -623,8 +738,8 @@ function setView(view) {
         el(id+"Panel").hidden=view!==id;
     }
     el("presetPanel").hidden=!report;
-    el("memoryPanel").hidden=view!=="memory";
-    el("memoryNav").setAttribute("aria-current",view==="memory"?"page":"false");
+    el("memoryPanel").hidden=view!=="workbench"||user?.role!=="admin";
+    if(!el("memoryPanel").hidden)refreshMemory();
     el("viewNav").hidden=projection;
     el("projectionLabel").hidden=!projection;
     el("projectView").setAttribute("aria-pressed",String(projection));
@@ -634,9 +749,7 @@ function setView(view) {
     if (view==="settings"||view==="storage") {
         el(view+"Title").focus({preventScroll:true});
         window.openControlPanel(view);
-    } else if (view==="memory") {
-        el("memoryTitle").focus({preventScroll:true});
-        refreshMemory();
+
     } else if (report) {
         el("reportHeading").focus({preventScroll:true});
         window.openLab();
@@ -684,9 +797,37 @@ function showWorkerSync(online) {
         (lastWorkerSync?"，最近同步 "+new Date(lastWorkerSync).toLocaleTimeString("zh-CN",{hour12:false}):"");
 }
 
+// A submission may sit in the queue for a long time. Track actual attempts,
+// never infer execution order from job IDs, filenames or queue positions.
+let followedAttempt="",followScope="",startWatermark=0;
+function followExecution(jobs){
+    const scope=jobView==="trace"?jobRunFilter:jobView;
+    if(scope!==followScope){
+        followScope=scope;followedAttempt="";startWatermark=0;
+    }
+    if(jobView==="archive"||window.isReplaying?.())return false;
+    const candidates=jobs.filter(j=>jobView==="trace"?j.run_id===scope&&j.run_status==="running":!j.run_id);
+    const latest=(a,b)=>b.time_ms-a.time_ms||b.attempt-a.attempt||b.tile-a.tile||a.key.localeCompare(b.key);
+    const entries=field=>candidates.filter(j=>j[field]).map(j=>({key:j.key,...j[field]})).sort(latest);
+    const live=entries("execution")[0],last=entries("last_start")[0];
+    // A short tile may have started and ended between polls.
+    const target=live||(last && startWatermark && last.time_ms>startWatermark?last:null);
+    startWatermark=Math.max(startWatermark,last?.time_ms||1);
+    if(!target)return false;
+    const id=[target.key,target.tile,target.attempt,target.pid,target.time_ms].join("/");
+    if(id===followedAttempt)return false;
+    followedAttempt=id;
+    if(jobView==="workbench")currentJobs.add(target.key);
+    if(key!==target.key){
+        const snapshot=workerSnapshot;
+        choose(target.key,target.tile);
+        workerSnapshot=snapshot;
+    }else selected=target.tile;
+    return true;
+}
 async function refresh() {
     if (!user || busy || (document.body.dataset.view==="report" && el("liveLab").hidden) || ["settings","storage","memory"].includes(document.body.dataset.view)) return;
-    busy=true;const at=version;
+    busy=true;let at=version;
     try {
         const queueScope=el("queueScope").value==="test" ? key||"" : "";
         const queuePath="queue?offset="+queueOffset+"&job="+encodeURIComponent(el("queueFilter").value)+"&scope="+queueScope;
@@ -694,10 +835,16 @@ async function refresh() {
         const queueQuery=queuePath+"@"+queueStatus;
         const queueArchived=queueStatus && queueStatus!=="running";
         const inReport=document.body.dataset.view==="report";
-        const needsQueue=!inReport && user.role==="admin" && (!queueArchived || queueQuery!==lastQueueQuery);
-        const watchWorkers=!inReport && user.role==="admin" && key && !jobItems.find(item=>item.key===key)?.run_id;
+        const needsQueue=!inReport && user.role==="admin" && (!queueScope||queueStatus) &&
+            (!queueArchived || queueQuery!==lastQueueQuery);
+        const watchWorkers=!inReport && user.role==="admin" && jobView==="workbench";
+        const jobPath=inReport?(watchRun?"jobs?follow="+encodeURIComponent(watchRun):"jobs"):jobView==="trace"?"jobs?follow="+encodeURIComponent(jobRunFilter):
+            jobView==="archive"?"jobs?scope=regular":"jobs?scope=regular&follow=main";
         const [jobs,ready,workerRows]=await Promise.all([
-            api(inReport||jobView==="trace"?"jobs":"jobs?scope=regular"),needsQueue?api(queuePath):Promise.resolve(null),
+            api(jobPath),needsQueue?api(queuePath).catch(error=>{
+                if(queueScope && error.status===404)return null;
+                throw error;
+            }):Promise.resolve(null),
             watchWorkers?api("workers").catch(()=>null):Promise.resolve(null),
         ]);
         if(at!==version)return;
@@ -707,6 +854,8 @@ async function refresh() {
         if (watchWorkers) showWorkerSync(workerRows!==null);
         if(ready) {lastQueueQuery=queueQuery;renderQueue(ready);}
         jobItems=jobs;
+        const moved=!inReport && followExecution(jobs);
+        if(moved)at=version;
         for(const item of jobs) {
             if(!item.run_id && !item.paused && !/\b(DON|ERR|OFF)\b/.test(item.state||"")) currentJobs.add(item.key);
         }
@@ -715,8 +864,19 @@ async function refresh() {
         el("activeCount").textContent=regular.filter(item=>item.state?.includes("RUN") && !item.state.includes("OFF")).length;
         el("completeCount").textContent=regular.filter(item=>item.state?.includes("DON")).length;
         el("presetJobs").disabled=!jobs.some(item=>item.run_id===currentPresetRun?.id);
-        if (document.body.dataset.view==="report") return;
+        if (document.body.dataset.view==="report"){
+            if(watchRun && watchRun===currentPresetRun?.id && jobs.some(j=>j.run_id===watchRun&&j.last_start)){
+                watchRun=null;
+                el("presetJobs").click();
+            }
+            return;
+        }
         renderJobs();
+        if(moved){
+            const nav=el("jobs"),active=nav.querySelector('[aria-current="true"]');
+            if(active)nav.scrollTop+=active.getBoundingClientRect().top-nav.getBoundingClientRect().top-
+                (nav.clientHeight-active.offsetHeight)/2;
+        }
         if(!key){
             const initial=regular[0];
             if(initial) choose(initial.key);
@@ -724,6 +884,16 @@ async function refresh() {
         }
         const path="jobs/"+key;
         const listed=jobs.find(entry=>entry.key===key);
+        if(!listed && jobView==="trace" && currentPresetRun?.preset==="baseline"){
+            if(!regular.length){
+                el("workspace").hidden=true;
+                el("empty").hidden=false;
+                el("emptyCopy").textContent="本轮镜像已释放，正在切换下一轮。";
+                const status=await api("presets/run?id="+encodeURIComponent(jobRunFilter));
+                if(at===version&&status?.status!=="running")setView("report");
+            }else choose(regular[0].key);
+            return;
+        }
         const action=el("ownJobAction");
         action.hidden=!listed || listed.run_id!=null || listed.owner!==user.name;
         const terminal=/\b(DON|ERR|OFF)\b/.test(listed?.state||"");
@@ -742,11 +912,16 @@ async function refresh() {
         const archived=Boolean(retired && retired!=="running");
         const frozen=Boolean(job && (job.run_id ? archived&&job.runStatus===retired
             : job.complete&&Date.now()-completedAt>2500));
-        const peerJobs=listed?.run_id && el("timelineScope").value==="trial"
-            ? jobs.filter(peer=>peer.key!==key && peer.run_id===listed.run_id && peer.trial===listed.trial) : [];
-        const peersToRead=peerJobs.filter(peer=>!archived || !related.get(peer.key)?.finished);
+        const peerJobs=el("timelineScope").value!=="trial"?[]:listed?.run_id
+            ? jobs.filter(peer=>peer.key!==key && peer.run_id===listed.run_id && peer.trial===listed.trial &&
+                (listed.preset!=="baseline"||peer.execution))
+            : jobView==="workbench" && user.role==="admin"
+                ? jobs.filter(peer=>peer.key!==key && (peer.execution||related.has(peer.key))) : [];
+        const currentPeers=new Set(peerJobs.map(peer=>peer.key));
+        for(const id of related.keys())if(!currentPeers.has(id)){related.delete(id);cachedTimeline=null;}
+        const peersToRead=peerJobs.filter(peer=>!related.get(peer.key)?.finished);
         if(frozen && !peersToRead.length){
-            if(workersChanged)render();
+            if(workersChanged||moved)render();
             return;
         }
         const [delta,peerDeltas]=await Promise.all([
@@ -771,13 +946,20 @@ async function refresh() {
         for (const [peer, addition] of peerDeltas) {
             if (!addition) continue;
             const previous=related.get(peer.key)?.events||[];
-            related.set(peer.key,{job:peer,events:previous.concat(addition.events),cursor:addition.cursor,finished:archived});
+            related.set(peer.key,{job:peer,events:previous.concat(addition.events),cursor:addition.cursor,
+                finished:archived||/\b(DON|ERR)\b/.test(peer.state||"")});
         }
         if(delta.events.length || peerDeltas.some(([,addition])=>addition.events.length))timelineRevision++;
-        item.runStatus=retired;
+        item.runStatus=retired;item.id=listed?.id??item.id;item.owner=item.owner||listed?.owner;
         job=item;cursor=delta.cursor;events.push(...delta.events);
         el("workspace").hidden=false;el("empty").hidden=true;
-        if(changed||workersChanged)render();
+        if(changed||workersChanged||moved)render();
+        if(moved){
+            const labels=el("runLabels"), hit=labels.querySelector(".selected");
+            if(hit)labels.scrollTop+=hit.getBoundingClientRect().top-labels.getBoundingClientRect().top-
+                (labels.clientHeight-hit.offsetHeight)/2;
+        }
+        window.prepareHistory?.(job,events);
         if(scrollToJob){
             if (document.body.dataset.view!=="report") el("workspace").scrollIntoView({block:"start"});
             scrollToJob=false;
@@ -794,6 +976,10 @@ async function refresh() {
     } finally{busy=false;if(at!==version)refresh();}
 }
 function render(){
+    if(window.historyFrame?.(job,events))return;
+    drawJob(job,events,false);
+}
+function drawJob(job,events,playback){
     const {width,height,side,committed}=job, cols=job.grid_x||Math.ceil(width/side), rows=job.grid_y||Math.ceil(height/side);
     const total=rows*cols, done=new Set(committed), tileEvents=new Map();
     for(const e of events){
@@ -803,7 +989,7 @@ function render(){
     el("title").textContent=job.filename;
     const route=job.route;
     const op=({gray:"灰度化",invert:"反色",gaussian:"高斯模糊",sobel:"Sobel 边缘检测",median:"中值去噪"})[job.operation];
-    facts(el("summary"),[["原图",width+" × "+height+" px"],["算子",op],
+    facts(el("summary"),[["用户",job.owner||"测试集群"],["作业","#"+(job.id??job.key.slice(0,8))],["原图",width+" × "+height+" px"],["算子",op],
         ["优先级",job.priority==="high"?"高":"普通"],
         ["分块",total===1?"整图处理":job.grid_x?"均分 "+cols+" × "+rows:side+" px，"+total+" 块"],
         ["优化目标",route?.goal?({eco:"节省资源",balanced:"平衡",performance:"性能优先"})[route.goal]:null],
@@ -818,7 +1004,7 @@ function render(){
     const extent=(size,count,index)=>Math.floor((index+1)*size/count)-Math.floor(index*size/count);
     const dimensions=job.grid_x?[extent(width,cols,selected%cols),extent(height,rows,Math.floor(selected/cols))]
         :[Math.min(side,width-(selected%cols)*side),Math.min(side,height-Math.floor(selected/cols)*side)];
-    el("download").hidden=!job.complete;el("download").href="/api/jobs/"+key+"/download";
+    el("download").hidden=!job.complete;el("download").href=accountUrl("/api/jobs/"+key+"/download");
     el("verification").hidden=!job.complete||Boolean(job.run_id);
     if(el("verification").dataset.key!==key){
         el("verification").dataset.key=key;
@@ -828,21 +1014,24 @@ function render(){
     const pick=(id,tile)=>{if(id===key){selected=tile;render();}else{choose(id,tile);}};
     const test=Boolean(job.run_id);
     el("jobTestResult").hidden=!test;
-    el("timelineScopeLabel").hidden=!test;
-    const peers=test&&el("timelineScope").value==="trial" ? [...related.values()] : [];
+    const groupView=test||jobView==="workbench"&&user.role==="admin";
+    el("timelineScopeLabel").hidden=!groupView||playback;
+    el("timelineScope").options[0].textContent=test?"同轮作业":"并行作业";
+    const peers=!playback&&groupView&&el("timelineScope").value==="trial" ? [...related.values()] : [];
     const scope=el("timelineScope").value;
-    if(cachedTimeline?.revision!==timelineRevision || cachedTimeline?.scope!==scope) {
+    if(playback||cachedTimeline?.revision!==timelineRevision || cachedTimeline?.scope!==scope) {
         cachedTimeline={revision:timelineRevision,scope,model:timelineModel([{job,events},...peers])};
     }
     const model=cachedTimeline.model;
-    const live=test ? job.runStatus==="running" : !job.complete && !jobItems.find(entry=>entry.key===key)?.state?.includes("OFF");
+    const live=playback?false:test ? job.runStatus==="running" : !job.complete && !jobItems.find(entry=>entry.key===key)?.state?.includes("OFF");
     drawTimeline(el("timeline"),model,{key,tile:selected,range:el("timelineRange").value,pick,
         live});
+    if(playback)cachedTimeline=null;
     const runs=model.attempts.filter(item=>item.job.key===key);
     for(const {start,end} of runs){
         if(end) pendingStops.delete(stopIdentity(key,start));
     }
-    const assignments=tileWorkers(runs,test?null:workerSnapshot,key,done,live);
+    const assignments=tileWorkers(runs,test||playback?null:workerSnapshot,key,done,live);
     const currentTile=assignments.get(selected);
     const tileOwner=currentTile ? "，由"+workerStyle(currentTile.worker).label+"处理" : "";
     el("tileDimensions").textContent="图块 "+selected+"，"+dimensions.join(" × ")+" 像素"+tileOwner;
@@ -854,18 +1043,21 @@ function render(){
                 retry:history.some(e=>e.attempt>1||e.state==="requeued")};
     };
     renderCanvas({width,height,side,cols,rows,total,done,tileState,pick});
-    const globalWorkers=user.role==="admin" && !test && workerSnapshot!==null;
+    const globalWorkers=!playback && jobView==="workbench" && user.role==="admin" && !test && workerSnapshot!==null;
     const canStop=globalWorkers;
     const workers=globalWorkers ? workerSnapshot : observedWorkers(model,job,live);
-    const monitorSignature=JSON.stringify([key,globalWorkers,workers,[...pendingStops]]);
+    const monitorSignature=JSON.stringify([key,selected,globalWorkers,workers,[...pendingStops]]);
     if(monitorSignature!==workerPanelSignature){
         workerPanelSignature=monitorSignature;
         el("workerScope").textContent=test?"自动测试":globalWorkers?"主集群（"+workers.length+" 端）":"当前作业";
         el("workerHint").textContent=test ? "此处显示本轮测试的执行记录。"
             : canStop ? "终止进程后，未提交的图块将重新排队。" : "";
-        renderWorkerCards(el("workerCards"),workers,{key,canStop,pick,
+        renderWorkerCards(el("workerCards"),workers,{key,selected,canStop,pick,
             pending:(id,event)=>pendingStops.has(stopIdentity(id,event)),stop:stopCalculation,
-            name:id=>jobItems.find(item=>item.key===id)?.filename||"其他作业"});
+            name:id=>{
+                const ref=jobItems.find(item=>item.key===id);
+                return ref?(ref.owner||"测试集群")+" · #"+ref.id+" · "+ref.filename:"其他作业";
+            }});
     }
     showTermination(tileEvents);
     const history=tileEvents.get(selected)||[], attemptsForTile=runs.filter(r=>r.start.tile===selected);
@@ -957,7 +1149,7 @@ function renderCanvas({width,height,side,cols,rows,total,done,tileState,pick}) {
         input.onchange=()=>pick(key,Math.max(0,Math.min(total-1,Math.trunc(Number(input.value))||0)));
         const thumbnail=el("tileInspectImage");
         thumbnail.hidden=!done.has(selected);
-        const source="/api/jobs/"+key+"/tiles/"+selected;
+        const source=accountUrl("/api/jobs/"+key+"/tiles/"+selected);
         if(!thumbnail.hidden&&thumbnail.getAttribute("src")!==source) thumbnail.src=source;
         return;
     }
@@ -999,7 +1191,8 @@ function renderCanvas({width,height,side,cols,rows,total,done,tileState,pick}) {
         b.classList.toggle("worker-outline",Boolean(appearance?.badge&&(state==="运行中"||assignment.latest)));
         b.classList.toggle("retry",retry);
         b.classList.toggle("selected",t===selected);
-        if(done.has(t)&&!b.querySelector("img")){const img=create("img");img.alt="已处理图块 "+t;img.src="/api/jobs/"+key+"/tiles/"+t;b.append(img);}
+        if(!done.has(t)) b.querySelector("img")?.remove();
+        if(done.has(t)&&!b.querySelector("img")){const img=create("img");img.alt="已处理图块 "+t;img.src=accountUrl("/api/jobs/"+key+"/tiles/"+t);b.append(img);}
     }
 }
 api("me").then(signedIn).catch(()=>{});

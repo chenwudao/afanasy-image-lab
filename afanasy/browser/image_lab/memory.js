@@ -82,7 +82,7 @@ function fillMemory(data) {
         el("goalChoice").value=data.goal||"balanced";
         el("goalHint").textContent=goalNotes[el("goalChoice").value]+"。"+({resident:"CPU 进程按需常驻。",auto:"系统按作业选择是否复用进程。",isolated:"每次尝试使用独立进程。"}[data.compute]||"");
     }
-    if(manual) el("goalHint").textContent="手动配置中。切换为自动配置后才可选择优化目标。";
+    if(manual) el("goalHint").textContent="所有资源项设为自动后可调整目标。";
     el("memoryTime").textContent="数据更新于 "+fmt(data.time_ms);
     el("pssValue").textContent=mib(data.pss);
     el("pssLimit").textContent=budget.limit?"软预算 "+mib(budget.limit):"未设软预算";
@@ -125,7 +125,7 @@ function fillMemory(data) {
 }
 
 async function refreshMemory(){
-    if(sampling || document.body.dataset.view!=="memory" || document.hidden)return;
+    if(sampling || user?.role!=="admin" || document.body.dataset.view!=="workbench" || document.hidden)return;
     sampling=true;
     try{
         const data=await api("memory");
@@ -141,12 +141,19 @@ async function refreshMemory(){
                     return row;
                 }):[create("li","本实例暂无恢复事件")]));
         }
-        if(data.samples?.length)fillMemory(data);
+        if(data.samples?.length){
+            fillMemory(data);
+            const pct=v=>v==null?"—":v.toFixed(1)+"%";
+            facts(el("liveReadings"),[["主机 CPU",pct(data.cpu_pct)],["服务 PSS",mib(data.pss)],
+                ["主机内存",pct(data.host_memory_pct)],["忙碌端",(data.busy??"—")+" / "+data.maximum],
+                ["就绪块",String(data.ready??"—")],["GPU",pct(data.gpu?.busy_pct)],["可用显存",data.gpu?data.gpu.free_mib+" MiB":"—"],
+                ["镜像读 / 写",numberOf(data.io?.reads)+" / "+numberOf(data.io?.writes)]]);
+        }
         else el("memoryTime").textContent="当前服务尚未提供内存采样";
     } catch(err){el("memoryTime").textContent="采样暂时不可用，"+err.message;}
     finally{sampling=false;}
 }
-el("memoryNav").onclick=()=>setView("memory");
+el("liveDetails").ontoggle=refreshMemory;
 let editingGoal=false;
 const goalNotes={eco:"自动并发最多两槽，新作业使用 CPU",balanced:"兼顾派发开销与失败重算量",performance:"优先降低计算时间，仍受 CPU 和内存限制"};
 el("goalChoice").onchange=()=>{
@@ -222,15 +229,13 @@ function renderTrace(){
     el("traceOutcome").replaceChildren(table);
 }
 
-// Rounded MiB deltas from the 4096-page run in course/results/memory-trace.json.
 function renderPageStage(){
-    const [virtual,resident,note]=[
-        [16,0,"虚拟地址增加了 16 MiB。尚未写入页面，RSS 只增加了约 4 KiB。"],
-        [16,8,"触碰 2,048 个页面，新增 2,048 次次缺页，约 8 MiB 进入驻留集。"],
-        [16,16,"4,096 个页面都已写入，驻留集增加约 16 MiB。此阶段没有新增主缺页。"],
-        [16,0,"执行 MADV_DONTNEED 后，虚拟映射仍在，RSS 回落约 16 MiB。"],
-        [0,0,"解除映射后，地址空间回到申请前，RSS 与初始值相差约 12 KiB。"]
-    ][Number(el("pageStage").value)];
+    const samples=window.pageSamples;
+    if(!samples)return;
+    const current=samples[Number(el("pageStage").value)+1],first=samples[0];
+    const virtual=((current.VmSize-first.VmSize)/1024).toFixed(2);
+    const resident=((current.VmRSS-first.VmRSS)/1024).toFixed(2);
+    const note="相对初始状态，次缺页增加 "+(current.minor-first.minor)+" 次，主缺页增加 "+(current.major-first.major)+" 次。";
     el("pageBars").replaceChildren(...[["虚拟地址空间",virtual],["实际驻留 RSS",resident]].map(([name,value])=>{
         const line=create("div");
         const bar=create("progress");
@@ -245,16 +250,3 @@ function renderPageStage(){
 
 el("traceInput").onchange=el("traceCapacity").onchange=el("traceStep").oninput=renderTrace;
 el("pageStage").onchange=renderPageStage;
-function selectMemoryTab(lab){
-    el("memoryTime").hidden=lab;
-    el("perfTab").setAttribute("aria-pressed","false");
-    el("performance").hidden=true;
-    el("liveTab").setAttribute("aria-pressed",String(!lab));
-    el("labTab").setAttribute("aria-pressed",String(lab));
-    el("memoryLive").hidden=lab;
-    el("memoryLab").hidden=!lab;
-    if(lab){renderPageStage();renderTrace();}
-    else refreshMemory();
-}
-el("liveTab").onclick=()=>selectMemoryTab(false);
-el("labTab").onclick=()=>selectMemoryTab(true);

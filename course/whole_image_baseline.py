@@ -11,6 +11,7 @@ import tempfile
 import time
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 from filter_benchmark import benchmark_cluster, cpu_seconds
@@ -22,7 +23,7 @@ def run(args):
         folder = Path(path)
         src, dst = folder / "in.png", folder / "out.png"
         for width, height in [(257, 193), (1025, 769), (2048, 2048)]:
-            image = np.random.default_rng(47).integers(0, 256, (height, width, 3), np.uint8)
+            image = photo(47, width, height)
             cv2.imwrite(str(src), image)
             encoded = src.read_bytes()
             for n in range(3):

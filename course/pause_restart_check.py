@@ -7,6 +7,7 @@ import tempfile
 import secrets
 
 import cv2
+from photo_set import photo
 import numpy as np
 
 import integration
@@ -35,7 +36,7 @@ def check(root):
         return [session(app, n, password) for n in ("alice", "bob", "manager")]
 
     alice, bob, manager = start()
-    image = np.random.default_rng(7).integers(0, 256, (130, 150, 3), np.uint8)
+    image = photo(7, 150, 130)
 
     def upload(client):
         r = client.post(

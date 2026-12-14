@@ -41,7 +41,7 @@ RANGES = {
     "aging": (1, 2147483647),
     "gpuPool": (0, 1024),
 }
-PERSONAL = {"workers", "layout", "cols", "rows", "side"}
+
 AUTO = {"mode": "auto", "goal": "balanced", "manual": {}}
 
 
@@ -69,7 +69,7 @@ def grid_size(m):
     return m.get("cols", 1) * m.get("rows", 1)
 
 
-def validate(body, hardware, personal=False):
+def validate(body, hardware):
     if not isinstance(body, dict) or set(body) - {"mode", "goal", "manual"}:
         raise ValueError("invalid_settings")
     mode = body.get("mode")
@@ -77,14 +77,12 @@ def validate(body, hardware, personal=False):
     if not isinstance(manual, dict):
         raise ValueError("invalid_settings")
     if mode == "auto":
-        if manual or body.get("goal", "balanced") not in GOALS or (personal and "goal" in body):
+        if manual or body.get("goal", "balanced") not in GOALS:
             raise ValueError("conflicting_mode")
-        return dict(mode=mode, manual={}, **({} if personal else {"goal": body.get("goal", "balanced")}))
+        return dict(mode=mode, manual={}, goal=body.get("goal", "balanced"))
     if mode != "manual" or body.get("goal") is not None or not manual:
         raise ValueError("conflicting_mode")
     for k, v in manual.items():
-        if personal and k not in PERSONAL:
-            raise ValueError("not_personal")
         if k in VALUES:
             if v not in VALUES[k]:
                 raise ValueError("invalid_" + k)
@@ -96,29 +94,23 @@ def validate(body, hardware, personal=False):
             raise ValueError("unknown_field")
     if manual.get("cpu", 1) > hardware.get("cpu", 1):
         raise ValueError("invalid_cpu")
-    if personal:
-        if grid_size(manual) > 128:
-            raise ValueError("invalid_grid")
-        if manual.get("workers", 1) > hardware["workers"]:
-            raise ValueError("invalid_workers")
-    else:
-        if hardware.get("ceiling") and manual.get("memory", 0) > hardware["ceiling"]:
-            raise ValueError("invalid_memory")
-        budget = min(manual.get("memory", 768), hardware["available"])
-        if manual.get("workers", 1) > max(1, (budget - 128) // 16):
-            raise ValueError("worker_budget")
-        if max(manual.get("pool", 0), manual.get("decode", 0)) > manual.get("memory", 768):
-            raise ValueError("memory_budget")
-        if manual.get("poolUser", 0) > manual.get("pool", 32):
-            raise ValueError("pool_budget")
-        if manual.get("backend") == "cuda" and not hardware["cuda"]:
-            raise ValueError("cuda_unavailable")
-        if manual.get("gpuPool") and (
-            manual.get("compute") != "resident" or manual.get("backend") != "cuda"
-        ):
-            raise ValueError("gpu_pool_requires_cuda")
-        if manual.get("virtual") and manual.get("backend") == "cuda":
-            raise ValueError("cuda_address_space")
+    if hardware.get("ceiling") and manual.get("memory", 0) > hardware["ceiling"]:
+        raise ValueError("invalid_memory")
+    budget = min(manual.get("memory", 768), hardware["available"])
+    if manual.get("workers", 1) > max(1, (budget - 128) // 16):
+        raise ValueError("worker_budget")
+    if max(manual.get("pool", 0), manual.get("decode", 0)) > manual.get("memory", 768):
+        raise ValueError("memory_budget")
+    if manual.get("poolUser", 0) > manual.get("pool", 32):
+        raise ValueError("pool_budget")
+    if manual.get("backend") == "cuda" and not hardware["cuda"]:
+        raise ValueError("cuda_unavailable")
+    if manual.get("gpuPool") and (
+        manual.get("compute") != "resident" or manual.get("backend") != "cuda"
+    ):
+        raise ValueError("gpu_pool_requires_cuda")
+    if manual.get("virtual") and manual.get("backend") == "cuda":
+        raise ValueError("cuda_address_space")
     grid = manual.get("layout")
     if grid == "grid":
         if (
@@ -136,13 +128,18 @@ def validate(body, hardware, personal=False):
 
 
 def boot(args, store, hardware):
+    os.environ["TILEFLOW_ELASTIC_QUEUE"]="0"
     saved = read_json(store / "resources.json")
     os.environ["TILEFLOW_LIMITS"] = json.dumps(hardware)
     if not saved:
+        if args.route=="auto" and "IMAGE_LAB_MAX_ACTIVE" not in os.environ:
+            os.environ["TILEFLOW_ELASTIC_QUEUE"]="1"
         mode = "auto" if args.route == "auto" else "manual"
         os.environ["TILEFLOW_RESOURCE_MODE"] = mode
         return
     os.environ["TILEFLOW_RESOURCE_MODE"] = saved["mode"]
+    if saved["mode"]=="auto":
+        os.environ["TILEFLOW_ELASTIC_QUEUE"]="1"
     m = saved["manual"]
     # Use neutral safety thresholds for fields left on automatic in manual mode.
     args.goal = saved.get("goal", "balanced")
@@ -155,7 +152,9 @@ def boot(args, store, hardware):
     args.cache_policy = m.get("cache", "lru")
     args.png = m.get("png", "auto")
     args.pipeline = m.get("pipeline", "fast")
-    args.scheduler = m.get("scheduler", "priority")
+    # With no explicit policy, the settings page delegates to the adaptive scheduler.
+    # An instance started without saved settings still honors its CLI classroom policy.
+    args.scheduler = m.get("scheduler", "adaptive")
     args.aging_ms = m.get("aging", 30000)
     args.compute = m.get("compute", "auto")
     args.route = "auto"
@@ -209,8 +208,15 @@ def apply_pending(store):
     original = None
     try:
         apply_memory_limit(body["manual"])
-        original = resize(store, body["manual"].get("disk"))
-        os.replace(pending, store / "resources.json")
+        approved = body.pop("approved_disk", None)
+        original = resize(store, approved or body["manual"].get("disk"))
+        if approved:
+            # A capacity approval does not convert command-line defaults to saved overrides.
+            if "disk" in body["manual"]:
+                atomic_text(store / "resources.json", json.dumps(body))
+            pending.unlink(missing_ok=True)
+        else:
+            os.replace(pending, store / "resources.json")
     except (OSError, RuntimeError, subprocess.SubprocessError):
         if original:
             os.replace(original, store / "disk.img")

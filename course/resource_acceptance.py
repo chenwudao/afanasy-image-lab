@@ -15,11 +15,13 @@ from memory_acceptance import ports
 from worker_scaling import login
 from integration import until
 from image_store import fs
+from hardware_plan import cpu_groups
 
 
 def exercise():
     args = ports()
     args.cores = 4
+    auto_cores = len(cpu_groups(sorted(os.sched_getaffinity(0))[:args.cores]))
     args.unit_memory = 768
     with benchmark_cluster(
         args,
@@ -57,7 +59,8 @@ def exercise():
             return result
 
         def upload(client, size):
-            image = np.random.default_rng(391).integers(0, 256, (size, size + 1, 3), np.uint8)
+            from photo_set import photo
+            image = photo(0,size+1,size)
             payload = cv2.imencode(".png", image)[1].tobytes()
             r = client.post(
                 url + "jobs",
@@ -77,7 +80,7 @@ def exercise():
         assert get(admin, prefs)["managed"]
         assert alice.get(prefs, timeout=5).status_code == 403
         assert alice.post(prefs, json={"mode": "auto"}, timeout=5).status_code == 403
-        assert alice.post(own, json=dict(mode="manual", manual=dict(cpu=1)), timeout=5).status_code == 400
+        assert alice.post(own, json=dict(mode="manual", manual=dict(cpu=1)), timeout=5).status_code == 403
         assert (
             admin.post(
                 prefs, json=dict(mode="manual", goal="eco", manual=dict(workers=1)), timeout=5
@@ -88,15 +91,13 @@ def exercise():
             admin.post(prefs, json=dict(mode="auto", manual=dict(memory=500)), timeout=5).status_code
             == 400
         )
-        alice.post(
-            own,
-            json=dict(mode="manual", manual=dict(layout="grid", cols=3, rows=2, workers=1)),
-            timeout=5,
-        ).raise_for_status()
+        assert alice.post(own, json=dict(mode="manual", manual=dict(layout="grid", cols=3, rows=2, workers=1)), timeout=5).status_code == 403
+        assert alice.post(own, json={"display_name":"Alice"}, timeout=5).json()["display_name"] == "Alice"
+        assert "workers" not in get(alice, own)
         a = upload(alice, 800)
         assert admin.post(prefs, json=dict(mode="auto"), timeout=5).status_code == 409
         digest = complete(alice, a)
-        assert get(alice, a)["route"]["planned_slots"] == 1
+        assert 1 <= get(alice, a)["route"]["planned_slots"] <= args.workers
         b = upload(bob, 400)
         complete(bob, b)
         assert get(bob, b)["committed"] == [0]
@@ -104,7 +105,7 @@ def exercise():
         assert {o["owner"] for o in inventory["owners"]} == {"alice", "bob"}
         tenant = get(alice, storage)
         assert not tenant["disk"] and len(tenant["jobs"]) == 1 and "bob" not in json.dumps(tenant)
-        assert tenant["jobs"][0]["committed"] == 6
+        assert tenant["jobs"][0]["committed"] == len(get(alice,a)["committed"])
         assert "inode" not in tenant["jobs"][0]["files"][0]
         manual = dict(
             mode="manual",
@@ -142,7 +143,7 @@ def exercise():
         c = upload(alice, 300)
         complete(alice, c)
         task = get(alice, c)
-        assert task["grid_x"] == 2 and task["grid_y"] == 2 and task["route"]["planned_slots"] == 1
+        assert task["grid_x"] == 2 and task["grid_y"] == 2 and 1 <= task["route"]["planned_slots"] <= 3
         events = get(alice, c + "/events")["events"]
         pid = next(e["pid"] for e in events if e["state"] == "started")
         assert str(pid) in (cg / "cgroup.procs").read_text().split()
@@ -156,7 +157,8 @@ def exercise():
         auto = configure(dict(mode="auto", goal="performance"))
         assert int((cg / "memory.max").read_text()) == 768 * 1024**2
         assert auto["goal"] == "performance" and auto["mode"] == "auto"
-        assert auto["effective"]["logical_cpus"] == 4 and complete(alice, a) == digest
+        assert auto["effective"]["scheduler"] == "adaptive"
+        assert auto["effective"]["logical_cpus"] == auto_cores and complete(alice, a) == digest
         assert len(list(root.glob("disk-before-*.img"))) == 1
         fs("verify", root=root)
         return dict(

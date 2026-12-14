@@ -1,26 +1,65 @@
 /* Keep configuration and disk pages within the authenticated workspace. */
+dialog {padding:26px;border:1px solid var(--line);border-radius:16px;width:min(450px,calc(100vw - 28px));color:var(--ink);box-shadow:0 20px 70px #001c3440;}
+dialog::backdrop {background:#11273766;backdrop-filter:blur(3px);}
+dialog h2 {font-size:20px;}
+dialog .heading {margin-bottom:18px;}
+dialog .heading button {border:none;background:var(--wash);border-radius:50%;font-size:21px;line-height:1;padding:0 9px;}
+dialog .primary {background:var(--accent);color:white;width:100%;font-weight:600;border:0;padding:11px;}
+.guide-steps {list-style:none;counter-reset:guide;padding:0;margin:16px 0 22px;display:grid;gap:15px;}
+.guide-steps li {counter-increment:guide;position:relative;padding-left:38px;}
+.guide-steps li::before {content:counter(guide);position:absolute;left:0;top:0;background:var(--tint);color:var(--accent);border-radius:8px;text-align:center;font-weight:650;width:27px;line-height:27px;}
+.guide-steps p,#actionNote {font-size:13px;color:var(--muted);line-height:1.75;}
+#guide:not([open]),#accountDialog:not([open]) {display:none;}
+#guideButton {background:none;color:#dce9ec;border:0;font-size:13px;padding-inline:0;white-space:nowrap;}
+body[data-view=projection] #guideButton,body:not([data-role]) #guideButton { display:none; }
+#identity strong {max-width:12ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.login-links {display:flex;align-items:center;justify-content:space-between;}
+#login .login-links button {background:transparent;border:0;color:var(--accent);padding:0;font-size:13px;min-height:28px;}
+#login button[type=submit],#login>button {font-size:15px;}
+#login h1 {color:var(--ink);font-size:26px;letter-spacing:-.035em;}
+#login input {padding-inline:12px;}
+#login:not([hidden]) ~ #notice {max-width:380px;margin:16px auto;}
+#login input:focus,#accountAction input:focus,#profileForm input:focus {outline:2px solid #44a58d;outline-offset:1px;}
+#accountPane {display:grid;align-items:start;grid-template-columns:minmax(280px,2fr) minmax(330px,3fr);gap:20px;margin-top:20px;}
+.profile-title {display:flex;align-items:center;gap:14px;}
+.profile-title h2 {overflow-wrap:anywhere;}
+#avatar {display:grid;flex:none;place-items:center;background:var(--tint);color:var(--accent);width:54px;height:54px;border-radius:50%;font-size:24px;font-weight:600;}
+#accountRole {font-size:13px;color:var(--muted);}
+#accountPane #profileForm {display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-top:20px;}
+#profileForm label {flex:1 1 140px;}
+#profileForm button {min-width:74px;}
+#profileStatus:not(:empty),#inviteCode:not(:empty) {color:var(--accent);margin-top:10px;}
+#accountAction [hidden] {display:none;}
+#actionResult:empty {display:none;}
+#actionResult {color:#983628;overflow-wrap:anywhere;}
+#accountAction:has(#accountSubmit[hidden]) #actionResult {padding:12px;background:var(--tint);border-radius:7px;color:var(--accent);font:15px var(--mono);user-select:all;}
+.account-line {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+.account-line button {min-width:102px;}
+#closeAccount {color:#aa352b;}
+#accountSubmit.danger {background:#a63329;border-color:#a63329;}
+.goal-card {display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.goal-card label {flex:1 1 150px;}
+.preference>label {color:var(--ink);font-size:14px;font-weight:500;}
+.preference.chosen select {color:var(--accent);border-color:#79b0a5;background-color:#f6fbf9;}
+#systemPane {margin-top:18px;}
+#systemPane .preference select {width:100%;}
+#systemPane .preference {padding:10px 0;}
+#systemPane .preference:last-child {padding-bottom:0;}
+#systemPane .preference:first-of-type {margin-top:12px;}
 body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools, #jobArticle, #toolsToggle) { display:none; }
 .control-page { grid-column:1/-1; min-width:0; }
 .control-layout,.control-page form { display:grid; gap:18px; min-width:0; }
 .control-layout { grid-template-columns:minmax(0, 1fr) minmax(260px, 310px); align-items:start; }
 .control-page h2 { font-size:17px; }
-.setting-card,.settings-footer { background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:clamp(14px,2vw,24px); min-width:0; }
+.setting-card { background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:clamp(14px,2vw,24px); min-width:0; }
 #settingGroups { display:grid; gap:18px; }
-.mode-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
-.mode-cards label { display:flex; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:16px; gap:12px; cursor:pointer; }
-.mode-cards label:has(:checked) { background:#edf8f4; border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent); }
-.mode-cards strong,.preference strong { color:var(--ink); font-size:14px; font-weight:600; }
 #resourceForm small,#storagePanel small { display:block; color:var(--muted); font-size:12px; line-height:1.65; margin-top:3px; }
-#resourceForm input:is([type=radio],[type=checkbox]) { width:17px; height:17px; min-height:0; margin:2px 0 0; flex:none; accent-color:var(--accent); }
 #resourceForm :is(select,input):disabled { background-color:#f5f7f7; color:#697a7b; opacity:.85; cursor:not-allowed; }
 #settingsGoalRow { max-width:300px; }
 #resourceExplanation,#changeScope { margin:12px 0 0; }
 .preference { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,34%); align-items:center; gap:16px; padding:15px 0; border-top:1px solid var(--line); }
 .preference:first-of-type { margin-top:15px; }
 .preference:last-child { padding-bottom:0; }
-.preference>div>label:not(.number-field){display:flex; gap:10px;align-items:center;cursor:pointer}
-.preference small { padding-left:27px; }
-.preference.chosen strong { color:var(--accent); }
 .field-input { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
 .number-field { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; flex:1 1 80px; }
 .number-field input { font-variant-numeric: tabular-nums; }
@@ -29,7 +68,9 @@ body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools,
 #effectiveSettings>div { display:flex; gap:16px; justify-content:space-between; font-size:13px; padding:10px 0; border-bottom:1px solid var(--line); }
 #effectiveSettings dt { color:var(--muted); }
 #effectiveSettings dd { font-weight:600; text-align:right; }
-.settings-footer { position:sticky; bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 5px 18px #123e3510;z-index:2; }
+.settings-footer { margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+.settings-footer button {flex:1;white-space:nowrap;}
+#settingsResult:empty {display:none;}
 #settingsResult { flex:1 1 210px; font-size:13px;color:var(--accent); }
 #settingsResult.warning { color:#a53727; }
 #saveSettings { background:var(--accent); color:white; padding-inline:20px; }
@@ -61,6 +102,7 @@ body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools,
 .file-list :is(th,td):first-child {text-align:left;}
 .file-list th {position:sticky;top:0;color:var(--muted);background:var(--wash);}
 @media(max-width:990px) {
+    #accountPane {grid-template-columns:minmax(0,1fr);}
     .control-layout{grid-template-columns:minmax(0,1fr);}
     .actual{position:static;}
     #viewNav{gap:12px;}
@@ -70,14 +112,32 @@ body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools,
 @media(max-width:760px) {
     #viewNav { overflow-x:auto; gap:18px; max-width:100%; }
     #viewNav button { flex:none; }
-    #settingsScope {font-size:12px;}
-    .mode-cards,.preference { grid-template-columns:minmax(0,1fr);gap:9px; }
-    .mode-cards label{padding:12px;}
-    .field-input{padding-left:27px;}
+    .preference { grid-template-columns:minmax(0,1fr);gap:9px; }
     #storageSearch {width:100%;}
     #storageOwners{display:flex;gap:7px;overflow-x:auto;}
     #storageOwners button{min-width:180px;}
-    .settings-footer{position:static;padding:12px;}
+    .settings-footer{padding:0;}
     .settings-footer p{flex-basis:100%;}
     #saveSettings{flex:1;}
 }
+#explorer {margin-bottom:18px;}
+#treeModeLabel {display:flex;align-items:center;white-space:nowrap;}
+.explorer-grid {display:grid;grid-template-columns:minmax(260px,35%) minmax(0,1fr);margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+#folderTree {background:#f6f9fb;padding:12px;max-height:430px;overflow:auto;}
+#folderTree :is(button,summary) {display:flex;align-items:center;gap:8px;background:transparent;width:100%;border:0;text-align:left;padding:7px 9px;font-weight:500;}
+#folderTree button:hover,#folderTree summary:hover,#folderTree button[aria-current] {background:#dfefeb;color:var(--accent);}
+#folderTree summary:before {content:"";flex:none;border-radius:2px;background:#e1af58;width:15px;height:11px;box-shadow:-3px -4px 0 -2px #ebc584;}
+#folderTree span {flex:1;overflow-wrap:anywhere;}
+#folderTree small,#blockDiagram small {color:var(--muted);font-size:12px;}
+#folderTree details>div {padding-left:12px;margin-left:12px;border-left:1px solid var(--line);}
+#folderTree code {display:block;padding:4px 8px;font-size:11px;overflow-wrap:anywhere;}
+.explorer-detail {padding:22px;min-width:0;}
+#allocationInfo,#folderTree p {color:var(--muted);font-size:13px;margin:10px 0;}
+#blockDiagram {display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+#blockDiagram section {padding:14px;border:1px solid var(--line);border-top:3px solid #56869f;border-radius:7px;flex:1 1 122px;}
+#blockDiagram section:nth-child(2) {border-top-color:var(--accent);}
+#blockDiagram section:nth-child(3) {border-top-color:#b7c6ce;}
+#blockDiagram section p {margin-block:7px;}
+#blockDiagram span {font:13px var(--mono);padding:8px 10px;background:var(--tint);color:var(--accent);border-radius:5px;}
+#blockPages {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;}
+@media(max-width:760px){.explorer-grid{grid-template-columns:minmax(0,1fr);}#folderTree{max-height:240px;}.explorer-detail{padding:12px;}}

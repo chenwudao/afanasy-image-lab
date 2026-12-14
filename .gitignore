@@ -84,4 +84,7 @@ ipch
 !/course/results/p15-trials.json.gz
 !/course/results/p3-load.json.gz
 !/course/results/continuous-trials.json.gz
+!/course/results/endurance.json.gz
+!/course/results/user-scale.json.gz
+!/course/results/photos/*.json.gz
 /output/playwright/

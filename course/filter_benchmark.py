@@ -15,6 +15,7 @@ import threading
 import time
 
 import cv2
+from photo_set import photo
 import numpy as np
 import requests
 
@@ -62,7 +63,8 @@ def gpu_monitor(backend):
 def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=False, launcher_args=(), restart=False, profile=False, image_blocks=None):
     unit = "image-filter-" + secrets.token_hex(5)
     url = f"http://127.0.0.1:{args.port}/api/"
-    with tempfile.TemporaryDirectory() as folder, requests.Session() as session:
+    live_root=getattr(args,"live_root",None)
+    with tempfile.TemporaryDirectory(dir=live_root) as folder, requests.Session() as session:
         root = Path(folder)
         if image_blocks:
             from image_store import fs
@@ -79,6 +81,8 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
             PYTHONDONTWRITEBYTECODE="1",
             PATH=os.environ["PATH"],
         )
+        if live_root:
+            settings["IMAGE_LAB_PRESET_ROOT"]=str(live_root)
         if getattr(args,"checkpoint",None):
             settings.update(IMAGE_LAB_TEST_CRASH_POINT=args.checkpoint,
                             IMAGE_LAB_TEST_CRASH_MARKER=str(root/"crash-point"))
@@ -89,6 +93,8 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
                 settings["TILEFLOW_REFERENCE_PNG"] = "1"
         if getattr(args,"unit_memory",None):
             settings["TILEFLOW_UNIT_MEMORY_MIB"]=str(args.unit_memory)
+        if getattr(args,"active_jobs",None):
+            settings["IMAGE_LAB_MAX_ACTIVE"]=str(args.active_jobs)
         cap = memory_limit or ("384M" if low else None)
         limits = ["-p", f"MemoryMax={cap}", "-p", "MemorySwapMax=0"] if cap else []
         if restart:
@@ -119,6 +125,8 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
                 str(args.native_port),
                 "--workers",
                 str(args.workers),
+                "--image-mib",
+                "128",
                 *launcher_args,
             ],
             check=True,
@@ -160,11 +168,17 @@ def benchmark_cluster(args, backend, low, *, memory_limit=None, storage_metrics=
             yield root, session, cg, mask, url, unit
         finally:
             subprocess.run(["systemctl", "--user", "stop", unit], check=False)
+            if live_root:
+                # A live baseline has a separate temporary image per worker count.
+                # Retire only its transient viewer indexes, keeping the raw report.
+                for entry in (live_root/"jobs").glob("*.json"):
+                    if json.loads(entry.read_bytes()).get("root")==root.name:
+                        entry.unlink(missing_ok=True)
 
 
 def trial(args, op, backend, width, height, batch, low):
     images = [
-        np.random.default_rng(i).integers(0, 256, (height, width, 3), np.uint8) for i in range(batch)
+        photo(i, width, height) for i in range(batch)
     ]
     uploads = [cv2.imencode(".png", image)[1].tobytes() for image in images]
     expected = [serial_reference(image, op) for image in images]
