@@ -16,6 +16,7 @@
 #include "jobaf.h"
 #include "image_schedule.h"
 #include <fstream>
+#include <set>
 #ifdef LINUX
 #include "../image_lab/tile_store.h"
 #endif
@@ -1024,26 +1025,27 @@ void JobAf::refreshImageQueue()
 
 bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
 {
-    // A lower limit drains excess slots without interrupting running attempts.
-    if (const char *root = std::getenv("IMAGE_LAB_ROOT")) {
-        const std::string name = render->getName();
-        const std::string prefix = "image-render-";
-        if (name.compare(0, prefix.size(), prefix) == 0) {
-            unsigned limit = 0;
-            std::ifstream config(std::string(root) + "/active-slots");
-            const auto index = std::strtoul(name.c_str()+prefix.size(), nullptr, 10);
-            // Rank enabled workers so draining worker zero cannot stall a one-slot pool.
-            auto rank = index;
-            std::ifstream holds(std::string(root) + "/worker-holds");
-            unsigned held;
-            while (holds >> held) {
-                if (held == index) return false;
-                if (held < index && rank > 0) --rank;
-            }
-            if ((config >> limit) && limit > 0 && rank >= limit)
-                return false;
-        }
+    unsigned limit=0;
+    std::set<unsigned> held;
+    if (const char *root=std::getenv("IMAGE_LAB_ROOT")) {
+        std::ifstream config(std::string(root)+"/active-slots");
+        config >> limit;
+        std::ifstream holds(std::string(root)+"/worker-holds");
+        unsigned index;
+        while (holds >> index) held.insert(index);
     }
+    unsigned slots=0;
+    for (RenderContainerIt it(RenderAf::renderContainer()); it.render(); it.next()) {
+        auto *worker=it.render();
+        const std::string name=worker->getName();
+        if (worker->isOffline() || name.find("image-render-")!=0) continue;
+        const unsigned index=std::strtoul(name.c_str()+13,nullptr,10);
+        const unsigned rank=index-std::distance(held.begin(),held.lower_bound(index));
+        if (held.count(index) || (limit && rank>=limit)) {
+            if (worker==render) return false;
+        } else ++slots;
+    }
+    unsigned urgentRunning=0;
 	static image_schedule::Scheduler scheduler;
     static const int64_t threshold = []() -> int64_t {
         const char *value = std::getenv("IMAGE_LAB_AGING_MS");
@@ -1054,7 +1056,9 @@ bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
     std::vector<std::pair<JobAf *, int>> targets;
     for (JobContainerIt it(ms_jobs); it.job(); it.next()) {
         JobAf *job = it.job();
-        if (!job->isImageJob() || job->m_image_ready_order.empty() || !job->canRun() || !job->canRunOn(render))
+        if (!job->isImageJob()) continue;
+        if (job->getPriority()==100) urgentRunning+=job->getRunningTasksNum();
+        if (job->m_image_ready_order.empty() || !job->canRun() || !job->canRunOn(render))
             continue;
         if (!job->m_user->canRun() || !job->m_user->canRunOn(render) ||
             !job->m_branch_srv->canRun() || !job->m_branch_srv->canRunOn(render))
@@ -1084,7 +1088,7 @@ bool JobAf::solveImageTile(RenderAf *render, MonitorContainer *monitoring)
         targets.emplace_back(job,tile);
     }
     if (ready.empty()) return false;
-    const auto decision=scheduler.choose(ready,image_schedule::policy(),threshold);
+    const auto decision=scheduler.choose(ready,image_schedule::policy(),threshold,slots,urgentRunning);
     const auto &target=targets[decision.index];
     if (target.first!=this) return false;
     const auto &candidate=ready[decision.index];

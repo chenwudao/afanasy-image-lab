@@ -8,14 +8,15 @@ from image_store import names, read
 from submit import submit
 
 
-def check_crashes(runtime, start, shutdown, launch, processes, events, until, done, points=("computing","before-confirm","before-stitch"), record=None):
+def check_crashes(runtime, start, shutdown, launch, processes, events, until, done, points=("computing","before-confirm","before-stitch"), record=None, observe=None):
     import cv2
     import numpy as np
 
     width, height, side = 130, 150, 64
     tiles = set(range(9))
-    rgb = np.frombuffer(bytes(i % 251 for i in range(width*height*3)), np.uint8)
-    serial = (255-rgb).reshape(height,width,3)
+    from photo_set import photo
+    rgb = cv2.cvtColor(photo(1, width, height), cv2.COLOR_BGR2RGB)
+    serial = 255 - rgb
 
     def committed(directory):
         return {int(n[5:-4]) for n in names(directory) if n.startswith("tile-") and n.endswith(".rgb")}
@@ -85,5 +86,7 @@ def check_crashes(runtime, start, shutdown, launch, processes, events, until, do
         assert np.array_equal(actual,serial)
         if record:
             record(point, sorted(before), elapsed)
+        if observe:
+            observe(point, sorted(before), sorted(tiles-before))
         print(f"PASS crash {point}: checkpoint={sorted(before)}, "
               f"recomputed={sorted(tiles-before)}, 9 counted, 0/19500 differing pixels")

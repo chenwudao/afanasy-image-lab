@@ -1,8 +1,8 @@
 "use strict";
 document.addEventListener("DOMContentLoaded", () => {
     const panel=el("presetPanel"), nav=panel.querySelector(".lab-tabs");
-    const {node,button,table,download,bars,report,labels,format,request}=window.TestReport;
-    let tab="templates", catalog, system, draft, selected=0, mode="form", currentRun, tick, revision=0;
+    const {libraryAction,restoreList,node,button,table,download,bars,report,labels,format,request}=window.TestReport;
+    let tab="templates", catalog, system, draft, selected="T01", mode="form", currentRun, tick, revision=0;
     let pending, jsonEditor, editorError="";
     const host=node("div","tc"), message=node("p","tc-message"), tabs={};
     const hardware=node("span","tc-hardware");
@@ -16,6 +16,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     nav.append(hardware);
 
+    function singlePlan(group){
+        const check=catalog.templates.find(t=>t.code===(group.parent||group.code)).checks.find(c=>c.id===group.check);
+        return {version:1,name:check.title,category:"special",special:check.id};
+    }
+    function checkDetails(box,check){
+        box.append(node("h2","",check.title),window.helpNote("测试场景",check.scenario),
+            window.helpNote("通过条件",check.expected));
+    }
     function highlight(key){
         tab=key;
         hardware.hidden=key==="cases";
@@ -34,18 +42,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if(key==="cases"){
             const token=revision;
             return window.TestReplay.show(host,group,()=>token===revision,()=>open("records"),
-                id=>{currentRun=id;open("records");});
+                id=>{currentRun=id;open("records");},()=>open("cases"));
         }
         const requestId=revision;
         try{
             if(!catalog)host.textContent="正在读取本机配置…";
             const [data,settings]=await Promise.all([key==="records"&&catalog||request("catalog"),api("settings/system")]);
             if(requestId!==revision)return;
-            if(data.workspaceVersion!==3||!data.templates.every(t=>Array.isArray(t.checks))){
+            if(data.workspaceVersion!==4||!Array.isArray(data.groups)||!data.templates.every(t=>Array.isArray(t.checks))){
                 host.replaceChildren();
                 throw Error("测试服务版本与页面不一致，请更新后端服务后刷新页面。");
             }
             catalog=data; system=settings;
+            const hidden=new Set(data.deleted?.map(g=>g.code));
+            catalog.available=data.templates.filter(t=>!hidden.has(t.code));
+            for(const t of data.templates){
+                t.checks=t.checks.filter(c=>!hidden.has("check-"+c.id));
+            }
             if(key==="custom"&&(!Array.isArray(data.datasets)||!data.datasets.length)){
                 // Older servers only advertise the dataset of each preset.
                 const known=[...new Set(data.templates.map(t=>t.plan?.workload?.dataset).filter(Boolean))];
@@ -58,7 +71,10 @@ document.addEventListener("DOMContentLoaded", () => {
             host.replaceChildren();
             if(key==="templates")templates();
             if(key==="custom"){
-                if(!draft)draft={...structuredClone(catalog.templates[0].plan),category:"T01"};
+                if(!draft){
+                    const first=catalog.available[0];
+                    draft=first?structuredClone(first.plan):{...structuredClone(catalog.templates[0].plan),category:"custom",name:"新测试",checks:[]};
+                }
                 custom();
             }
             if(key==="records")await records();
@@ -128,21 +144,95 @@ document.addEventListener("DOMContentLoaded", () => {
             button("采用调整并预览",()=>load({...plan,base,name:plan.name+"（本机适配）"})));
         return box;
     }
+    const coreSpecs={
+        T10:["frames","页框数量",3,1,8,"FIFO / LRU / Clock / OPT","缺页次数、写回次数、耗时"],
+        T11:["blocks","缓存块数",2,1,4,"LRU / FIFO / Clock","命中次数、磁盘读取、耗时"],
+        T12:["sizeMiB","镜像容量 MiB",32,16,128,"16 / 32 / 64 MiB","备份与恢复耗时、一致性"],
+        T13:["point","服务中断点","all",0,0,"计算中 / 确认前 / 拼图前","保留块、重算块、恢复耗时"],
+        T14:["pairs","每档请求对数（偶数）",24,4,200,"银行家 / 检测回退 × 0%、50%、100% 反向申请","请求吞吐、申请 P95、暂缓、解除与重试"]
+    };
+    function coreForm(template,editor,refresh){
+        const [key,title,initial,min,max,compare,metrics]=coreSpecs[template.code];
+        const sectionBox=section("核心实验",true,template.plan.name,"report"),fields=node("div","tc-fields");
+        const exe=draft.execution??={};
+        const number=(name,value,lo,hi,change)=>{
+            const field=input(value,change,"number");
+            Object.assign(field,{min:lo,max:hi,step:1});return label(name,field);
+        };
+        const update=v=>{draft.experiment={[key]:v};refresh();};
+        const value=draft.experiment?.[key]??initial;
+        fields.append(label("测试名称",input(draft.name,v=>{draft.name=v;refresh();})),
+            number("重复轮次",exe.repetitions??3,1,10,v=>{exe.repetitions=v;refresh();}),
+            number("每次超时（秒）",exe.timeout??300,10,3600,v=>{exe.timeout=v;refresh();}),
+            label("失败处理",select([["stop","立即停止"],["continue","继续下一次"]],exe.failure||"stop",v=>{exe.failure=v;refresh();})));
+        if(key==="point"){
+            fields.append(label(title,select([["all","全部三个时点"],["computing","计算中"],
+                ["before-confirm","提交确认前"],["before-stitch","拼图前"]],value,update)));
+        }else{
+            const slider=number(title,value,min,max,update);
+            if(key==="sizeMiB"){
+                slider.hidden=draft.experiment?.sizeMiB==null;
+                fields.append(label("容量方案",select([["compare","16 / 32 / 64 MiB 对照"],["fixed","固定容量"]],
+                    slider.hidden?"compare":"fixed",v=>{
+                        if(v==="compare")delete draft.experiment;else draft.experiment={sizeMiB:initial};
+                        custom();
+                    })));
+            }
+            fields.append(slider);
+        }
+        sectionBox.append(fields,window.helpNote("每轮验证",template.checks[0].expected));
+        editor.append(heading(template.plan.name,template.question),sectionBox,window.helpNote("测量指标",metrics));
+        refresh();
+    }
     function templates(baseline=false){
         const list=node("div","tc-list"), box=node("article","tc-sheet"), layout=node("div","tc-layout");
-        list.append(node("h3","","标准测试"));
-        catalog.templates.forEach((item,i)=>{
-            const b=button("",()=>{selected=i;host.replaceChildren();templates();});
-            b.append(node("span","tc-code",item.code),node("span","",item.plan.name));
-            b.setAttribute("aria-pressed",String(i===selected));list.append(b);
+        list.append(node("h3","","测试目的与功能类别"));
+        if(catalog.deleted?.length)list.append(restoreList("presets",catalog.deleted,()=>open("templates")));
+        const group=catalog.groups.find(g=>g.code===selected)||catalog.groups[0];
+        if(!group){
+            box.append(node("h2","","暂无预设"));
+            layout.append(list,box);host.append(layout);return;
+        }
+        selected=group.code;
+        window.TestReplay.classified(list,catalog.groups,selected,(parent,g)=>{
+            const b=button("",()=>{
+                selected=g.code;host.replaceChildren();templates();
+            });
+            b.append(node("span","",g.title));
+            b.setAttribute("aria-pressed",String(g===group));parent.append(b);
         });
-
-        const item=catalog.templates[selected];
+        const header=node("div","tc-line");
+        header.append(node("span","muted",group.purpose+" / "+group.topic),
+            libraryAction("presets",group.code,"删除预设","从本服务器删除预设「"+group.title+"」？已有记录和回放保留，可在已删除的预设中恢复。",()=>{
+                if(draft?.category===group.code||group.check&&draft?.special===group.check)draft=null;
+                return open("templates");
+            }));
+        box.append(header);
+        const item=catalog.templates.find(t=>t.code===(group.parent||selected));
+        if(group.parent){
+            const plan=singlePlan(group), actions=node("div","tc-buttons");
+            checkDetails(box,item.checks.find(c=>c.id===group.check));
+            actions.append(button("单项运行",()=>load(plan),"tc-primary"));
+            if(catalog.available.includes(item))actions.append(button("加入「"+item.plan.name+"」并修改",()=>load({...item.plan,checks:[group.check]})));
+            actions.append(button("查看历史案例 ↗",()=>open("cases",selected)));
+            box.append(actions);layout.append(list,box);host.append(layout);return;
+        }
         const {code,question}=item;
         const plan=baseline?item.baseline:item.plan;
         const work=plan.workload, base=plan.base;
         const title=node("div","tc-line");
-        const headingBox=node("div","tc-title"), name=uiHeading("h2",plan.name,code);
+        const headingBox=node("div","tc-title"), name=uiHeading("h2",plan.name);
+        if(item.core){
+            const spec=coreSpecs[code],check=item.checks[0];
+            headingBox.append(name,node("p","muted",question));
+            title.append(headingBox,button("配置并运行",()=>load(plan),"tc-primary"));
+            box.append(title,uiHeading("h3","对照条件","每轮独立运行"),node("p","tc-values",spec[5]),
+                window.helpNote("测量指标",spec[6]),window.helpNote("实验过程",check.scenario),
+                window.helpNote("通过条件",check.expected),window.helpNote("收录要求","默认三轮，只执行本项实验。每轮验证通过并保存完整数据后可收录。"));
+            const actions=node("div","tc-buttons");
+            actions.append(button("单项运行",()=>load(singlePlan(group))),button("查看历史案例 ↗",()=>open("cases",code)),button("导出计划",()=>download(plan.name,plan)));
+            box.append(actions);layout.append(list,box);host.append(layout);return;
+        }
         headingBox.append(name,window.testInfo(name,question,[work.dataset]));
         title.append(headingBox,
                      button("修改并进入自定义测试",()=>load(plan),"tc-primary"));
@@ -155,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const block=node("div");block.append(node("dt","",k),node("dd","",v));facts.append(block);
         }
         const controls=node("div","tc-buttons");
-        controls.append(button("查看 "+work.dataset+" 图片",()=>window.openDatasetGallery(work.dataset)),button("查看历史案例 ↗",()=>open("cases",code)),button("导出计划",()=>download(code,plan)));
+        controls.append(button("查看 "+work.dataset+" 图片",()=>window.openDatasetGallery(work.dataset)),button("查看历史案例 ↗",()=>open("cases",code)),button("导出计划",()=>download(plan.name,plan)));
         const variable=Object.keys(plan.sweep)[0];
         box.append(title);
         if(item.baseline){
@@ -170,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if(variable)box.append(uiHeading("h3","对照变量",labels[variable]),
             node("p","tc-values",plan.sweep[variable].map(format).join("　 /　 ")));
         box.append(controls);
-        box.append(node("h3","","功能验证"),window.helpNote("验证范围","每轮核对作业受理、图块提交和成品。专项使用固定条件，整份计划执行一次，单独计时。"));
+        box.append(node("h3","","功能验证"),window.helpNote("验证范围","每轮核对作业受理、图块提交和成品。可另选下列功能验证，默认不追加，选择后在矩阵结束时单独运行一次。"));
         for(const check of item.checks){
             const part=section(check.title);
             part.append(window.helpNote("测试场景与预期",check.scenario+" "+check.expected));box.append(part);
@@ -218,8 +308,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }catch(e){fail(e);}
         };
         const saved=JSON.parse(localStorage.getItem("tileflow.testing.plans.v1")||"{}");
-        const source=select([["","从模板创建…"],...catalog.templates.map(t=>[t.code,t.code+" "+t.plan.name]),
+        const source=select([["","从模板创建…"],...catalog.available.map(t=>[t.code,t.plan.name]),
+            ...catalog.groups.filter(g=>g.check).map(g=>["single/"+g.code,g.topic+" / "+singlePlan(g).name]),
             ...Object.keys(saved).map(k=>["saved/"+k,"已保存的 "+k])],"",v=>{
+            if(v.startsWith("single/"))return load(singlePlan(catalog.groups.find(g=>g.code===v.slice(7))));
             if(v)load(v.startsWith("saved/")?saved[v.slice(6)]:catalog.templates.find(t=>t.code===v).plan);
         });
         source.setAttribute("aria-label","选择模板");
@@ -246,6 +338,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const advanced=section("计划工具",mode==="json"), tools=node("div","tc-buttons");
         tools.append(...Array.from(top.children).slice(1),switcher);
         advanced.append(tools);
+        if(Object.keys(saved).length){
+            const local=node("details","tc-restore");
+            local.append(node("summary","","本地模板 · "+Object.keys(saved).length));
+            for(const name of Object.keys(saved)){
+                const row=node("div","tc-line");
+                row.append(node("span","",name),button("删除模板",()=>{
+                    if(!confirm("从此浏览器删除模板「"+name+"」？当前编辑内容保留。"))return;
+                    const plans=JSON.parse(localStorage.getItem("tileflow.testing.plans.v1")||"{}");
+                    delete plans[name];
+                    localStorage.setItem("tileflow.testing.plans.v1",JSON.stringify(plans));
+                    custom();
+                },"tc-delete"));
+                local.append(row);
+            }
+            advanced.append(local);
+        }
         top.append(advanced);
         host.replaceChildren(top,layout);layout.append(editor,aside);
         const start=button("启动测试并回放 ↗",async()=>{
@@ -270,6 +378,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     if(!draft||typeof draft!=="object"||Array.isArray(draft))throw Error("JSON 计划必须是对象。");
                     const matrix=await request("preview",draft);
                     if(token!==revision)return;
+                    if(matrix.single){
+                        aside.replaceChildren(heading("单项验证","固定场景，运行一次"),start);
+                        start.disabled=false;return;
+                    }
+                    if(matrix.core){
+                        const rows=matrix.checks.map(c=>[c.rep,c.title.split(" · ").at(-1),Object.values(c.options).join(" / ")]);
+                        aside.replaceChildren(heading("核心实验",matrix.execution.repetitions+" 轮 · 共 "+matrix.trials+" 次独立运行"),
+                            table(["轮次","验证项目",coreSpecs[draft.category][1]],rows),
+                            window.helpNote("运行环境","串行运行，每次单独分配进程和目录。超时上限合计 "+matrix.timeoutSeconds+" 秒。"));
+                        for(const text of matrix.warnings)aside.append(node("p","tc-warning",text));
+                        start.disabled=false;aside.append(start);return;
+                    }
                     const vars=matrix.variables;
                     aside.replaceChildren(heading("测试矩阵",matrix.rows.length+" 组 × "+matrix.execution.repetitions+" 轮，共 "+matrix.jobs+" 份作业"),
                         node("p","tc-note",vars.length?"变量　"+vars.map(k=>labels[k]||k).join(" × "):"固定配置，无对照变量"),
@@ -279,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         aside.append(uiHeading("h3","每轮算子分配","张"),table(["方案",...ops.map(([,name])=>name)],
                             matrix.rows.map(r=>[r.id,...ops.map(([op])=>r.operationCounts[op]||0)])));
                     }
-                    if(matrix.checks.length)aside.append(window.helpNote("专项验证","矩阵完成后另跑"+matrix.checks.map(c=>c.title).join("、")+"。不计入矩阵作业数和性能统计。"));
+                    if(matrix.checks.length)aside.append(window.helpNote("功能验证","矩阵完成后另跑"+matrix.checks.map(c=>c.title).join("、")+"。不计入矩阵作业数和性能统计。"));
                     const fixed=section("查看控制变量与成本");
                     fixed.append(table(["参数","值"],matrix.controls.map(k=>[labels[k]||k,k==="operationWeights"?
                         window.TestReport.operationLabel(matrix.rows[0].workload):format(matrix.rows[0].values[k])])),
@@ -307,6 +427,18 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             editor.append(jsonEditor);refresh();return;
         }
+        if(draft.category==="special"){
+            const group=catalog.groups.find(g=>g.check===draft.special);
+            if(group){
+                const t=catalog.templates.find(t=>t.code===(group.parent||group.code));
+                editor.append(node("p","muted",group.purpose+" / "+group.topic));
+                checkDetails(editor,t.checks.find(c=>c.id===group.check));
+                if(catalog.available.includes(t))editor.append(button("配置「"+t.plan.name+"」",()=>load(group.parent?{...t.plan,checks:[group.check]}:t.plan)));
+            }
+            refresh();return;
+        }
+        const core=catalog.templates.find(t=>t.code===draft.category&&t.core);
+        if(core){coreForm(core,editor,refresh);return;}
         draft.base??={};draft.sweep??={};
         draft.workload={...defaultWork,...draft.workload};
         if(draft.workload.operationWeights)delete draft.workload.operation;
@@ -324,22 +456,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 custom();
             })));
         const category=node("div","tc-category"), caption=node("div");
-        const field=select([["custom","自定义与多因素"],...catalog.templates.map(t=>[t.code,t.code+" "+t.plan.name])],
-            draft.category||"custom",v=>{draft.category=v;delete draft.checks;delete draft.experiment;custom();});
+        const field=select([["custom","自定义与多因素"],...catalog.available.map(t=>[t.code,t.plan.name])],
+            draft.category||"custom",v=>{if(coreSpecs[v])return load(catalog.templates.find(t=>t.code===v).plan);draft.category=v;draft.checks=[];delete draft.experiment;custom();});
         field.id="tc-category";
-        const categoryLabel=node("label","","测试类别");
+        const categoryLabel=node("label","","关联模板");
         categoryLabel.htmlFor=field.id;
         caption.append(categoryLabel);
         category.append(caption,field);
         info.append(category);
         editor.append(info);
         const template=catalog.templates.find(t=>t.code===draft.category);
-        if(template)editor.append(window.testInfo(caption,template.question,[template.plan.workload.dataset]));
+        if(template)editor.append(node("p","muted",classification({category:template.code})),
+            window.testInfo(caption,template.question,[template.plan.workload.dataset]));
         if(template?.checks?.length){
-            const group=section("功能验证",true,"每份计划一次","report");
+            const group=section("附加验证",true,"可选 · 每份计划一次","report");
             for(const c of template.checks){
                 const field=node("input");field.type="checkbox";
-                field.checked=!draft.checks||draft.checks.includes(c.id);
+                field.checked=(draft.checks??template.defaultChecks??[]).includes(c.id);
                 field.value=c.id;
                 field.onchange=()=>{
                     draft.checks=Array.from(group.querySelectorAll("input:checked"),x=>x.value);
@@ -347,27 +480,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
                 const line=node("label");line.append(field,document.createTextNode(" "+c.title));
                 group.append(line,window.helpNote("预期结果",c.expected));
-            }
-            const specs={
-                T10:["frames","物理页框数（模拟）",3,1,8],
-                T11:["blocks","专项缓存块数",2,1,4],
-                T12:["sizeMiB","专项镜像容量 MiB",32,16,128],
-                T13:["point","服务器中断点","all"]
-            };
-            const spec=specs[draft.category];
-            if(spec){
-                const [key,label,initial,min,max]=spec;
-                const change=v=>{draft.experiment={[key]:v};refresh();};
-                const value=draft.experiment?.[key]??initial;
-                const input=key==="point"?select([["all","全部三个时点"],["computing","计算中"],
-                    ["before-confirm","提交确认前"],["before-stitch","拼图前"]],value,change):node("input");
-                if(key!=="point"){
-                    Object.assign(input,{type:"number",min,max,value});
-                    input.oninput=()=>change(input.valueAsNumber);
-                }
-                const line=node("label","",label+" ");
-                line.append(input);group.append(line,window.helpNote("专项范围",template.checks[0].scenario+
-                    " 下方参数用于常规图像负载，专项单独计时。"));
             }
             editor.append(group);
         }
@@ -593,6 +705,10 @@ document.addEventListener("DOMContentLoaded", () => {
         editor.append(workload,config,faults,stats,goal);
         refresh();
     }
+    function classification(record){
+        const group=catalog.groups.find(g=>record.special?g.check===record.special:g.code===record.category);
+        return group?group.purpose+" / "+group.topic:record.categoryName;
+    }
     async function records(){
         const token=revision;
         const result=await request("records");
@@ -603,7 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
         for(const r of result.records){
             const b=button("",()=>{currentRun=r.id;open("records");});
             b.setAttribute("aria-pressed",String(r.id===currentRun));
-            b.append(node("span","tc-case-source",(r.category==="custom"?"":r.category+"　")+r.categoryName),
+            b.append(node("span","tc-case-source",classification(r)),
                 node("b","",r.name),node("small","","提交人 "+r.operator),node("small","",(r.caseSelected?"已收录 · ":"")+labels[r.status]+" · "+new Date(r.created*1000).toLocaleString("zh-CN",{hour12:false})));
             list.append(b);
         }
@@ -621,9 +737,15 @@ document.addEventListener("DOMContentLoaded", () => {
             if(token!==revision)return;
             const {status,report:run}=data;
             const kind=catalog.templates.find(t=>t.code===status.category);
-            sheet.append(uiHeading(node("div","tc-case-source"),kind?kind.plan.name:"自定义与多因素",kind?.code,"提交人 "+status.operator));
-            if(kind)sheet.append(window.testInfo(sheet.lastElementChild,kind.question,[kind.plan.workload.dataset]));
-            const observe=button("新窗口回放 ↗",()=>window.TestReplay.observe("run",status.id),"tc-primary");
+            const meta=uiHeading(node("div","tc-case-source"),classification(status),"提交人 "+status.operator);
+            const header=node("div","tc-line");
+            header.append(meta);
+            if(status.status!=="running")header.append(libraryAction("records",status.id,"删除记录",
+                "删除测试记录「"+status.name+"」？"+(status.caseSelected?"历史回放将保留。":"报告和预览文件将一并删除，无法撤销。"),
+                ()=>{if(token===revision)return open("records");},status.caseSelected));
+            sheet.append(header);
+            if(kind)header.append(window.testInfo(meta,kind.question,kind.core?[]:[kind.plan.workload.dataset]));
+            const observe=button(status.status==="running"?"新窗口观测 ↗":"新窗口回放 ↗",()=>window.TestReplay.observe("run",status.id),"tc-primary");
             if(run?.trials?.length||run?.verification?.length){
                 const tools=node("div","tc-buttons tc-record-actions");
                 const detail=node("div","tc-record-body");
@@ -639,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     detail.replaceChildren();
                     if(play){
                         clearTimeout(tick);
-                        if(status.status==="running")detail.append(node("p","tc-note","正在回看已完成的轮次，切回测试报告可查看最新进度。"));
+                        if(status.status==="running")detail.append(node("p","tc-note","正在回看已记录的步骤，切回测试报告可查看最新进度。"));
                         window.TestReplay.player(detail,run);
                     }else{
                         report(detail,data,system,load,result.records,fail);
@@ -664,8 +786,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     },"tc-link");
                     tools.append(action);
                     if(status.caseSelected)tools.append(button("查看案例 ↗",()=>open("cases",status.id)));
-                }else if(status.status!=="running"){
-                    tools.append(window.helpNote("收录条件","每个方案至少三轮，逐像素校验和所选专项全部通过后可收录。"));
+                }else if(!status.special&&status.status!=="running"){
+                    tools.append(window.helpNote("收录条件","每个方案至少三轮，且全部必需验证通过后可收录。"));
                 }
                 sheet.append(tools,detail);
                 switchView(false);

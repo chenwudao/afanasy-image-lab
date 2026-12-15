@@ -127,14 +127,7 @@ def install(app, connect, default, max_active):
             data=payload()
             action=data.get("action")
             db.execute("BEGIN IMMEDIATE")
-            if action=="share":
-                if "percent" not in data:
-                    abort(400)
-                value=data["percent"]
-                if value is not None and (type(value) is not int or not 1<=value<=99):
-                    abort(400)
-                db.execute("INSERT OR REPLACE INTO queue_share VALUES(1,?)",(value,))
-            elif action in ("approve","reject"):
+            if action in ("approve","reject"):
                 if type(data.get("id")) is not int:
                     abort(400)
                 row=db.execute("SELECT * FROM urgent_applications WHERE id=? AND state='pending'",

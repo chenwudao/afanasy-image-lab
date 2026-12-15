@@ -1,6 +1,7 @@
 "use strict";
 (() => {
     const seek=el("eventSeek"),play=el("eventPlay");
+    if(!seek)return;
     let selectedKey,position=null,clock=null,samples=[];
     window.isReplaying=()=>position!==null;
     function stop(){
@@ -106,6 +107,9 @@
 // Job overview. Only visible cards fetch events. A closed dialog holds no previews.
 (()=>{
     const dialog=el("jobThumbs"), groups=el("thumbGroups"), owner=el("thumbOwner");
+    const replay=window.replayThumbs;
+    const active=j=>replay?replay.active(j):j.key===key;
+    const activeTile=()=>replay?replay.tile():selected;
     let signature="",cards=new Map(),controller,waiting=[],running=0;
     function queue(fn){
         waiting.push(fn);
@@ -120,6 +124,7 @@
     }
     function clear(){
         controller?.abort();
+        controller=null;
         observer.disconnect();
         cards.clear();
         waiting=[];
@@ -128,6 +133,7 @@
     }
     function openTile(item,tile){
         dialog.close();
+        if(replay)return replay.pick(item,tile);
         if(jobView==="workbench"&&!item.in_workbench)setView("archive");
         choose(item.key,tile,true);
         el("resumeFollow").hidden=jobView==="archive";
@@ -139,7 +145,7 @@
         title.type="button";
         title.className="thumb-name";
         title.title=item.filename;
-        title.onclick=()=>openTile(item,item.key===key?selected:item.execution?.tile??0);
+        title.onclick=()=>openTile(item,active(item)?activeTile():item.execution?.tile??0);
         const surface=create("div"),line=create("div","正在读取…");
         surface.className="thumb-surface";
         line.className="thumb-timeline";
@@ -163,8 +169,8 @@
         const {item:j,done,surface}=s;
         const cols=j.grid_x||Math.ceil(j.width/j.side),rows=j.grid_y||Math.ceil(j.height/j.side);
         const total=cols*rows;
-        const assignments=tileWorkers(model.attempts,workerSnapshot,j.key,done,live);
-        const selectedHere=j.key===key;
+        const assignments=tileWorkers(model.attempts,replay?null:workerSnapshot,j.key,done,live);
+        const selectedHere=active(j);
         const grid=s.grid;
         if(!grid){
             s.grid=create(total>64?"canvas":"div");
@@ -183,7 +189,7 @@
                 const x=t%cols*w,y=Math.floor(t/cols)*h;
                 ctx.fillStyle=done.has(t)?"#228675":assignments.has(t)?"#d89932":"#879aad55";
                 ctx.fillRect(x,y,Math.max(1,w-1),Math.max(1,h-1));
-                if(selectedHere&&selected===t){ctx.strokeStyle="#ffcc56";ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);}
+                if(selectedHere&&activeTile()===t){ctx.strokeStyle="#ffcc56";ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);}
             }
             g.onclick=e=>{
                 const r=g.getBoundingClientRect();
@@ -207,13 +213,17 @@
             }
             const a=assignments.get(t),style=a&&workerStyle(a.worker);
             tile.dataset.phase=done.has(t)?"done":a?.state||"waiting";
-            tile.setAttribute("aria-current",String(selectedHere&&selected===t));
+            tile.setAttribute("aria-current",String(selectedHere&&activeTile()===t));
             tile.title="#"+j.id+" · 图块 "+t+(style?" · "+style.label:"");
             tile.setAttribute("aria-label",tile.title);
             const badge=tile.firstElementChild;
             badge.textContent=style?.badge||"";
             badge.hidden=!badge.textContent||cols>6||rows>6;
             if(style)badge.style.background=style.color;
+            if(replay){
+                replay.preview(tile,j,t,cols,rows,done.has(t));
+                continue;
+            }
             if(!done.has(t)||tile.dataset.loaded)continue;
             tile.dataset.loaded="1";
             queue(async()=>{
@@ -237,7 +247,7 @@
         const {line,item}=s;
         line.replaceChildren();
         if(!model.attempts.length){line.textContent=item.paused?"已暂停":"暂无执行记录";return;}
-        const from=model.first,to=Math.max(from+1,model.last,live?Date.now():0);
+        const from=model.first,to=Math.max(from+1,model.last,live?(replay?item.now:Date.now()):0);
         const lanes=new Map();
         for(const run of model.attempts){
             if(!lanes.has(run.worker))lanes.set(run.worker,[]);
@@ -256,7 +266,7 @@
                 button.style.background=attemptPhase(run,live)==="failed"?"#b73838":style.color;
                 button.title=style.label+" · 图块 "+run.tile+" · "+((start-from)/1000).toFixed(3)+" 秒";
                 button.setAttribute("aria-label",button.title);
-                button.setAttribute("aria-current",String(item.key===key&&run.tile===selected));
+                button.setAttribute("aria-current",String(active(item)&&run.tile===activeTile()));
                 button.onclick=()=>openTile(item,run.tile);
                 track.append(button);
             }
@@ -270,6 +280,17 @@
     function update(s,force=false){
         if(!s.visible||s.pending||s.signal.aborted)return;
         const j=s.item,final=!j.paused&&/\b(DON|OFF|ERR)\b/.test(j.state||"")&&!j.state.includes("RUN");
+        if(replay){
+            const live=j.state==="running";
+            const frame=[j.events.length,j.state,j.preview,live?Math.floor(j.now/250):0,active(j)?activeTile():-1].join("/");
+            if(!force&&frame===s.frame)return;
+            s.frame=frame;
+            s.done=new Set(j.events.filter(e=>e.state==="committed"||e.state==="recovered").map(e=>e.tile));
+            const model=timelineModel([{job:j,events:j.events}]);
+            drawTiles(s,model,live);
+            drawRuns(s,model,live);
+            return;
+        }
         if(!force&&s.finished&&final)return;
         s.pending=true;
         queue(async()=>{
@@ -314,7 +335,7 @@
     },{root:dialog,rootMargin:"100px"});
     window.updateThumbs=()=>{
         if(!dialog.open)return;
-        const items=jobView==="trace"?scopedJobs():jobItems.filter(j=>!j.run_id);
+        const items=replay?replay.items():jobView==="trace"?scopedJobs():jobItems.filter(j=>!j.run_id);
         const next=JSON.stringify(items.map(j=>[j.key,j.owner,j.filename,j.in_workbench]));
         if(next!==signature){
             // Preserve decoded tiles and event cursors when a new job arrives.
@@ -341,7 +362,10 @@
                 const section=create("section"),grid=create("div");
                 section.dataset.owner=name;
                 grid.className="thumb-cards";
-                section.append(uiHeading("h3",name,jobs.length+" 份作业"),grid);
+                const heading=create("h3",name),count=create("span",jobs.length+" 份作业");
+                count.className="ui-meta";
+                heading.append(count);
+                section.append(heading,grid);
                 for(const j of jobs){
                     const prior=cards.get(j.key);
                     if(prior&&prior.item.filename!==j.filename){
@@ -360,7 +384,7 @@
         for(const j of items){
             const s=cards.get(j.key);
             Object.assign(s.item,j);
-            s.card.classList.toggle("current",j.key===key);
+            s.card.classList.toggle("current",active(j));
             update(s);
         }
     };
@@ -372,10 +396,11 @@
         dialog.scrollTop=0;
     };
     el("openThumbs").onclick=()=>{
+        replay?.showControls();
         dialog.showModal();
         dialog.scrollTop=0;
         window.updateThumbs();
     };
     el("closeThumbs").onclick=()=>dialog.close();
-    dialog.onclose=()=>{clear();owner.replaceChildren();};
+    dialog.onclose=()=>{replay?.restoreControls();clear();owner.replaceChildren();};
 })();

@@ -68,6 +68,10 @@ function fillMemory(data) {
     ]);
     el("diskCapacity").textContent=diskCapacityText(data.disk_bytes/1048576)+"  ›";
     const alerts=[];
+    const gates=data.upload_resources;
+    if(gates?.waiting)alerts.push(gates.waiting+" 个请求正在等待上传通道或登记锁");
+    if(gates?.avoided)alerts.push("银行家算法已暂缓 "+gates.avoided+" 次不安全申请");
+    if(gates?.recovered)alerts.push("已回退 "+gates.recovered+" 次循环等待中的请求");
     if(data.degraded)alerts.push("已降至单个 CPU 执行端");
     if(budget.limit&&charged>=budget.limit)alerts.push("服务内存已达到软预算");
     if(budget.refused)alerts.push("本次启动已拦截 "+budget.refused+" 次超预算请求");
@@ -181,33 +185,7 @@ function renderHostCharts(data){
         samplesHost.push({time:data.time_ms,cpu:data.cpu_pct,ram:data.host_memory_pct});
         if(samplesHost.length>40)samplesHost.shift();
     }
-    const dark=document.documentElement.dataset.mode==="dark";
-    const charts=[["cpu","服务器 CPU",dark?"#8ac3ff":"#286fb5"],["ram","服务器内存",dark?"#62dbba":"#08785f"]];
-    el("hostCharts").replaceChildren(...charts.map(([id,title,color])=>{
-        const card=create("section"), head=create("div"), canvas=create("canvas");
-        const v=samplesHost.at(-1)[id];
-        head.append(create("span",title),create("strong",v==null?"—":v.toFixed(1)+"%"));
-        canvas.width=460;canvas.height=112;
-        canvas.setAttribute("aria-label",title+"最近 40 次采样");
-        const ctx=canvas.getContext("2d");
-        ctx.fillStyle=color+"09";ctx.fillRect(0,0,460,112);
-        ctx.fillStyle=color+"25";
-        for(let i=0;i<460;i+=46)ctx.fillRect(i,0,1,112);
-        for(let i=0;i<112;i+=28)ctx.fillRect(0,i,460,1);
-        const pts=samplesHost.map((s,i)=>[454-(samplesHost.length-1-i)*11.5,s[id]]);
-        ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();
-        let start=true;
-        for(const [x,value] of pts){
-            if(!Number.isFinite(value)){start=true;continue;}
-            const y=106-value;
-            if(start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-            start=false;
-        }
-        ctx.stroke();
-        if(v!=null){ctx.fillStyle=color;ctx.beginPath();ctx.arc(454,106-v,5,0,Math.PI*2);ctx.fill();}
-        card.append(head,canvas);
-        return card;
-    }));
+    drawHostCharts(samplesHost);
 }
 
 let processSample=null, processSort="cpu_pct", descending=true;

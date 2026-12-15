@@ -39,7 +39,7 @@ class Variant(NamedTuple):
 def study_variants(study, workers, cache, worker_counts, cache_capacities):
     base = Variant("baseline", "priority", workers, "fixed", cache)
     if study == "scheduling":
-        return [base._replace(label=p, policy=p) for p in ("fifo", "priority")]
+        return [base._replace(label=p, policy=p) for p in ("priority", "sjf")]
     if study == "tiling":
         return [base._replace(label=m, tile_mode=m) for m in ("whole-image", "fixed", "adaptive")]
     if study == "workers":

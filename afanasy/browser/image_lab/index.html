@@ -3,6 +3,7 @@
 <title>ImageNexus</title>
 <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/console.css">
 <script defer src="/assets/common.js"></script><script defer src="/assets/tasks.js"></script>
+<script defer src="/assets/workbench.js"></script>
 <script defer src="/assets/timeline.js"></script>
 <script defer src="/assets/worker_panel.js"></script>
 <script defer src="/assets/preferences.js"></script>
@@ -113,7 +114,7 @@
 <h4>维护执行端</h4>
 <p>需要暂时减少并发时，打开「作业与进程」，暂停指定执行端接单，等当前图块完成。请至少保留一个在线执行端。维护结束后恢复接单。</p>
 <h4>用演示作业验证重派</h4>
-<p>在「测试中心」选择「预设测试 → T07 故障与恢复」，可在主工作台手动启动样图演示。展开演示作业，记下图块和 PID，终止该次计算。回到同一图块的执行历史，检查退出、重新入队、新尝试和提交记录。终止单次计算可能触发重试，不能代替停止整份作业。</p>
+<p>在「测试中心」选择「预设测试 → 故障与恢复」，可在主工作台手动启动样图演示。展开演示作业，记下图块和 PID，终止该次计算。回到同一图块的执行历史，检查退出、重新入队、新尝试和提交记录。终止单次计算可能触发重试，不能代替停止整份作业。</p>
 </article></details>
 <details class="admin-guide" name="manual"><summary>测试与配置</summary>
 <article>
@@ -125,7 +126,7 @@
 <p>点击「策略脚本」旁的 ⓘ 查看可用条件与限制，点击「保存设置」。如果有作业正在执行或暂停，先处理这些作业再重试。根据页面提示核对生效状态。调度在启动时选择，图片划分在每张图片提交时计算。若要停用脚本，清空内容并保存。</p>
 <h4>对照历史结果</h4>
 <p>在「测试记录」与「历史回放」中，选择「本地离线回放」逐轮查看，或用「新窗口回放」同步查看图块、进程和资源。可在顶部暂停、调速、拖动进度或切换组次。验证步骤随实际执行进度展示，在回放组次中选择对应专项名称查看固定条件下的实测证据。可将符合条件的记录添加到「历史回放」。按分类查看开发者案例和本机精选。移出案例库会保留原始记录。需要验证刚保存的配置时，请重新提交测试图片。</p>
-<p>T10 模拟虚拟页置换，T11 对比文件块缓存，T12 验证在线备份，T13 验证服务器崩溃续跑。在「自定义测试 → 功能验证」设置专项参数。在「历史回放」打开对应案例，点击「本地离线回放 → 查看专项实验」，或在新窗口查看资源采样与专项图示。</p>
+<p>在「自定义测试」中选择用户态虚拟内存、文件块缓存对照、在线备份与恢复或服务器崩溃续跑，设置对应的实验参数。在「历史回放」打开对应案例，点击「本地离线回放 → 查看专项实验」，或在新窗口查看资源采样与专项图示。</p>
 </article></details>
 </div>
 <button type="button" class="primary" data-close>知道了</button></dialog>
@@ -165,13 +166,9 @@
 <button type="button" id="myAccount" aria-pressed="true">个人账号</button><button type="button" id="serverOptions" aria-pressed="false">服务器资源</button><button type="button" id="quotaOptions" aria-pressed="false">急件额度</button></nav>
 <div id="quotaPanel" hidden>
 <section class="setting-card">
-<div class="heading"><h2>全局急件准入比例</h2><button id="shareRefresh" type="button">刷新用量</button></div>
-<form id="shareForm"><label>急件目标占比<select id="shareChoice">
-<option value="">自动（25% 至 75%）</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="custom">其他比例</option>
-</select></label><label id="shareCustom" hidden>百分比<input id="shareValue" type="number" min="1" max="99" required disabled></label>
-<button>保存比例</button></form>
+<div class="heading"><h2>执行端急件额度</h2></div>
 <p id="shareNow" role="status"></p><div id="shareTrack"><span></span></div><p id="shareUsage"></p>
-<p class="muted">两类作业可互借闲置名额。满载被拒后为另一类重试短暂留位，不打断在途作业。</p>
+<p class="muted">多端竞争时，为普通件保留四分之一的执行端，向上取整。仅有一类时可用满。正在计算的图块不会被抢占。</p>
 </section>
 <section class="setting-card"><h2>每账号同时在途的急件</h2>
 <form id="quotaDefault"><label>默认上限<input required type="number" name="slots" min="0" max="4096"></label><button>保存默认值</button></form>
@@ -256,7 +253,13 @@
 <p id="storageCompatibility" hidden>当前文件系统处于只读模式。</p>
 <div class="explorer-grid">
 <nav id="folderTree" aria-label="镜像目录树"></nav>
-<div class="explorer-detail"><h3 id="filePath"></h3><p id="fileHelp">账户分组和测试样本集是逻辑视图。每块 4 KiB，文件按顺序显示实际块号。作业图块由系统维护，不能单独改动。</p><div id="inodeMap" aria-label="目录在磁盘中的位置"></div><div id="treeActions"></div><div id="treeStatus" role="status"></div><p id="allocationInfo" role="status"></p>
+<div class="explorer-detail">
+<div class="directory-head">
+<div class="directory-path"><h3 id="filePath"></h3><p id="fileHelp">账户分组和测试样本集是逻辑视图。每块 4 KiB，文件按顺序显示实际块号。作业图块由系统维护，不能单独改动。</p></div>
+<div class="directory-tools"><div id="treeActions"></div><p id="allocationInfo" role="status"></p></div>
+</div>
+<div id="treeStatus" role="status"></div>
+<div id="inodeMap" aria-label="目录在磁盘中的位置"></div>
 <div id="blockDiagram"></div><div id="blockPages" hidden><button id="prevBlocks">上一页</button><span id="blockIndex"></span><button id="nextBlocks">下一页</button></div></div>
 </div></section>
 <div class="control-layout storage-layout">

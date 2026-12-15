@@ -3,28 +3,21 @@
     const form=el("quotaRequest"), base=el("quotaDefault"), special=el("quotaOverride");
     const states={pending:"等待审批",approved:"已批准",rejected:"未批准"};
     let current,version=0,accounts=[];
-    const choice=el("shareChoice"), custom=el("shareValue");
-    choice.onchange=()=>{el("shareCustom").hidden=custom.disabled=choice.value!=="custom";};
-    function renderShare(s,reset){
-        if(reset){
-            choice.value=s.configured==null?"":[25,50,75].includes(s.configured)?String(s.configured):"custom";
-            custom.value=s.configured??50;
-            choice.onchange();
-        }
-        el("shareTrack").firstChild.style.width=s.percent+"%";
-        el("shareNow").textContent=s.limit?(s.configured==null?"自动 · ":"")+"急件 "+s.percent+"%　普通 "+(100-s.percent)+"%　基础上限 "+s.limit:"全局上限未启用";
-        el("shareUsage").textContent=["普通","急件"].map((name,i)=>name+"在途 "+s.used[i]+
-            (s.limit?"，目标 "+s.targets[i]:"")+"，待重试账号 "+s.waiting[i]).join("　/　");
+    async function renderShare(s){
+        const workers=await api("workers");
+        const n=workers.filter(w=>w.eligible??(!w.held&&!["offline","paused"].includes(w.state))).length;
+        const reserved=Math.ceil(n/4);
+        el("shareTrack").hidden=n<2;
+        el("shareTrack").firstChild.style.width=(n?100*(n-reserved)/n:0)+"%";
+        el("shareNow").textContent=n>1?"有效执行端 "+n+" 个　急件最多 "+(n-reserved)+" 个　普通件保留 "+reserved+" 个":
+            n?"单执行端 · 两类竞争时连续派 3 个急件块后，下一次留给普通块":"暂无可用执行端";
+        el("shareUsage").textContent="在途作业　急件 "+s.used[1]+" 份　普通 "+s.used[0]+" 份";
     }
-    el("shareForm").onsubmit=e=>{
-        e.preventDefault();
-        save({action:"share",percent:choice.value===""?null:choice.value==="custom"?custom.valueAsNumber:Number(choice.value)});
-    };
     async function updateShare(){
         if(user?.role!=="admin"||document.body.dataset.view!=="settings"||el("quotaPanel").hidden)return;
-        try{renderShare((await api("urgent/manage")).share,false);}catch(err){message(err);}
+        try{await renderShare((await api("urgent/manage")).share);}catch(err){message(err);}
     }
-    el("shareRefresh").onclick=updateShare;
+
     setInterval(()=>{if(!document.hidden)updateShare();},4000);
     window.refreshQuota=async()=>{
         if(!user)return;
@@ -95,7 +88,7 @@
         if(user?.role!=="admin")return;
         try{
             const result=await api("urgent/manage"), owner=special.elements.owner, old=owner.value;
-            renderShare(result.share,true);
+            await renderShare(result.share);
             accounts=result.users;
             base.elements.slots.value=result.default;
             owner.replaceChildren(...accounts.map(r=>new Option(

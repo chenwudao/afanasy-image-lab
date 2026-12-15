@@ -224,7 +224,7 @@ def trial(row, options, output, progress):
                 # Poll its event stream, without issuing extra HTTP requests per tile.
                 with closing(sqlite3.connect((root/"web.sqlite").as_uri()+"?mode=ro", uri=True)) as db:
                     route = json.loads(db.execute("SELECT decision FROM job_routes WHERE job_key=?", (key,)).fetchone()[0])
-                route = {k: route[k] for k in ("mode", "tiles", "side", "rows", "cols", "backend", "compute", "planned_slots") if k in route}
+                route = {k: route[k] for k in ("mode", "tiles", "side", "rows", "cols", "backend", "compute", "planned_slots", "explanation", "goal") if k in route}
                 events = []
                 live[i].update(state="queued", key=key, tiles=route["tiles"], committed=0, route=route, events=events)
                 cursor = 0

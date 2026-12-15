@@ -40,7 +40,6 @@ class UrgentAdmissionTest(unittest.TestCase):
 
     def test_borrow_return_expiry_and_elastic_ceiling(self):
         with closing(connect()) as db,db:
-            db.execute("INSERT INTO queue_share VALUES(1,50)")
             for high in (True,False):
                 db.execute("DELETE FROM queue_demand")
                 jobs=[dict(name="Image "+str(i),state="RUN",priority=100 if high else 50) for i in range(4)]
@@ -56,14 +55,15 @@ class UrgentAdmissionTest(unittest.TestCase):
                 self.assertEqual(offer(4,not high,"b",17),"queue_full")
                 self.assertIsNone(offer(3,high,"a",27))
 
-    def test_fixed_and_automatic_shares(self):
+    def test_single_admission_goes_to_first_waiting_class(self):
         with closing(connect()) as db,db:
-            def read(n):
-                native=[dict(name="Image "+str(i),priority=100 if i<n else 50) for i in range(8)]
-                return queue_share.snapshot(db,native,queue_share.active_keys(db,native),8)
-            self.assertEqual([read(n)["percent"] for n in (0,4,8)],[25,50,75])
-            db.execute("INSERT INTO queue_share VALUES(1,75)")
-            self.assertEqual(read(0)["targets"],[2,6])
+            for high in (True, False):
+                db.execute("DELETE FROM queue_demand")
+                self.assertEqual(queue_share.admit(db,[],{"busy"},1,"first",high,1),"queue_full")
+                self.assertEqual(queue_share.admit(db,[],{"busy"},1,"later",not high,2),"queue_full")
+                self.assertEqual(queue_share.admit(db,[],set(),1,"later",not high,3),"class_reserved")
+                self.assertIsNone(queue_share.admit(db,[],set(),1,"first",high,4))
+                self.assertIsNone(queue_share.admit(db,[],set(),1,"later",not high,5))
 
     @patch("cluster_driver.request")
     def test_admin_worker_drain(self, request):
@@ -115,11 +115,7 @@ class UrgentAdmissionTest(unittest.TestCase):
             return post(m,"urgent/manage",**args)
         self.assertEqual(post(a,"urgent/manage",action="default",limit=6).status_code,403)
         self.assertEqual(post(a,"urgent/manage",action="share",percent=50).status_code,403)
-        for invalid in (-1,0,100,True,"50"):
-            self.assertEqual(manage(action="share",percent=invalid).status_code,400)
-        self.assertEqual(manage(action="share",percent=65).status_code,200)
-        self.assertEqual(m.get("/api/urgent/manage").json["share"]["percent"],65)
-        self.assertEqual(manage(action="share",percent=None).status_code,200)
+        self.assertEqual(manage(action="share",percent=65).status_code,400)
         self.assertEqual(a.get("/api/urgent/manage").status_code,403)
         self.assertEqual(manage(action="default",limit=-1).status_code,400)
         self.assertEqual(manage(action="default",limit=1).status_code,200)

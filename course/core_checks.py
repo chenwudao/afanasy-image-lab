@@ -8,7 +8,7 @@ from pathlib import Path
 import time
 
 from photo_set import expanded, expanded_manifest, ROOT
-from preset_archive import write_record
+from preset_archive import write_record, record_action
 
 
 def validate_corpus():
@@ -24,8 +24,8 @@ def shares(runtime, output):
     from control import read_events
     report = []
     validate_corpus()
-    for percent, high in ((50,True),(50,False),(None,True),(None,False)):
-        label = ("自动" if percent is None else "50%") + (" · 急件先到" if high else " · 普通先到")
+    for high in (True, False):
+        label = "急件先到" if high else "普通先到"
         folder = runtime / f"share-{len(report)}"
         folder.mkdir()
         gate=folder/"gate"
@@ -38,8 +38,6 @@ def shares(runtime, output):
                                         ("user2","user"),("user3","user"))
             headers={"X-Image-Lab":"1"}
             path="/api/urgent/manage"
-            require(admin.post(path,json=dict(action="share",percent=percent),headers=headers).status_code==200,
-                    "比例设置失败")
             def send(client,urgent,index):
                 return client.post("/api/jobs",headers=headers,data={
                     "image":(io.BytesIO(sample((0,24,44,63,82,101)[index],64,64)),Path(expanded((0,24,44,63,82,101)[index])[0]).name),
@@ -55,6 +53,7 @@ def shares(runtime, output):
             state=admin.get(path).json["share"]
             # Cancel one queued job, leaving the running job untouched.
             require(a.post("/api/jobs/"+jobs[-1]+"/cancel",headers=headers).status_code==200,"释放失败")
+            record_action(output, jobs[-1], "cancel")
             require(send(c,high,5).json["error"]=="class_reserved","未为另一类保留空位")
             accepted=send(b,not high,4)
             require(accepted.status_code==201,"另一类重试未获准")
@@ -63,9 +62,9 @@ def shares(runtime, output):
             gate.unlink()
             until("all admitted jobs done",lambda:all(client.get("/api/jobs/"+key).json["complete"]
                   for client,key in [(a,k) for k in jobs[:3]]+[(b,accepted.json["key"])]),60)
-            report.append(dict(cells=[label,str(state["percent"])+"%","4 / 4","已保护","重试成功"],
+            report.append(dict(cells=[label,str(state["waiting"][int(not high)])+" 个","4 / 4","已保护","重试成功"],
                                job=accepted.json["key"]))
-            publish(output,["场景","急件目标","单类占用","空位回收","另一类"],report)
+            publish(output,["场景","等候账号","单类占用","空位回收","另一类"],report)
             print(label,"通过",flush=True)
         finally:
             gate.unlink(missing_ok=True)

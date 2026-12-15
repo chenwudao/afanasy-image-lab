@@ -279,7 +279,7 @@ def load(runtime, output):
     evidence = []
     for workers in (1, 2, 4, 8):
         args = SimpleNamespace(workers=workers, image_blocks=16384, side=64, timeout=90, window_ms=5000)
-        policies = ("priority", "fifo") if workers in (2, 8) else ("fifo", "priority")
+        policies = ("priority", "sjf") if workers in (2, 8) else ("sjf", "priority")
         for policy in policies:
             progress(f"正在测量 {workers} 执行端，{policy}")
             directory = runtime / f"{workers}-{policy}"
@@ -291,7 +291,7 @@ def load(runtime, output):
             wait = stats["by_priority"]["high"]["first_dispatch_wait_ms"]["median"]
             throughput = stats["jobs_per_second"]
             elapsed = stats["batch_makespan_ms"]
-            evidence.append(dict(cells=[workers, "FIFO" if policy == "fifo" else "优先级",
+            evidence.append(dict(cells=[workers, "同级短作业" if policy == "sjf" else "同级 FIFO",
                                         f"{elapsed/1000:.2f} 秒" if elapsed is not None else "—",
                                         f"{wait/1000:.2f} 秒" if wait is not None else "—",
                                         f"{throughput:.2f} 作业/秒" if throughput is not None else "—",
@@ -349,6 +349,8 @@ CHECKS = dict(baseline=baseline, shares=shares, images=images, priority=priority
 from check_catalog import EXPERIMENTS
 from experiments import experiment
 CHECKS.update(dict.fromkeys(EXPERIMENTS, experiment))
+from special_checks import EXTRA
+CHECKS.update(EXTRA)
 
 
 def main():
@@ -373,6 +375,7 @@ def main():
     os.environ["IMAGE_LAB_SCHEDULER"] = "priority"
     os.environ["IMAGE_LAB_DEMO_DELAY_MS"] = "0"
     os.environ["IMAGE_LAB_PRESET_ROOT"] = str(output)
+    base_env = os.environ.copy()
     runtime = Path(tempfile.mkdtemp(prefix="cluster-", dir=output))
     started = time.monotonic()
     import threading
@@ -381,15 +384,35 @@ def main():
     stop_sampling=threading.Event()
     points=[]
     def monitor():
+        last_flush=0
+        previous={}
+        clock_ticks=os.sysconf("SC_CLK_TCK")
         while not stop_sampling.is_set():
             pids=[p.pid for p in list(integration.processes) if p.poll() is None]
-            if args.preset in EXPERIMENTS:
-                pids.append(os.getpid())
+            pids.append(os.getpid())
             if pids:
                 mem=memory_sample(pids)
                 if "pss" in mem:
-                    points.append(dict(ms=round((time.monotonic()-started)*1000),
-                                       mib=round(mem["pss"]/1048576,2)))
+                    now=time.monotonic()
+                    point=dict(ms=round((now-started)*1000), mib=round(mem["pss"]/1048576,2))
+                    # Keep the full process list at lower frequency than short PSS samples.
+                    if not previous or now-last_flush >= .75:
+                        rows=[]
+                        snapshot={}
+                        for row in mem["process_rows"]:
+                            ident=(row["pid"],row["started"])
+                            snapshot[ident]=(now,row["ticks"])
+                            prior=previous.get(ident)
+                            cpu=round(100*(row["ticks"]-prior[1])/clock_ticks/(now-prior[0]),1) if prior else None
+                            rows.append(dict(pid=row["pid"],name=row["name"],pss=row["pss"],cpu_pct=cpu))
+                        previous=snapshot
+                        point["processes"]=rows
+                        if any(r["cpu_pct"] is not None for r in rows):
+                            point["cpuPct"]=round(sum(r["cpu_pct"] or 0 for r in rows),1)
+                    points.append(point)
+                    if time.monotonic()-last_flush >= .75:
+                        write_record(output/"pss.json", points)
+                        last_flush=time.monotonic()
             stop_sampling.wait(.02 if args.preset in ("paging","blocks") else .4)
     sampler=threading.Thread(target=monitor,daemon=True)
     sampler.start()
@@ -399,6 +422,21 @@ def main():
             experiment(args.preset, runtime, output, progress, done)
         else:
             CHECKS[args.preset](runtime, output)
+        # Keep algorithm measurements separate from the companion photo run.
+        # Real job traces take precedence when the check already submitted images.
+        if not (output/"jobs").is_dir():
+            shutdown()
+            os.environ.clear()
+            os.environ.update(base_env)
+            os.environ["IMAGE_LAB_TILE_SIDE"]="64"
+            photo_root = output/"photo-workload"
+            photo_root.mkdir()
+            progress("独立照片作业开始，单独核对图块和像素，不计入算法指标")
+            start(photo_root, workers=2)
+            encoded = sample(0, 256, 128, ".png")
+            job, directory = submit_encoded(encoded, "invert", side=64, delay_ms=200, filename="鹦鹉（独立照片验证）")
+            finished(job, directory, encoded, "invert", 256, 128)
+            progress("独立照片作业完成，8 个图块各提交一次，成品逐像素一致")
         status = "passed"
     except Exception as error:
         print(f"验证失败：{error}", flush=True)

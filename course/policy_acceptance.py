@@ -8,9 +8,10 @@ import tempfile
 from unittest.mock import patch
 
 import cv2
-import numpy as np
+from photo_set import photo
 
 from control import read_events
+from preset_archive import record_action
 from image_store import fs
 import integration
 from mixed_fault_check import HEADERS, session, submit_image
@@ -58,7 +59,7 @@ def check(policy, root):
         assert post(alice, key, "delete").status_code == 409
         with patch.dict(os.environ, IMAGE_LAB_MAX_ACTIVE="1"):
             limited = session(create_app(), "bob", password)
-            png = cv2.imencode(".png", np.zeros((8, 8, 3), np.uint8))[1].tobytes()
+            png = cv2.imencode(".png", photo(1, 8, 8))[1].tobytes()
             response = limited.post(
                 "/api/jobs", data={"image": (io.BytesIO(png), "b.png")}, headers=HEADERS
             )
@@ -76,6 +77,8 @@ def check(policy, root):
             assert admitted.status_code == 201
             other_key = admitted.json["key"]
             assert post(alice, key, "cancel").status_code == 200
+            if output := os.environ.get("IMAGE_LAB_PRESET_ROOT"):
+                record_action(output, key, "cancel")
             integration.until("other account completes", lambda: other.get(f"/api/jobs/{other_key}").json["complete"])
             assert post(other, other_key, "delete").status_code == 200
         integration.until("cancelled", lambda: "OFF" in alice.get("/api/jobs").json[0]["state"])

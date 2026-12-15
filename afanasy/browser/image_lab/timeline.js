@@ -16,7 +16,7 @@ function timelineModel(sources) {
             if (event.state === "dispatched") item.worker = event.worker;
             if (event.state === "started") item.start = event;
             if (/^(exit|signal)-/.test(event.state)) item.end = event;
-            if (event.state === "committed") item.commit = event;
+            if (event.state === "committed" || event.state === "recovered") item.commit = event;
             if (event.state === "commit_failed") item.failure = event;
             if (event.state === "requeued") item.retry = event;
         }

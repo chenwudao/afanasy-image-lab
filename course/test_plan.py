@@ -7,7 +7,7 @@ import math
 import random
 
 import resource_settings as settings
-from check_catalog import checks_for, EXPERIMENTS
+from check_catalog import checks_for, EXPERIMENTS, OPTIONAL, standalone, PRESETS
 
 WORK = dict(dataset="Natural120-v1", users=4, jobsPerUser=3, resolution=[256, 192],
             operation="gaussian", arrival="closed-loop", urgentRatio=.25, seed=42,
@@ -42,7 +42,7 @@ def fields(obj, allowed, name):
     return obj
 
 
-def presets():
+def presets(*, legacy=False):
     base = dict(cpu=4, workers=4, memory=1024, backend="cpu", scheduler="adaptive",
                 layout="side", side=128, compute="resident", pipeline="fast", disk=128)
     specs = [
@@ -53,7 +53,7 @@ def presets():
         ("负载与容量", "提高到达率后，完成率和尾延迟如何变化？",
          dict(rate=[2, 4, 8, 16]), dict(arrival="fixed-rate", jobsPerUser=6), {}),
         ("调度与公平性", "同一批急件和普通作业，普通作业最长等待多久？",
-         dict(scheduler=["fifo", "priority", "adaptive"]), dict(arrival="batch"), {}),
+         dict(scheduler=["fair", "priority", "adaptive"]), dict(arrival="batch"), {}),
         ("内存与缓存", "重复读取同一样本时，缓存容量对内存和时延有何影响？",
          dict(cacheBlocks=[0, 32, 64, 128]), dict(selection="repeat"), {}),
         ("文件系统性能", "相同图像的提交与编码路径如何影响整批耗时？",
@@ -68,6 +68,7 @@ def presets():
         ("文件块缓存对照", "相同访问串下，置换策略如何影响镜像读取？", dict(cache=["lru","fifo","clock"]), dict(users=1, jobsPerUser=1), {}),
         ("在线备份与恢复", "写入期间能否恢复一致的镜像？", {}, dict(users=1, jobsPerUser=1), {}),
         ("服务器崩溃续跑", "不同中断点需要重算哪些块？", {}, dict(users=1, jobsPerUser=1), {}),
+        ("死锁策略对照", "竞争加剧时，银行家算法和检测后回退对吞吐量、等待和重试有什么影响？", {}, {}, {}),
     ]
     result = []
     for i, (name, question, sweep, work, fault) in enumerate(specs, 1):
@@ -81,11 +82,16 @@ def presets():
         if i == 11:
             plan["base"]["cacheBlocks"] = 2
         item = dict(code=f"T{i:02}", question=question, plan=plan)
+        if i >= 10:
+            item["core"] = True
+            if not legacy:
+                item["plan"] = dict(version=1, category=item["code"], name=name, sweep={},
+                                    execution=dict(repetitions=3, timeout=300, failure="stop"))
         if i in (3, 4, 8, 9):
             item["baseline"] = deepcopy(plan)
             plan["workload"].pop("operation")
             plan["workload"]["operationWeights"] = dict.fromkeys(ENUM["operation"], 1)
-        item["checks"] = checks_for(item["code"])
+        item["checks"] = checks_for(item["code"]) + [standalone(k) for k in OPTIONAL.get(item["code"], ())]
         result.append(item)
     return result
 
@@ -147,6 +153,16 @@ def validate_work(w, fault):
 
 
 def expand(plan, hardware):
+    if isinstance(plan, dict) and plan.get("category") == "special":
+        fields(plan, ("category", "special", "name", "version"), "单项计划")
+        key = plan.get("special")
+        require(isinstance(key, str) and key in PRESETS, "请选择有效的功能验证")
+        check = standalone(key)
+        require(type(plan.get("version", 1)) is int and plan.get("version", 1) == 1
+                and plan.get("name") == check["title"], "请使用原始单项计划")
+        return dict(name=check["title"], rows=[], jobs=0, checks=[check], single=True,
+                    variables=[], warnings=[], trials=0,
+                    execution=dict(failure="stop", repetitions=0, verifyPixels=False))
     fields(plan, ("name", "version", "design", "base", "workload", "execution", "objective",
                   "fault", "sweep", "scenarios", "category", "checks", "experiment"), "计划")
     if "category" in plan:
@@ -164,11 +180,13 @@ def expand(plan, hardware):
         else:
             number(value, *bounds, key)
         available[0]["options"] = {key:value}
+    if "checks" in plan:
+        available.extend(standalone(k) for k in OPTIONAL.get(plan.get("category"), ()))
     allowed = [check["id"] for check in available]
     selected = plan.get("checks", allowed)
     require(isinstance(selected, list) and len(selected) <= len(allowed)
             and all(isinstance(key, str) and key in allowed for key in selected)
-            and len(set(selected)) == len(selected), "专项验证必须属于所选类别且不能重复")
+            and len(set(selected)) == len(selected), "功能验证必须属于所选类别且不能重复")
     require(type(plan.get("version")) is int and plan["version"] == 1, "仅支持计划版本 1")
     name = plan.get("name")
     require(isinstance(name, str) and 0 < len(name.strip()) <= 100, "请填写 1 至 100 字的测试名称")
@@ -179,6 +197,29 @@ def expand(plan, hardware):
     require(execution["order"] in ("rotate", "fixed", "random"), "未知执行顺序")
     require(execution["failure"] in ("stop", "continue"), "未知失败处理方式")
     require(type(execution["verifyPixels"]) is bool, "verifyPixels 需为布尔值")
+    if spec:
+        require(selected == allowed, "该预设必须执行核心实验，不能取消或替换")
+        require(not plan.get("scenarios") and plan.get("design","single") == "single", "核心实验使用专用对照参数")
+        core = available[0]
+        key = core["id"]
+        if key=="contention":
+            require(value%2==0,"竞争轮对数需为偶数")
+        repetitions = execution["repetitions"]
+        sizes = [16, 32, 64] if key == "snapshot" and "sizeMiB" not in options else [None]
+        checks = []
+        for rep in range(1, repetitions+1):
+            rotation = (rep-1)%len(sizes)
+            for size in sizes[rotation:] + sizes[:rotation]:
+                config = {"sizeMiB":size} if size else core["options"]
+                suffix = f" · {size} MiB" if size else ""
+                checks.append(dict(core, source=key, id=f"{key}-{len(checks)+1}", options=config,
+                                   rep=rep, timeout=execution["timeout"],
+                                   title=f"第 {rep} 轮{suffix} · {core['title']}"))
+        count = len(checks)
+        return dict(name=name, design="experiment", core=key, rows=[], variables=[], controls=[],
+                    checks=checks, warnings=[] if repetitions>=3 else ["不足三轮，仅供试跑。"],
+                    interactions=[], trials=count, jobs=0, timeoutSeconds=count*execution["timeout"],
+                    execution=execution)
     goal = {**GOAL, **fields(plan.get("objective", {}), GOAL, "目标")}
     require(goal["primary"] in ("eco", "balanced", "performance", "throughput", "latency"), "未知优化目标")
     number(goal["threshold"], .01, 1, "均衡阈值", False)
@@ -327,6 +368,8 @@ def expand(plan, hardware):
 
 def schedule(matrix):
     order = list(matrix["rows"])
+    if not order:
+        return
     rng = random.Random(order[0]["workload"]["seed"])
     for rep in range(1, matrix["execution"]["repetitions"]+1):
         if matrix["execution"]["order"] == "random":

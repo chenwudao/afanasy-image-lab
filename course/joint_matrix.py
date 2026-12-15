@@ -22,7 +22,7 @@ def main():
         for number in range(args.rounds):
             for position in range(4):
                 condition = (number + position) % 4
-                policy = "priority" if condition < 2 else "fifo"
+                policy = "priority" if condition < 2 else "sjf"
                 path = Path(folder) / "trial.json"
                 cmd = [
                     sys.executable,

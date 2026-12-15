@@ -110,6 +110,9 @@ def submit(
     register_job(
         directory,
         native_id,
+        cols=placement.get("cols") if placement else None,
+        rows=placement.get("rows") if placement else None,
+        suffix=suffix,
         width=width,
         height=height,
         side=side,

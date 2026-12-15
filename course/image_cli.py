@@ -105,8 +105,7 @@ def build_parser():
     request_quota.add_argument("requested", type=int)
     request_quota.add_argument("--reason",default="")
     manage=commands.add_parser("manage-urgent",help="管理员查看额度、设置上限或审批")
-    manage.add_argument("action",choices=("list","default","set","inherit","approve","reject","share"),nargs="?",default="list")
-    manage.add_argument("--percent",help="1 到 99 或 auto")
+    manage.add_argument("action",choices=("list","default","set","inherit","approve","reject"),nargs="?",default="list")
     manage.add_argument("--owner")
     manage.add_argument("--limit",type=int)
     manage.add_argument("--id",type=int)
@@ -383,10 +382,6 @@ def run(args):
         elif command == "manage-urgent":
             path="urgent/manage"
             body=dict(action=args.action,id=args.id,owner=args.owner,limit=args.limit)
-            if args.action=="share":
-                if not args.percent:
-                    raise ValueError("请用 --percent 指定百分比或 auto")
-                body["percent"]=None if args.percent=="auto" else int(args.percent)
             show((api(path) if args.action=="list" else api(path,"POST",json=body)).json())
         elif command == "settings":
             route = "settings/system" if args.system else "settings/me"

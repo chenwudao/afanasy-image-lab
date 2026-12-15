@@ -29,12 +29,21 @@ class ScheduleAuditTest(unittest.TestCase):
         a = audit_schedule("priority", [earlier_normal, ("high", 1, tile(11, 10, 2, 10))])
         self.assertTrue(a["ok"])
         self.assertEqual(a["normal_dispatches_with_only_same_ms_high"], 1)
-        self.assertTrue(audit_schedule("fifo", [earlier_normal, late_high])["ok"])
+        self.assertFalse(audit_schedule("fifo", [earlier_normal, late_high])["ok"])
+        earlier_normal[2][-1]["decision"]=dict(quota_limited=True,slots=4,urgent_running=3,both_ready=True)
+        self.assertTrue(audit_schedule("priority", [earlier_normal, late_high])["ok"])
         # A high tile dispatched before normal, even in the same ms, is no longer ready.
         a = audit_schedule("priority", [("normal", 1, tile(10, 0, 2, 10)), ("high", 1, tile(11, 9, 1, 10))])
         self.assertTrue(a["ok"])
         self.assertEqual(a["normal_dispatches_skipping_ready_high"], 0)
         self.assertEqual(a["high_dispatches_ahead_of_already_ready_normal"], 1)
+
+    def test_experimental_modes_only_relax_order_between_jobs_in_one_class(self):
+        for policy in ("weighted", "sjf", "fair", "aging", "adaptive"):
+            first = ("normal", 1, tile(1, 0, 2, 15))
+            second = ("normal", 1, tile(2, 5, 1, 10))
+            self.assertTrue(audit_schedule(policy, [first, second])["ok"])
+            self.assertFalse(audit_schedule(policy, [("high", 1, first[2]), second])["ok"])
 
     def test_missing_and_duplicate_records_fail_without_fabricated_inversion(self):
         r = tile(1, 6, 1, 12)

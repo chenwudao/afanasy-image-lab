@@ -67,7 +67,7 @@ class Plans(unittest.TestCase):
             (target / "steps.jsonl").write_text('"started"\n')
             (target / "evidence.json").write_text('{"columns":["sample"], "rows":[{"cells":["1"]}]}')
             return Mock(poll=lambda: 1)
-        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen", worker):
+        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen", worker), patch("verification.subprocess.run"):
             folder = Path(tmp)
             checks = expand(dict(self.plan, category="T06"), HOST)["checks"]
             snapshots = []
@@ -82,7 +82,7 @@ class Plans(unittest.TestCase):
         from verification import execute
         from test_workload import Cancelled
         from unittest.mock import Mock
-        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen") as spawn:
+        with tempfile.TemporaryDirectory() as tmp, patch("verification.subprocess.Popen") as spawn, patch("verification.subprocess.run"):
             folder = Path(tmp)
             spawn.return_value = Mock(poll=lambda: None)
             with self.assertRaises(Cancelled):
@@ -93,12 +93,15 @@ class Plans(unittest.TestCase):
 
     def test_experiment_scope_and_bounds(self):
         for index, key, value, bad in [(10,"frames",4,0),(11,"blocks",1,5),
-                                       (12,"sizeMiB",64,512),(13,"point","before-confirm","unknown")]:
+                                       (12,"sizeMiB",64,512),(13,"point","before-confirm","unknown"),(14,"pairs",12,11)]:
             plan = presets()[index-1]["plan"]
             plan["experiment"] = {key:value}
-            check, = expand(plan, HOST)["checks"]
+            checks = expand(plan, HOST)["checks"]
+            self.assertEqual(len(checks),3)
+            check = checks[0]
             self.assertEqual(check["options"], plan["experiment"])
-            self.assertEqual(expand(dict(plan, checks=[]), HOST)["checks"], [])
+            with self.assertRaises(ValueError):
+                expand(dict(plan, checks=[]), HOST)
             for change in (dict(category="T04"),dict(checks=["recovery"]),dict(experiment={key:bad})):
                 with self.assertRaises(ValueError):
                     expand(dict(plan, **change), HOST)
@@ -114,12 +117,32 @@ class Plans(unittest.TestCase):
             self.assertTrue(all(s["page"] in s["frames"] and len(s["frames"])==3 for s in steps))
             self.assertTrue(all(data==bytes([255-p])*64 for p,data in disk.items()))
 
+    def test_optional_checks_only_run_when_selected(self):
+        for item in presets():
+            if item.get("core"):
+                continue
+            plan = dict(item["plan"], category=item["code"])
+            keys = [c["id"] for c in item["checks"]]
+            with self.subTest(template=item["code"]):
+                before = expand(dict(plan, checks=[]), HOST)
+                after = expand(dict(plan, checks=keys), HOST)
+                self.assertEqual([c["id"] for c in after["checks"]], keys)
+                self.assertEqual(after["rows"], before["rows"])
+                self.assertEqual(after["trials"], before["trials"])
+
     def test_all_templates(self):
-        self.assertEqual([t["code"] for t in presets()], [f"T{i:02}" for i in range(1, 14)])
+        self.assertEqual([t["code"] for t in presets()], [f"T{i:02}" for i in range(1, 15)])
         for item in presets():
             before = copy.deepcopy(item["plan"])
             matrix = expand(item["plan"], HOST)
             self.assertEqual(item["plan"], before)
+            if item.get("core"):
+                self.assertEqual((matrix["jobs"],list(schedule(matrix))), (0,[]))
+                self.assertEqual(matrix["trials"],len(matrix["checks"]))
+                self.assertEqual(len(set(c["id"] for c in matrix["checks"])),matrix["trials"])
+                if item["code"]=="T12":
+                    self.assertEqual([c["options"]["sizeMiB"] for c in matrix["checks"]], [16,32,64,32,64,16,64,16,32])
+                continue
             self.assertEqual(len(list(schedule(matrix))), matrix["trials"])
             self.assertNotIn("users", matrix["rows"][0]["settings"]["manual"])
 

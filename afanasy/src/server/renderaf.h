@@ -148,6 +148,7 @@ public:
 
 public:
 	/// Set container:
+	inline static RenderContainer * renderContainer() { return ms_renders; }
 	inline static void setRenderContainer( RenderContainer * i_container){ ms_renders = i_container;}
 
 	/// Stop task on render if it is not running (for server)

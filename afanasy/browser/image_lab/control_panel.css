@@ -141,7 +141,13 @@ body:is([data-view=settings],[data-view=storage]) :is(#workbenchHead, #jobTools,
     #saveSettings{flex:1;}
 }
 #explorer {margin-bottom:18px;}
-#treeActions {display:flex;gap:8px;flex-wrap:wrap;}
+.directory-head {display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 16px;}
+.directory-path {flex:1 1 160px;min-width:0;}
+.directory-path .help-title {align-items:center;min-height:34px;}
+.directory-tools {margin-inline-start:auto;max-width:100%;min-width:0;text-align:end;}
+#treeActions {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.directory-tools #allocationInfo {margin:0;}
+#treeActions:not(:empty)+#allocationInfo {margin-top:6px;}
 #treeActions button {font-size:13px;padding:6px 10px;}
 #treeActions .danger,#treeStatus.warning {color:#a43725;}
 #filePath,#treeStatus,#allocationInfo {overflow-wrap:anywhere;}

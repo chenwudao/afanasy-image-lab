@@ -84,4 +84,5 @@ ipch
 /course/results/
 /course/evidence/941e101d/
 !/course/cases/T0[1-9].json.gz
-!/course/cases/T1[0-3].json.gz
+!/course/cases/T1[0-4].json.gz
+!/course/cases/check-*.json.gz

@@ -23,7 +23,6 @@ def check(root):
         IMAGE_LAB_BACKEND="cpu",
         IMAGE_LAB_TILE_SIDE="64",
         IMAGE_LAB_DEMO_DELAY_MS="0",
-        TILEFLOW_POOL="missing-" + secrets.token_hex(10),
         TILEFLOW_POOL_BYTES="0",
     )
     password = secrets.token_urlsafe(24)
@@ -31,6 +30,7 @@ def check(root):
         account(name, password, role)
 
     def start():
+        os.environ["TILEFLOW_POOL"] = "restart-" + secrets.token_hex(10)
         integration.start(root, workers=2)
         app = create_app()
         return [session(app, n, password) for n in ("alice", "bob", "manager")]
@@ -61,8 +61,8 @@ def check(root):
         return alice.get(path).json["committed"]
 
     integration.until("first saved tile", committed)
-    post(manager, "pause", 403)
     post(bob, "pause", 404)
+    post(manager, "pause", 200)
     post(alice, "pause", 200)
     integration.until(
         "paused and drained", lambda: all(w.get("key") != key for w in manager.get("/api/workers").json)

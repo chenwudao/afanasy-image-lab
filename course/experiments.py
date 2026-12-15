@@ -66,9 +66,87 @@ def page_run(policy, capacity, trace, load, store):
     return steps, faults, writes, len(dirty)
 
 
+def contention_trial(avoid, pairs, percent):
+    """Two persistent workers, one lane, one registration lock, one commit per request."""
+    from threading import Barrier, Event, Thread
+    from deadlock import Deadlock, upload_gates
+    lane, register = upload_gates(1, avoid=avoid)
+    manager = lane.manager
+    reverse = manager.gate("registration", {"upload": 1, "registration": 1})
+    ready = [Event() for _ in range(pairs)]
+    survivor = [Event() for _ in range(pairs)]
+    barrier = Barrier(2, timeout=5)
+    completed, errors, latencies = set(), [], []
+    retries = [0, 0]
+
+    def commit(key, start):
+        latencies.append((time.perf_counter_ns()-start)/1e6)
+        if key in completed:
+            raise AssertionError("重复提交")
+        completed.add(key)
+
+    def worker(index):
+        try:
+            for i in range(pairs):
+                barrier.wait()
+                collide = (i+1)*percent//100 != i*percent//100
+                key = (index, i)
+                start = time.perf_counter_ns()
+                try:
+                    if not collide:
+                        with lane, register:
+                            commit(key, start)
+                    elif index == 0:
+                        with lane:
+                            ready[i].set()
+                            # Make both policies see the same conflicting request.
+                            with manager.changed:
+                                if not manager.changed.wait_for(lambda: workers[1] in manager.waiting, 4):
+                                    raise RuntimeError("未观察到竞争请求")
+                            with register:
+                                commit(key, start)
+                    else:
+                        if not ready[i].wait(4):
+                            raise RuntimeError("通道未就绪")
+                        with reverse, lane:
+                            commit(key, start)
+                except Deadlock:
+                    retries[index] += 1
+                    # Do not reclaim the released unit ahead of the survivor.
+                    if not survivor[i].wait(4):
+                        raise RuntimeError("回退后另一请求未完成")
+                    with lane, register:
+                        commit(key, start)
+                else:
+                    survivor[i].set()
+        except Exception as exc:
+            errors.append(exc)
+            barrier.abort()
+
+    workers = [Thread(target=worker, args=(i,), daemon=True) for i in range(2)]
+    begin = time.perf_counter()
+    for t in workers:
+        t.start()
+    for t in workers:
+        t.join(15)
+    duration = time.perf_counter()-begin
+    if errors:
+        raise errors[0]
+    if any(t.is_alive() for t in workers) or len(completed)!=2*pairs:
+        raise RuntimeError("请求未全部完成")
+    if manager.available != manager.capacity or manager.held or manager.waiting or manager.victims:
+        raise RuntimeError("资源未归还")
+    count = pairs*percent//100
+    if (manager.avoided, manager.recovered, sum(retries)) != ((count,0,0) if avoid else (0,count,count)):
+        raise RuntimeError("干预次数不符")
+    latencies.sort()
+    return ["银行家" if avoid else "检测回退", percent, len(completed),
+            round(len(completed)/duration, 1), round(latencies[(95*len(latencies)-1)//100], 4),
+            manager.avoided, manager.recovered, sum(retries)]
+
+
 def experiment(key, runtime, output, progress, done):
     import integration as cluster
-    from submit import submit
     from photo_set import photo
     import cv2
     opts = json.loads((output/"options.json").read_text())
@@ -83,7 +161,14 @@ def experiment(key, runtime, output, progress, done):
                          rss=round(usage.ru_maxrss/1024, 1), **details))
         write_record(output/"evidence.json", dict(kind=key, columns=columns, rows=rows))
 
-    if key in ("paging", "blocks"):
+    if key == "contention":
+        pairs = opts.get("pairs",24)
+        for i, percent in enumerate((0,50,100)):
+            for avoid in ((True,False) if (i+opts.get("round",1))%2 else (False,True)):
+                progress("银行家" if avoid else "检测回退", f"反向申请 {percent}%")
+                cells = contention_trial(avoid, pairs, percent)
+                publish(["策略","反向申请 %","完成请求","请求/秒","申请 P95 ms","暂缓","解除","重试"], cells)
+    elif key in ("paging", "blocks"):
         fs("init", 1024)
         image = cv2.cvtColor(photo(0, 256, 128), cv2.COLOR_BGR2GRAY).tobytes()
         if key == "paging":
@@ -129,7 +214,8 @@ def experiment(key, runtime, output, progress, done):
         job, finished = submit_encoded(cv2.imencode(".png",photo(0,128,128))[1].tobytes(),"invert",side=64)
         cluster.until("成品", lambda: done(job))
         digest = hashlib.sha256(read(finished,"result.png")).hexdigest()
-        active, directory = submit(bytes(range(18)),6,1,"invert",side=1,delay_ms=4000)
+        active, directory = submit_encoded(cv2.imencode(".png",photo(1,192,128))[1].tobytes(),
+                                           "invert",side=64,delay_ms=4000)
         cluster.until("四块提交",lambda: all(f"tile-{i}.rgb" in names(directory) for i in range(4)))
         backup, target = runtime/"backup.img", runtime/"restored"
         target.mkdir()
@@ -161,3 +247,32 @@ def experiment(key, runtime, output, progress, done):
         point = opts.get("point","all")
         check_crashes(runtime, cluster.start, cluster.shutdown, cluster.launch, cluster.processes,
                       cluster.events, cluster.until, done, list(labels) if point=="all" else [point], record)
+
+
+def summaries(matrix, events):
+    """Aggregate final per-round measurements, never intermediate evidence snapshots."""
+    from statistics import median
+    final = {e["id"]:e["evidence"] for e in events if "evidence" in e}
+    passed = {e["id"] for e in events if e["state"]=="passed"}
+    groups = {}
+    for check in matrix["checks"]:
+        if check["id"] not in passed or check["id"] not in final:
+            continue
+        data = final[check["id"]]
+        for row in data["rows"]:
+            c = row["cells"]
+            kind = matrix["core"]
+            if kind == "snapshot" and not isinstance(c[1], (int,float)):
+                continue
+            label, indices = {
+                "paging": (c[0], [2,4,6]),
+                "blocks": (f"{c[2]} · {c[0]}", [3,5,6]),
+                "snapshot": (f"{c[2]} · {c[0]}", [1]),
+                "restart": (c[0], [1,2,3]),
+                "contention": (f"{c[1]}% · {c[0]}", [3,4,5,6,7])
+            }[kind]
+            metrics = groups.setdefault(label,{})
+            for i in indices:
+                metrics.setdefault(data["columns"][i], []).append(c[i])
+    return [dict(label=label, rounds=len(next(iter(values.values()))),
+                 metrics={k:round(median(v),4) for k,v in values.items()}) for label,values in groups.items()]

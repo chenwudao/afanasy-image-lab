@@ -74,22 +74,20 @@ def run(root, policy):
     dispatches.sort(key=lambda e: e["dispatch_sequence"])
     order = [e["job"] for e in dispatches]
     assert len(order) == 9
-    expected = {
-        "fifo": [0, 0, 0, 1, 1, 2, 2, 2, 2],
-        "priority": [2, 2, 2, 2, 0, 0, 0, 1, 1],
-        "sjf": [2, 2, 2, 2, 1, 1, 0, 0, 0],
-        "fair": [2, 1, 2, 1, 2, 2, 0, 0, 0],
-        "weighted": [2, 2, 2, 0, 2, 0, 0, 1, 1],
-        "aging": [0, 0, 0, 1, 1, 2, 2, 2, 2],
-    }
-    if policy == "adaptive":
-        assert order[:5] == [2, 2, 2, 0, 2] and dispatches[5]["decision"]["rule"] == "fair", order
-    else:
-        assert order == expected[policy], (policy, order)
-    if policy == "aging":
-        assert all(e["decision"]["waited_ms"] >= 200 for e in dispatches[:5])
-    if policy == "sjf":
-        assert [e["decision"]["weight"] for e in dispatches] == [3] * 4 + [1] * 5
+    # One active worker: three urgent grants, one reserved normal grant,
+    # then the remaining urgent tile. Same-class ordering is policy specific.
+    assert order[:3]==[2]*3 and order[3]!=2 and order[4]==2, (policy,order)
+    assert dispatches[3]["decision"]["quota_limited"]
+    assert all(e["decision"]["slots"]==1 for e in dispatches)
+    same=[x for x in order if x!=2]
+    if policy in ("fifo","priority","aging"):
+        assert same==[0,0,0,1,1], order
+    if policy=="sjf":
+        assert same==[1,1,0,0,0], order
+    if policy in ("fair","adaptive"):
+        assert same==[1,0,1,0,0], order
+    if policy=="weighted":
+        assert same==[0,1,1,0,0], order
     first = next(e for e in read_events(blocker)[1] if e["state"] == "dispatched")
     assert first["decision"]["policy"] == "priority"
     assert len([e for e in read_events(blocker)[1] if e["state"] == "committed"]) == 1

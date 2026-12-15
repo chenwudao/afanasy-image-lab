@@ -37,10 +37,13 @@ def read_events(key, cursor=0, *, root=None):
                                state=state, pid=int(pid), dispatch_sequence=int(sequence),
                                worker=worker[0] if worker else None))
             if len(worker)==2 and state=="dispatched":
-                mode, rule, priority, size, weight, waited, threshold, streak, mixed, order = worker[1].split(",")
+                mode, rule, priority, size, weight, waited, threshold, streak, mixed, order, *quota = worker[1].split(",")
                 events[-1]["decision"] = dict(policy=mode, rule=rule, priority=priority, tiles=int(size),
                     weight=int(weight), waited_ms=int(waited), aging_ms=int(threshold),
                     high_streak=int(streak), both_ready=mixed=="1", ready_order=int(order))
+                if len(quota)==4:
+                    events[-1]["decision"].update(slots=int(quota[0]), urgent_running=int(quota[1]),
+                                                  urgent_limit=int(quota[2]), quota_limited=quota[3]=="1")
             cursor += len(line)
     return cursor, events
 

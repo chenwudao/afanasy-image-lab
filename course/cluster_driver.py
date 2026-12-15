@@ -80,6 +80,7 @@ def worker_snapshot(store):
         worker = dict(worker=name, state="idle" if online else "offline")
         index = int(name.rsplit("-", 1)[1])
         rank = index - sum(i < index for i in held)
+        worker["eligible"] = bool(online and index not in held and (not limit or rank < limit))
         if index in held:
             worker["held"] = True
         if online and (index in held or (limit and rank >= limit)):

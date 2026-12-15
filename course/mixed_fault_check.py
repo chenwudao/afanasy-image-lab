@@ -174,7 +174,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--background-jobs", type=int, default=1)
-    parser.add_argument("--policy", choices=["priority", "fifo"], default="priority")
+    parser.add_argument("--policy", choices=["priority", "fifo", "sjf"], default="priority")
     parser.add_argument("--no-fault", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

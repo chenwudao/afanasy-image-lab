@@ -1,4 +1,4 @@
-"""Replay the same two-user HTTP trace under FIFO and strict tile priority on fresh farms."""
+"""Replay the same two-user HTTP trace under same-class FIFO and shortest-job priority on fresh farms."""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -315,7 +315,7 @@ def rate_stages(rates, seconds, rows, events, epoch_wall_ms):
 
 def saturation(trials, planned_rounds):
     result = {}
-    for policy in ("fifo", "priority"):
+    for policy in dict.fromkeys(t["policy"] for t in trials):
         selected = [t for t in trials if t["policy"] == policy]
         brackets = []
         for trial_ in selected:
@@ -409,7 +409,7 @@ def main():
     fixtures_ = fixtures(args)
     print(f"HTTP benchmark evidence: {output}", flush=True)
     for n in range(1, args.rounds+1):
-        for policy in (("fifo", "priority") if n % 2 else ("priority", "fifo")):
+        for policy in (("priority", "sjf") if n % 2 else ("sjf", "priority")):
             folder = output / f"round-{n}-{policy}"
             folder.mkdir()
             result = trial(args, folder, policy, fixtures_)

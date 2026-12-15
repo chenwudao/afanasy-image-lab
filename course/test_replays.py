@@ -7,7 +7,7 @@ from unittest.mock import patch
 from competition import summarize
 from preset_archive import write_record
 from preset_checks import CHECKS, PRESETS
-from replays import category, catalog, lookup, publication, select_case, selected, package
+from replays import category, catalog, lookup, publication, select_case, selected, package, preview, preview_keys
 from test_plan import expand, presets, schedule
 from test_runner import new_run
 from test_workload import fixture
@@ -18,14 +18,39 @@ class DeveloperCases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp)
             cases = catalog(archive)["cases"]
-            self.assertEqual([c["group"] for c in cases], [t["code"] for t in presets()])
+            templates = {t["code"]: t for t in presets()}
+            singles = {"check-images", "check-shares", "check-memory", "check-ownership"}
+            self.assertCountEqual([c["group"] for c in cases], set(templates) | singles)
+            groups = {g["code"]: g for g in catalog(archive)["groups"]}
+            self.assertEqual(len({groups[c["group"]]["topic"] for c in cases}), 10)
+            self.assertEqual(len({groups[c["group"]]["purpose"] for c in cases}), 3)
             for case in cases:
                 with self.subTest(code=case["group"]):
                     self.assertEqual(case["source"], "developer")
-                    self.assertTrue(case["variants"])
+
                     report = lookup(archive, case["id"])
-                    template = next(t for t in presets() if t["code"] == case["group"])
-                    self.assertEqual(template.get("baseline",template["plan"]), report["plan"])
+                    self.assertNotIn("_previews", report)
+                    keys = set(preview_keys(report))
+                    self.assertTrue(keys)
+                    for digest in keys:
+                        self.assertTrue(preview(archive, case["id"], digest).startswith(b"\xff\xd8"))
+                    self.assertEqual(report["environment"]["dispatchVersion"], 2)
+                    if case["group"] in singles:
+                        self.assertEqual("check-"+report["plan"]["special"], case["group"])
+                        self.assertTrue(any(e.get("updates") for e in report["verification"]))
+                        continue
+                    template = templates[case["group"]]
+                    if template.get("core"):
+                        self.assertEqual(template["plan"], report["plan"])
+                        self.assertEqual(report["matrix"], expand(report["plan"], {}))
+                        self.assertTrue(report["analysis"]["measurements"])
+                        self.assertFalse(report["trials"])
+                        self.assertCountEqual({e["id"] for e in report["verification"] if e.get("updates")},
+                                              [c["id"] for c in report["matrix"]["checks"]])
+                        continue
+                    self.assertTrue(case["variants"])
+                    expected = dict(template["plan"], category=case["group"], checks=[])
+                    self.assertEqual(expected, report["plan"])
                     matrix = expand(report["plan"], report["environment"]["hardware"])
                     self.assertEqual(report["matrix"]["rows"], matrix["rows"])
                     self.assertEqual([(t["rep"], t["id"]) for t in report["trials"]],
@@ -98,6 +123,13 @@ class Replays(unittest.TestCase):
         self.assertEqual(set(CHECKS), set(PRESETS))
         ids = [c["id"] for p in presets() for c in p["checks"]]
         self.assertCountEqual(ids, CHECKS.keys())
+        from check_catalog import directory, TOPICS, PURPOSES
+        groups = directory(presets())
+        self.assertEqual(len(groups), 49)
+        self.assertEqual(len({g["code"] for g in groups}), 49)
+        self.assertCountEqual([g["check"] for g in groups if "check" in g], CHECKS)
+        self.assertCountEqual({g["topic"] for g in groups}, TOPICS)
+        self.assertCountEqual({g["purpose"] for g in groups}, PURPOSES)
 
     def test_bundled_examples_are_distinct(self):
         self.report["environment"] = {"time": "2026-12-14T12:00:00+00:00"}
@@ -115,6 +147,23 @@ class Replays(unittest.TestCase):
         self.assertIsNone(lookup(self.root, self.folder.name))
         path.write_bytes(b"broken")
         self.assertEqual(catalog(self.root)["cases"], [])
+
+    def test_standalone_case_needs_evidence_and_manual_selection(self):
+        plan = dict(category="special",special="banker",name="银行家")
+        folder = new_run(self.root,plan)
+        report = dict(id=folder.name,plan=plan,trials=[],matrix=dict(rows=[],checks=[dict(id="banker")],
+            execution=dict(repetitions=0)),verification=[dict(id="banker",state="passed")])
+        self.assertIsNone(publication(report,folder))
+        report["verification"].insert(0,dict(id="banker",state="evidence",evidence=dict(rows=[["ok"]])))
+        write_record(folder/"report.json",report)
+        write_record(folder/"status.json",dict(name=plan["name"],status="passed",completed=1,total=1,
+                                                replay=publication(report,folder)))
+        self.assertFalse(selected(folder))
+        select_case(folder,True)
+        self.assertEqual(lookup(self.root,folder.name),report)
+        self.assertIn("check-banker", [c["group"] for c in catalog(self.root)["cases"]])
+        select_case(folder,False)
+        self.assertFalse(selected(folder))
 
     def test_unfinished_cannot_be_selected(self):
         with self.assertRaises(ValueError):

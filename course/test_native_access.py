@@ -191,13 +191,25 @@ class NativeAccessTest(unittest.TestCase):
             response = client.get("/api/testing/catalog")
             self.assertEqual(response.status_code, 200 if user=="manager" else 403)
             if user=="manager":
-                self.assertEqual(response.json["workspaceVersion"], 3)
-                self.assertEqual(sum(len(t["checks"]) for t in response.json["templates"]), 10)
+                from check_catalog import PRESETS
+                self.assertNotIn("specials", response.json)
+                self.assertCountEqual([g["check"] for g in response.json["groups"] if "check" in g], PRESETS)
+                self.assertEqual(response.json["groups"],client.get("/api/replays").json["groups"])
+                for key, values in PRESETS.items():
+                    plan = dict(category="special", special=key, name=values[0])
+                    check = client.post("/api/testing/preview",json=plan,headers=headers)
+                    self.assertEqual(check.status_code,200)
+                    self.assertEqual(check.json["checks"][0]["id"],key)
+                self.assertEqual(client.post("/api/testing/preview",json=dict(plan,command="bad"),headers=headers).status_code,400)
+                self.assertEqual(client.post("/api/testing/special/unknown",json={},headers=headers).status_code,404)
+                self.assertEqual(response.json["workspaceVersion"], 4)
+                self.assertEqual(sum(len(t["checks"]) for t in response.json["templates"]), 40)
                 self.assertEqual(client.get("/api/presets").status_code, 404)
             for endpoint in ("replays", "replays/joint", "replays/competition?download=source"):
                 with client.get("/api/" + endpoint) as r:
                     self.assertEqual(r.status_code, (200 if endpoint=="replays" else 404) if user=="manager" else 403)
             if user != "manager":
+                self.assertEqual(client.post("/api/testing/run",json={"category":"special","special":"virtual"},headers=headers).status_code,403)
                 self.assertEqual(client.post("/api/jobs/demo", headers=headers).status_code, 403)
                 self.assertEqual(client.post("/api/jobs/" + key + "/terminate", headers=headers).status_code, 403)
             self.assertEqual(client.post("/api/logout", headers=headers).status_code, 200)

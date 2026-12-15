@@ -11,7 +11,8 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from threading import BoundedSemaphore, Lock, Thread
+from threading import Lock, Thread
+from deadlock import Deadlock, upload_gates
 from queue import Queue
 import time
 from contextlib import closing, ExitStack
@@ -197,10 +198,15 @@ def create_app(*, urgent_limit=4, recovery=None):
     lifecycle_lock = Lock()
     # SQLite has one writer. Queue registration transactions before opening a
     # connection, without serializing the image work or native dispatch.
-    registration_lock = Lock()
     # Keep a bounded set of transactions in flight so acknowledgements can
     # finish before the next burst occupies every unconfirmed submission slot.
-    upload_lanes = BoundedSemaphore(6)
+    upload_lanes, registration_lock = upload_gates()
+
+    @app.errorhandler(Deadlock)
+    def resource_conflict(error):
+        app.logger.warning("Resource cycle: %s", error)
+        return jsonify(error="resource_deadlock"), 409, {"Retry-After": "1"}
+
     run_lock = Lock()
     queue_lock = Lock()
     queue_cache = {}
@@ -301,7 +307,7 @@ def create_app(*, urgent_limit=4, recovery=None):
     def assets(name):
         if name in ("common.js","tasks.js","style.css"):
             return send_from_directory(BROWSER, name)
-        if name in ("panel_resize.js","console.js","console.css","timeline.js","worker_panel.js","memory.js","control_blocks.js","history.js","control_panel.js","control_panel.css","replay.js","studio.css","operations.js","folders.js","urgent.js","gallery.js","vault.js","preferences.js"):
+        if name in ("panel_resize.js","workbench.js","console.js","console.css","timeline.js","worker_panel.js","memory.js","control_blocks.js","history.js","control_panel.js","control_panel.css","replay.js","studio.css","operations.js","folders.js","urgent.js","gallery.js","vault.js","preferences.js"):
             return send_from_directory(STATIC, name)
         abort(404)
 
@@ -585,6 +591,7 @@ def create_app(*, urgent_limit=4, recovery=None):
         memory["activity"] = activity.sample(memory)
         swap = swap_status if adjust_pool else swap_monitor.sample(memory)
         return jsonify(**memory,host_swap=swap,auto_cache=adjust_pool,managed_settings=(store/"resources.json").exists(),pool=pool.snapshot(),budget=budget.snapshot(),goal=current_goal(store),
+                       upload_resources=upload_lanes.manager.snapshot(),
                        hardware=driver.live_hardware(store),
                        resource_mode=os.getenv("TILEFLOW_RESOURCE_MODE","manual"),
                        calibration_mode=os.getenv("TILEFLOW_CALIBRATION","observe"),
@@ -743,9 +750,9 @@ def create_app(*, urgent_limit=4, recovery=None):
         if runtime:
             policy = runtime.name if runtime.name in ("priority","weighted","aging") else (
                 "fifo" if runtime.name.endswith("-fifo") else "priority")
-        # Weighted mode lists each class in FIFO order. Only afserver knows
+        # List each priority class in FIFO order. Only afserver knows
         # which tasks are eligible for the next render and its current quota.
-        ready.sort(key=lambda e: (policy in ("weighted","priority") and e["priority"] != "high", e["sequence"]))
+        ready.sort(key=lambda e: (e["priority"] != "high", e["sequence"]))
         groups = Counter(item["key"] for item in ready)
         requested = request.args.get("job")
         rows = [item for item in ready if not requested or item["key"] == requested]

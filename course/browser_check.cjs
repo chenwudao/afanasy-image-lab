@@ -6,6 +6,31 @@ const path=require("node:path");
 const [base,root]=process.argv.slice(2);
 const password=process.env.IMAGE_TEST_PASSWORD;
 
+async function checkPhotoReplays(page){
+    const result=await page.evaluate(async()=>{
+        const ids=["paging","blocks","snapshot","restart","verify","memory","services","pool"];
+        for(const id of ids){
+            const panel=Verification.fixed([{id,title:id}],[]);
+            const photos=[...panel.querySelectorAll("img")];
+            if(!photos.length)throw Error("No preview for "+id);
+            await Promise.all(photos.map(img=>img.decode()));
+        }
+        const check={id:"images",title:"分块"};
+        const frame=(ms,state)=>({id:check.id,state:"tiles",ms,updates:[{
+            key:"demo",name:"花窗",width:65,height:63,side:64,events:[{tile:0,state}]
+        }]});
+        const events=[frame(10,"started"),frame(20,"committed")];
+        const render=ms=>Verification.fixed([check],events,ms);
+        const end=render(20);
+        await end.querySelector(".spec-frame img").decode();
+        return [end.querySelectorAll(".spec-frame [data-phase=done]").length,
+            render(10).querySelectorAll(".spec-frame [data-phase=busy]").length,
+            render(0).querySelectorAll(".spec-frame").length,
+            Verification.fixed([{id:"contention"}],[]).querySelectorAll("img").length];
+    });
+    assert.deepEqual(result,[1,1,0,0]);
+}
+
 async function run(){
     const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||"/usr/bin/google-chrome",headless:true});
     const errors=[];
@@ -58,6 +83,7 @@ async function run(){
         await b.getByRole("button",{name:"登录",exact:true}).waitFor();
         assert.equal((await operator.request.get(base+"/api/jobs")).status(),401);
         await login(b,"manager");
+        await checkPhotoReplays(b);
         await b.locator("#settingsNav").click();
         await b.locator("#serverOptions").click();
         await b.locator("#opt-workers").waitFor();
@@ -164,11 +190,11 @@ async function run(){
         const offline=b.getByRole("button",{name:"本地离线回放",exact:true});
         await offline.click();
         await b.locator(".tc-frame").waitFor();
-        assert.equal(await b.locator(".tc-replays > details > summary").count(),10);
+        assert.equal(await b.locator(".tc-replays > details > summary").count(),3);
         await b.evaluate(()=>window.refreshQuota());
         for(const id of ["archiveNav","settingsNav"])
             assert.equal(await b.locator("#"+id+" > svg.ui-icon").count(),1);
-        const firstCategory=b.locator(".tc-replays > details").first();
+        const firstCategory=b.locator(".tc-replays > details[open] > details[open] > details[open]").first();
         const infoToggle=firstCategory.locator(":scope > summary .info-dot");
         const infoPanel=firstCategory.locator(":scope > .tc-test-info");
         assert.equal(await infoPanel.isVisible(),false);
@@ -177,8 +203,8 @@ async function run(){
         assert.equal(await infoPanel.isVisible(),true);
         await infoToggle.press("Enter");
         assert.equal(await infoPanel.isVisible(),false);
-        assert.equal(await b.locator(".tc-replays button").filter({hasText:"开发者案例"}).count(),9);
-        assert.match(await b.locator(".tc-case-source").innerText(), /开发者案例.*T01/);
+        assert.equal(await b.locator(".tc-replays button").filter({hasText:"开发者案例"}).count(),18);
+        assert.match(await b.locator(".tc-case-source").innerText(), /开发者案例.*并行计算性能/);
         await b.getByRole("button",{name:"下一步",exact:true}).click();
         assert.equal(await b.locator(".tc-buttons output").innerText(),"2 / 12");
         assert.equal(await b.locator("#toggleArchive,#recentCases").count(),0);
@@ -187,10 +213,21 @@ async function run(){
         const [viewer]=await Promise.all([b.context().waitForEvent("page"),
             b.getByRole("button",{name:"新窗口回放 ↗"}).click()]);
         await viewer.locator("#seek").waitFor();
-        assert.deepEqual(await viewer.locator("#viewNav button").allTextContents(),["图像处理","作业记录"]);
+        assert.deepEqual(await viewer.locator("#viewNav button:visible").allTextContents(),["图像处理","作业记录"]);
+        await viewer.locator("#seek").press("End");
+        await viewer.locator("#openThumbs").click();
+        await viewer.locator("#jobThumbs .thumb-grid").first().waitFor();
+        assert.equal(await viewer.locator(".job-thumb").count(),Number(await viewer.locator("#jobCount").innerText()));
+        await viewer.locator("#jobThumbs #seek").press("Home");
+        await viewer.locator(".thumb-grid button[data-tile='0']").first().click();
+        await viewer.locator(".mast #controls").waitFor();
+        assert.equal(await viewer.locator("#jobThumbs").isVisible(),false);
         await viewer.locator("#seek").press("End");
         await viewer.locator("#archiveNav").click();
         assert.equal(await viewer.locator("#completeCount").innerText(),"144");
+        await viewer.locator("#openThumbs").click();
+        await viewer.locator(".thumb-lane button").first().waitFor();
+        await viewer.locator("#closeThumbs").click();
         await viewer.locator("#seek").press("Home");
         assert.equal(await viewer.locator("#completeCount").innerText(),"0");
         await viewer.locator("#next").click();
@@ -201,13 +238,13 @@ async function run(){
         await b.locator("#tc-records").click();
         assert.equal(await b.locator("#presetCards,#liveLab").count(),0);
         await b.locator("#tc-templates").click();
+        await b.locator(".tc-classified > details[open] > details > summary").filter({hasText:"图像处理"}).click();
         await b.getByRole("button",{name:/T02/}).first().click();
         await b.getByText("图片分块与像素校验",{exact:true}).waitFor();
         await b.getByRole("button",{name:"修改并进入自定义测试"}).click();
         const pixelCheck=b.getByRole("checkbox",{name:"图片分块与像素校验"});
         await pixelCheck.waitFor();
-        assert(await pixelCheck.isChecked());
-        await pixelCheck.uncheck();
+        assert(!(await pixelCheck.isChecked()));
         await pixelCheck.check();
         await b.setViewportSize({width:390,height:844});
         await b.locator("#workbenchNav").click();
@@ -218,6 +255,8 @@ async function run(){
         await b.setViewportSize({width:1440,height:960});
         await b.locator("#reportNav").click();
         await b.locator("#tc-templates").click();
+        await b.locator(".tc-classified > details > summary").filter({hasText:"稳定性与可靠性"}).click();
+        await b.locator(".tc-classified > details[open] > details > summary").filter({hasText:"故障恢复"}).click();
         await b.getByRole("button",{name:/T07/}).first().click();
         await b.locator("summary").filter({hasText:"手动演示"}).click();
         await b.getByRole("button",{name:"启动样图演示"}).click();

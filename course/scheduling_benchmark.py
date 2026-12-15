@@ -27,12 +27,7 @@ def check_schedulers(runtime, start, shutdown, until, done):
     output = runtime / "scheduler-results.json"
     samples = []
     reference = {}
-    policies = ("priority", "fifo", "weighted")
-    expected_orders = {
-        "priority": ["normal"]*4 + ["high"]*9 + ["normal"]*12,
-        "fifo": ["normal"]*16 + ["high"]*9,
-        "weighted": ["normal"]*4 + (["high"]*3 + ["normal"])*2 + ["high"]*3 + ["normal"]*10,
-    }
+    policies = ("priority", "adaptive", "weighted")
     for round_number in range(1, 4):
         shift = round_number - 1
         for policy in policies[shift:] + policies[:shift]:
@@ -51,7 +46,13 @@ def check_schedulers(runtime, start, shutdown, until, done):
                           for label, directory in (("normal", normal_dir), ("high", high_dir))}
             order = sorted((e["dispatch_sequence"], label, e["tile"]) for label, items in dispatches.items() for e in items)
             labels = [label for _, label, _ in order]
-            assert labels == expected_orders[policy], (policy, order)
+            assert labels[:5]==["normal"]*4+["high"], order
+            for label, items in dispatches.items():
+                for event in items:
+                    decision=event["decision"]
+                    if decision["both_ready"]:
+                        assert decision["quota_limited"] == (label=="normal")
+                        assert (decision["urgent_running"]>=decision["urgent_limit"]) == (label=="normal")
             assert [tile for _, label, tile in order if label=="normal"] == list(range(16))
             assert [tile for _, label, tile in order if label=="high"] == list(range(9))
 

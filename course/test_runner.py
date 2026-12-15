@@ -43,7 +43,7 @@ def record(folder):
 def metadata():
     source = Path(__file__).resolve().parent
     files = [source / (name + ".py") for name in ("test_runner", "test_plan", "test_workload", "test_analysis",
-                                                  "verification", "experiments", "crash_acceptance", "check_catalog", "preset_checks", "core_checks",
+                                                  "verification", "submit", "preset_archive", "policy_acceptance", "memory_acceptance", "special_checks", "deadlock", "experiments", "crash_acceptance", "check_catalog", "preset_checks", "core_checks",
                                                   "filter_benchmark", "resource_settings", "placement", "console_cluster")]
     files.extend(source.parent / "dataset" / name for name in ("natural120.json", "sipi70.json"))
     binaries = [shutil.which(name) for name in ("afserver", "afrender", "af-image-worker", "af-image-fs")]
@@ -53,7 +53,7 @@ def metadata():
                                            stderr=subprocess.DEVNULL, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         revision = None
-    return dict(time=datetime.now(timezone.utc).isoformat(), host=platform.platform(),
+    return dict(dispatchVersion=2, time=datetime.now(timezone.utc).isoformat(), host=platform.platform(),
                 version=revision, hardware=machine(), load=os.getloadavg(),
                 hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
 
@@ -72,7 +72,7 @@ def run(folder):
         write_record(folder / "status.json", state)
 
     def persist():
-        report["analysis"] = analyse(matrix, trials)
+        report["analysis"] = dict(groups=[]) if special or matrix.get("core") else analyse(matrix, trials)
         write_record(folder / "report.json", report)
 
     def partial(status, error):
@@ -93,8 +93,13 @@ def run(folder):
     try:
         report["environment"] = metadata()
         matrix = report["matrix"] = expand(plan, report["environment"]["hardware"])
+        special = matrix.get("single", False)
+        if special:
+            state.update(total=1, special=plan["special"])
+        elif matrix.get("core"):
+            state.update(total=matrix["trials"], core=matrix["core"])
         persist()
-        for rep, row in schedule(matrix):
+        for rep, row in ([] if special else schedule(matrix)):
             if (folder / "cancel").exists():
                 raise Cancelled()
             (folder / "live.json").unlink(missing_ok=True)
@@ -126,10 +131,17 @@ def run(folder):
             save(phase="verification")
             def update(events):
                 report["verification"] = events
+                if special or matrix.get("core"):
+                    state["completed"] = sum(e["state"] in ("failed","passed") for e in events)
+                save()
                 write_record(folder/"report.json", report)
             failed.extend(execute(folder, matrix["checks"], update, matrix["execution"]["failure"] == "stop"))
             if (folder/"cancel").exists():
                 raise Cancelled()
+        if matrix.get("core"):
+            from experiments import summaries
+            report["analysis"]["measurements"] = summaries(matrix, report.get("verification", []))
+            write_record(folder/"report.json", report)
         save(status="failed" if failed else "passed", error=failed[0]["error"] if failed else "",
              replay=None if failed else publication(report, folder))
     except Cancelled:

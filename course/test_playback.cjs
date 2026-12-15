@@ -45,25 +45,47 @@ test("live and recorded trials use the same clock, including rejection and verif
     assert.equal(playback.at(saved,41).trial.special,true);
 });
 
-test("each extension replays only its own evidence after the measured trials",()=>{
-    for(const [code,kind] of Object.entries({T10:"paging",T11:"blocks",T12:"snapshot",T13:"restart"})){
-        const file=path.join(__dirname,"cases",code+".json.gz");
-        const report=JSON.parse(zlib.gunzipSync(fs.readFileSync(file)));
-        for(const variant of [undefined,1]){
-            const record=playback.prepare(report,variant);
-            const {trial,jobs}=playback.at(record,record.duration);
-            assert.ok(trial.special);
-            assert.equal(jobs.length,0);
-            assert.deepEqual(trial.checks.map(c=>c.id),[kind]);
-            const data=trial.events.filter(e=>e.evidence).at(-1).evidence;
-            assert.equal(data.kind,kind);
-            assert.ok(data.samples.length && data.rows.length);
-            assert.ok(!playback.at(record,0).trial.special);
+test("core cases show real jobs and measured verification on a single clock",()=>{
+    for(const [code,kind] of Object.entries({T10:"paging",T11:"blocks",T12:"snapshot",T13:"restart",T14:"contention"})){
+        const report=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,"cases",code+".json.gz"))));
+        const record=playback.prepare(report);
+        assert.equal(record.trials.length,1);
+        const {trial,jobs}=playback.at(record,record.duration);
+        assert.ok(trial.special);
+        assert.ok(jobs.length>0);
+        if(kind==="restart"){
+            assert.ok(jobs.some(j=>j.events.some(e=>e.state==="recovered")));
+            assert.ok(jobs.every(j=>j.committed===9&&j.state==="done"&&j.preview&&j.original));
+        }
+        assert.ok(trial.checks.every(c=>c.source===kind));
+        assert.equal(trial.events.filter(e=>e.state==="passed").length,trial.checks.length);
+        for(const c of trial.checks){
+            assert.ok(jobs.some(j=>j.check===c.id&&j.events.some(e=>e.state==="started")));
+            const evidence=trial.events.findLast(e=>e.id===c.id&&e.evidence)?.evidence;
+            assert.equal(evidence.kind,kind);
+            assert.ok(evidence.rows.length);
+        }
+        assert.equal(playback.at(record,0).jobs.length,0);
+    }
+});
+
+test("single-check cases distinguish cancelled jobs from completed images",()=>{
+    for(const id of ["memory","images","shares","ownership"]){
+        const report=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,"cases","check-"+id+".json.gz"))));
+        const record=playback.prepare(report);
+        const {jobs}=playback.at(record,record.duration);
+        assert.ok(jobs.length>0);
+        assert.equal(jobs.filter(j=>j.state==="cancelled").length,{memory:1,images:0,shares:2,ownership:1}[id]);
+        for(const j of jobs){
+            if(j.state==="cancelled")continue;
+            assert.equal(j.state,"done");
+            assert.equal(j.committed,j.tiles);
+            assert.ok(report._previews[j.preview]);
         }
     }
 });
 
-test("the nine original cases retain trial order and variant selection",()=>{
+test("the nine load cases retain trial order and variant selection",()=>{
     for(let i=1;i<=9;i++){
         const file=path.join(__dirname,"cases","T0"+i+".json.gz");
         const report=JSON.parse(zlib.gunzipSync(fs.readFileSync(file)));
@@ -85,4 +107,55 @@ test("the nine original cases retain trial order and variant selection",()=>{
         assert.equal(one.trials.length,report.matrix.execution.repetitions);
         assert.ok(one.trials.every(t=>t.id===report.trials[0].id));
     }
+});
+
+test("standalone verification replays without a workload and seeks backwards",()=>{
+    const checks=[{id:"virtual"}];
+    const events=[{ms:0,id:"virtual",state:"running"},{ms:320,id:"virtual",state:"passed"}];
+    const report={matrix:{rows:[],checks},plan:{special:"virtual"},trials:[],verification:events};
+    const live=playback.prepare(report,undefined,{verification:{checks,events:events.slice(0,1),elapsedMs:240}});
+    assert.equal(live.duration,240);
+    assert.equal(live.trials[0].events.length,1);
+    for(const watch of [undefined,{verification:{checks,events}}]){
+        const record=playback.prepare(report,undefined,watch);
+        assert.equal(record.duration,320);
+        assert.equal(playback.at(record,320).trial.special,true);
+        assert.equal(playback.at(record,0).offset,0);
+        assert.equal(playback.at(record,80).jobs.length,0);
+        assert.equal(playback.at(record,80).trial.checks[0].id,"virtual");
+    }
+});
+
+test("check jobs use native timestamps, isolating duplicate IDs and reversing controls",()=>{
+    const checks=[{id:"a"},{id:"b"}];
+    const update={key:"photo",owner:"alice",nativeId:8,width:65,height:63,side:64,name:"edge.png"};
+    const events=[
+        {id:"a",ms:5,state:"running",epochMs:1000},
+        {id:"a",ms:35,state:"tiles",updates:[{...update,events:eventsFor(0)}]},
+        {id:"a",ms:39,state:"step",control:{key:"photo",action:"pause",time_ms:1036}},
+        {id:"a",ms:49,state:"step",control:{key:"photo",action:"resume",time_ms:1040}},
+        {id:"a",ms:70,state:"tiles",updates:[{...update,preview:"result",events:eventsFor(1)}]},
+        {id:"b",ms:80,state:"running",epochMs:1000},
+        {id:"b",ms:100,state:"tiles",updates:[{...update,events:[{state:"started",time_ms:1090,tile:0}]}]},
+        {id:"b",ms:102,state:"step",control:{key:"photo",action:"cancel",time_ms:1101}}
+    ];
+    function eventsFor(tile){
+        return ["queued","started","committed"].map((state,i)=>({state,tile,time_ms:1010+30*tile+10*i}));
+    }
+    const input={plan:{special:"a"},matrix:{rows:[],checks},trials:[],verification:events};
+    for(const watch of [undefined,{verification:{checks,events}}]){
+        const record=playback.prepare(input,undefined,watch);
+        const jobs=t=>playback.at(record,t).jobs;
+        assert.equal(jobs(102)[1].state,"cancelled");
+        assert.equal(jobs(95)[1].state,"running");
+        assert.equal(jobs(65).length,1);
+        assert.equal(jobs(65)[0].committed,2);
+        assert.equal(jobs(65)[0].state,"done");
+        assert.equal(jobs(65)[0].preview,"result");
+        assert.equal(jobs(38)[0].state,"paused");
+        assert.equal(jobs(33)[0].committed,1);
+        assert.equal(jobs(25)[0].state,"running");
+        assert.equal(jobs(5).length,0);
+    }
+    assert.equal(events[1].updates[0].events[0].time_ms,1010);
 });

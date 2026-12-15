@@ -37,6 +37,8 @@ ADMIN = {
     "GET testing/records/<key>/watch": "test-watch",
     "POST testing/records/<key>/case": "test-case-add",
     "POST testing/records/<key>/unlist": "test-case-remove",
+    "POST testing/<kind>/<key>/delete": "test-delete",
+    "POST testing/<kind>/<key>/restore": "test-restore",
     "POST testing/records/<key>/stop": "test-stop",
     "POST invite": "invite", "GET urgent/manage": "manage-urgent",
     "POST urgent/manage": "manage-urgent", "GET settings/system": "settings --system",

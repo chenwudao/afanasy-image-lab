@@ -16,7 +16,8 @@ window.TestReplay=(()=>{
     }
     function player(box,data,openWindow,full=data){
         const {matrix,environment,trials}=data;
-        const events=data.verification||[];
+        const events=(data.verification||[]).filter(e=>e.state!=="sample");
+        if(!environment.dispatchVersion)box.append(node("p","tc-warning","旧版调度记录 · 当时的全局 FIFO、跨级轮转和自适应结果仅用于历史复盘。"));
         const count=trials.length+events.length;
         const rows=new Map(matrix.rows.map(row=>[row.id,row]));
         const title=node("div","tc-line");
@@ -43,8 +44,8 @@ window.TestReplay=(()=>{
             if(i>=trials.length){
                 const at=i-trials.length,event=events[at];
                 position.textContent=(i+1)+" / "+count;
-                frame.replaceChildren(uiHeading("h3","专项验证","+"+(event.ms/1000).toFixed(2)+" 秒"),
-                    Verification.fixed(matrix.checks,events.slice(0,at+1),event.ms));
+                position.textContent+="　+"+(event.ms/1000).toFixed(2)+" 秒";
+                frame.replaceChildren(Verification.fixed(matrix.core?matrix.checks.filter(c=>c.id===event.id):matrix.checks,events.slice(0,at+1),event.ms));
                 return;
             }
             const t=trials[i],row=rows.get(t.id),w=row.workload;
@@ -61,15 +62,16 @@ window.TestReplay=(()=>{
             frame.replaceChildren(heading,info);
             if(t.status==="passed")frame.append(facts);
             frame.append(Verification.trial(t,row,matrix.execution),trialView(t,w));
-            if(matrix.checks?.length&&i===trials.length-1&&!events.length)frame.append(node("p","muted","暂未记录专项验证事件。"));
-            else if(!matrix.checks?.length)frame.append(node("p","muted","本次没有专项验证记录。"));
+            if(matrix.checks?.length&&i===trials.length-1&&!events.length)frame.append(node("p","muted","暂未记录功能验证事件。"));
+            else if(!matrix.checks?.length)frame.append(node("p","muted","本次没有功能验证记录。"));
         }
         seek.type="range";seek.min=0;seek.max=Math.max(0,count-1);seek.value=0;
         seek.setAttribute("aria-label","定位测试组次或验证步骤");seek.oninput=()=>jump(Number(seek.value));
         play.disabled=seek.disabled=count<2;
         bar.append(play,previous,seek,position,next);
         const special=events.findLastIndex(e=>e.evidence?.kind);
-        if(special>=0)bar.append(button("查看专项实验",()=>jump(trials.length+special)));
+        if(special>=0)bar.append(button("查看功能验证",()=>jump(trials.length+special)));
+        if(matrix.core)box.append(Verification.measurements(data));
         const measured=data.analysis.groups.filter(g=>g.throughput!=null);
         box.append(title,node("p","muted",stamp+" · "+(environment.version?.slice(0,9)||"版本指纹见报告")+
             (openWindow?"":" · 离线回放按组次展示，每步间隔 2.5 秒")));
@@ -103,29 +105,50 @@ window.TestReplay=(()=>{
         }else if(count)render(0);
         else frame.append(node("p","muted","本次没有已保存的回放步骤。"));
     }
-    async function show(host,preferred,active,goRecords,records){
+    function classified(list,groups,target,render){
+        list.classList.add("tc-replays","tc-classified");
+        const branch=(root,label,items)=>{
+            const pane=node("details"),summary=node("summary","",label);
+            summary.append(node("span","tc-code",String(items.length)));
+            pane.open=items.some(g=>g.code===target);
+            pane.append(summary);root.append(pane);
+            return pane;
+        };
+        for(const purpose of new Set(groups.map(g=>g.purpose))){
+            const entries=groups.filter(g=>g.purpose===purpose);
+            const section=branch(list,purpose,entries);
+            for(const topic of new Set(entries.map(g=>g.topic))){
+                const items=entries.filter(g=>g.topic===topic);
+                const menu=branch(section,topic,items);
+                for(const group of items)render(menu,group);
+            }
+        }
+    }
+    async function show(host,preferred,active,goRecords,records,reload){
         host.textContent="正在读取案例…";
         let catalog;
         try{catalog=await api("replays");}
         catch(e){if(active())host.textContent=e.message;return;}
         if(!active())return;
         if(!Array.isArray(catalog?.groups)||!Array.isArray(catalog?.cases)||
-                catalog.groups.some(group=>!group?.code)||catalog.cases.some(item=>!item?.source)){
+                catalog.groups.some(group=>!group?.code||!group.topic||!group.purpose)||catalog.cases.some(item=>!item?.source)){
             host.textContent="案例接口版本与页面不一致，请更新 Web 服务并刷新页面。";
             return;
         }
         const layout=node("div","tc-layout"),list=node("nav","tc-list tc-replays"),box=node("article","tc-sheet");
         list.setAttribute("aria-label","按测试分类浏览案例");
         list.append(node("h3","","案例分类"));
-        const missing=catalog.groups.filter(g=>g.code!=="custom"&&
+        const refresh=()=>{if(active())return reload();};
+        if(document.body.dataset.role==="admin"&&catalog.deleted?.length)list.append(window.TestReport.restoreList("replays",catalog.deleted,refresh));
+        const missing=catalog.groups.filter(g=>g.code.startsWith("T")&&!catalog.deleted?.some(c=>c.group===g.code)&&
             !catalog.cases.some(item=>item.source==="developer"&&item.group===g.code));
         if(missing.length)list.append(node("p","tc-warning",
-            "未加载开发者案例 "+missing.map(g=>g.code).join("、")+"。请检查 Web 服务版本和 course/cases 下的案例文件。"));
+            "未加载开发者案例 "+missing.map(g=>g.title).join("、")+"。请检查 Web 服务版本和 course/cases 下的案例文件。"));
         layout.append(list,box);host.replaceChildren(layout);
         let selected,version=0;
         function empty(title){
             box.replaceChildren(node("h2","",title),window.helpNote("添加案例",
-                "可在测试记录中选择通过完整校验的多轮测试，点击「添加到历史回放」。"),
+                "可在测试记录中选择通过完整校验的单项或多轮测试，点击「添加到历史回放」。"),
                 button("查看测试记录",goRecords,"tc-primary"));
         }
         async function choose(b,item,variant){
@@ -144,9 +167,10 @@ window.TestReplay=(()=>{
                 const base=data.plan.base||{};
                 const cpu=base.cpu==null?"自动 CPU":base.cpu+(base.cpuMode==="logical"?" 个逻辑 CPU":" 组 CPU");
                 const memory=base.memory==null?"自动内存":base.memory+" MiB";
-                const heading=uiHeading(node("div","tc-case-source"),origin,group.code==="custom"?group.title:group.code+" "+group.title);
+                const heading=uiHeading(node("div","tc-case-source"),origin,group.title);
                 intro.append(heading,window.testInfo(heading,group.question,item.datasets),node("p","muted",
-                    data.matrix.rows.length+" 个方案 × "+data.matrix.execution.repetitions+" 轮　"+
+                    data.matrix.core?data.matrix.checks.length+" 次核心实验 · "+data.matrix.execution.repetitions+" 轮":
+                    data.plan.special?"单项验证 · 1 次":data.matrix.rows.length+" 个方案 × "+data.matrix.execution.repetitions+" 轮　"+
                     data.matrix.jobs+" 份作业　"+cpu+"　"+memory));
                 if(item.source==="developer"){
                     intro.append(window.helpNote("测试环境","开发者初测 · "+data.environment.host+"。采样时主机负载可能波动，配置选择请以本机复测为准。"));
@@ -160,10 +184,17 @@ window.TestReplay=(()=>{
                     const condition=data.matrix.variables.map(k=>(labels[k]||k)+" "+format(row.values[k])).join(" / ");
                     picker.add(new Option("方案 "+row.id+"　"+(condition||"固定配置"),row.id));
                 }
-                if(item.source==="local")intro.append(button("原测试记录 ↗",()=>records(item.id),"tc-link"));
+                if(item.source==="local"&&!item.recordDeleted)intro.append(button("原测试记录 ↗",()=>records(item.id),"tc-link"));
+                if(document.body.dataset.role==="admin"){
+                    const note=item.source==="developer"?"可在已删除的内置回放中恢复。":
+                        item.recordDeleted?"原记录已删除，回放文件将永久删除。":"原测试记录保留。";
+                    intro.append(window.TestReport.libraryAction("replays",item.id,"删除回放",
+                        "删除「"+item.title+"」的完整回放及全部方案？"+note,refresh,!item.recordDeleted));
+                }
                 const choices=node("div","tc-buttons");
                 choices.append(node("span","","查看范围"),picker);
-                box.append(choices,view);
+                if(data.matrix.rows.length)box.append(choices);
+                box.append(view);
                 if(variant)picker.value=variant;
                 picker.onchange=()=>{
                     stop();view.replaceChildren();
@@ -177,11 +208,11 @@ window.TestReplay=(()=>{
         }
         const requested=catalog.cases.find(c=>c.id===preferred);
         const target=requested?.group||preferred||catalog.cases[0]?.group;
-        for(const group of catalog.groups){
+        classified(list,catalog.groups,target,(parent,group)=>{
             const items=catalog.cases.filter(item=>item.group===group.code);
-            const menu=node("details"),summary=node("summary","",group.code==="custom"?group.title:group.code+"　"+group.title);
+            const menu=node("details"),summary=node("summary","",group.title);
             summary.append(node("span","tc-code",String(items.length)));
-            menu.open=target===group.code;menu.append(summary,window.testInfo(summary,group.question,items.flatMap(item=>item.datasets)));list.append(menu);
+            menu.open=target===group.code;menu.append(summary,window.testInfo(summary,group.question,items.flatMap(item=>item.datasets)));parent.append(menu);
             if(!items.length)menu.append(node("small","","暂无案例"));
             for(const item of items){
                 const b=button(item.source==="developer"?"开发者案例":item.title,()=>choose(b,item));
@@ -200,8 +231,8 @@ window.TestReplay=(()=>{
                 }
                 if(menu.open&&!selected&&(!requested||requested===item))choose(b,item);
             }
-        }
+        });
         if(!selected)empty(preferred?"这一分类暂无案例":"暂无案例");
     }
-    return {show,stop,player,observe,observerUrl};
+    return {classified,show,stop,player,observe,observerUrl};
 })();

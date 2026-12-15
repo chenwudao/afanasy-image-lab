@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import cv2
 from photo_set import photo
+from preset_archive import record_action
 import numpy as np
 
 from filter_benchmark import benchmark_cluster, cpu_seconds
@@ -27,11 +28,13 @@ def ports():
         )
 
 
-def check(pool_mib, lifecycle):
+def check(pool_mib, lifecycle, *, live_root=None):
     options = ["--pool-mib", str(pool_mib), "--user-memory-mib", "16"]
     if lifecycle:
         options.append("--auto-slots")
-    with benchmark_cluster(ports(), "cpu", False, storage_metrics=True, launcher_args=options) as (
+    args = ports()
+    args.live_root = live_root
+    with benchmark_cluster(args, "cpu", False, storage_metrics=True, launcher_args=options) as (
         root,
         admin,
         cg,
@@ -48,9 +51,12 @@ def check(pool_mib, lifecycle):
 
             def send(client, image):
                 payload = cv2.imencode(".png", image)[1].tobytes()
+                name = "input.png"
+                if live_root:
+                    name = f"共享池 {pool_mib} MiB.png" if pool_mib else "共享池关闭.png"
                 return client.post(
                     url + "jobs",
-                    files={"image": ("input.png", payload)},
+                    files={"image": (name, payload)},
                     data={"operation": "gaussian"},
                     timeout=20,
                 )
@@ -58,6 +64,8 @@ def check(pool_mib, lifecycle):
             def command(client, key, action, status=200):
                 resp = client.post(f"{url}jobs/{key}/{action}", json={}, timeout=15)
                 assert resp.status_code == status, (action, resp.status_code, resp.text)
+                if live_root and status == 200 and action in ("pause", "resume", "cancel"):
+                    record_action(live_root, key, action)
 
             def detail(client, key):
                 response = client.get(url + "jobs/" + key, timeout=10)
@@ -75,7 +83,7 @@ def check(pool_mib, lifecycle):
             image = photo(47, 513, 385)
             reference = serial_reference(image, "gaussian")
             if lifecycle:
-                assert send(bob, np.zeros((1024, 1024, 3), np.uint8)).status_code == 429
+                assert send(bob, photo(1, 1024, 1024)).status_code == 429
                 until("idle shrink", lambda: memory()["active_limit"] == 1, 12)
             before = memory()
             cpu0 = cpu_seconds(cg)

@@ -12,6 +12,12 @@ def write_record(path, record):
     temporary.replace(path)
 
 
+def record_action(output, key, action):
+    """Record only an acknowledged control change on the isolated workload."""
+    with (Path(output)/"actions.jsonl").open("a", encoding="utf-8") as stream:
+        print(json.dumps(dict(key=key, action=action, time_ms=time.time_ns()//1000000)), file=stream)
+
+
 def register_job(directory, native_id, **metadata):
     output = os.environ.get("IMAGE_LAB_PRESET_ROOT")
     if not output:

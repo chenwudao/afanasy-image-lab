@@ -33,6 +33,27 @@ window.TestReport=(()=>{
     function button(name,click,cls=""){
         const b=node("button",cls,name);b.type="button";b.onclick=click;return b;
     }
+    function libraryAction(kind,key,label,prompt,refresh,keepOther){
+        const action=button(label,async()=>{
+            if(prompt&&!confirm(prompt))return;
+            action.disabled=true;
+            try{
+                await request(kind+"/"+encodeURIComponent(key)+(prompt?"/delete":"/restore"),{keepOther});
+                await refresh();
+            }catch(e){action.disabled=false;alert(e.message);}
+        },prompt?"tc-delete":"tc-link");
+        return action;
+    }
+    function restoreList(kind,items,refresh){
+        const pane=node("details","tc-restore");
+        pane.append(node("summary","","已删除的"+(kind==="presets"?"预设":"内置回放")+" · "+items.length));
+        for(const item of items){
+            const row=node("div","tc-line");
+            row.append(node("span","",item.title),libraryAction(kind,item.code||item.id,"恢复",null,refresh));
+            pane.append(row);
+        }
+        return pane;
+    }
     function download(name,data){
         const a=node("a");a.download=name+".json";
         a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
@@ -168,14 +189,14 @@ window.TestReport=(()=>{
     }
     function report(box,data,system,load,records,fail){
         const {status:s,report:r,plan}=data;
-        box.append(node("h2","",s.name),node("p","muted",labels[s.status]+" · "+s.completed+" / "+(s.total??"—")+" 组次 · "+(s.elapsed_s??0)+" 秒"));
+        box.append(node("h2","",s.name),node("p","muted",labels[s.status]+(s.special?"":" · "+s.completed+" / "+(s.total??"—")+" 组次")+" · "+(s.elapsed_s??0)+" 秒"));
         const actions=node("div","tc-buttons");
         if(s.status==="running"){
             const progress=node("progress");progress.max=s.total||1;progress.value=s.completed;
-            if(s.phase==="verification"){
+            if(s.phase==="verification"||s.special){
                 progress.max=r?.matrix.checks.length||1;
                 progress.value=(r?.verification||[]).filter(e=>["failed","passed"].includes(e.state)).length;
-                box.append(progress,node("p","","矩阵已结束 · 专项验证 "+progress.value+" / "+progress.max));
+                if(!s.special)box.append(progress,node("p","",(s.core?"核心实验 ":"矩阵已结束 · 功能验证 ")+progress.value+" / "+progress.max));
             }else box.append(progress,node("p","","第 "+(s.rep||1)+" 轮　方案 "+(s.group||1)+"　已处理 "+(s.processed||0)+" / "+(s.jobs||"—")+" 张"));
             const stop=button("停止测试",async()=>{
                 try{await request("records/"+s.id+"/stop",{});stop.disabled=true;stop.textContent="正在回收实例…";}catch(e){fail(e);}
@@ -187,6 +208,16 @@ window.TestReport=(()=>{
             actions.append(stop);
         }
         if(s.error)box.append(node("p","tc-error",s.error));
+        if(s.core){
+            actions.append(button("修改计划",()=>load(plan)),button("导出计划",()=>download("plan",plan)));
+            if(r)actions.append(button("下载报告",()=>download(s.id,r)));
+            box.append(actions);return;
+        }
+        if(s.special){
+            if(r)actions.append(button("导出实测数据",()=>download(s.id,r)));
+            box.append(actions);
+            return;
+        }
         actions.append(button("修改计划",()=>load(plan)),button("导出计划",()=>download("plan",plan)));
         if(r)actions.append(button("下载报告",()=>download(s.id,r)));
         box.append(actions);
@@ -240,5 +271,5 @@ window.TestReport=(()=>{
             box.append(d);
         }
     }
-    return {node,button,table,download,bars,report,trialView,labels,format,request,operationLabel};
+    return {libraryAction,restoreList,node,button,table,download,bars,report,trialView,labels,format,request,operationLabel};
 })();
