@@ -25,7 +25,7 @@ def install(app, store, archive, lock, current, register, static):
 
     @app.get("/assets/testing/<name>")
     def testing_asset(name):
-        if name not in {"test_center.js", "test_center.css", "test_report.js", "observer.html", "observer.js", "playback.js", "observer.css", "verification.js"}:
+        if name not in {"test_center.js", "test_center.css", "test_report.js", "observer.html", "observer.js", "playback.js", "observer.css", "verification.js", "favicon.svg"}:
             abort(404)
         return send_from_directory(static, name)
 
