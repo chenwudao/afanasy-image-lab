@@ -1,6 +1,6 @@
 # ImageNexus 部署与使用指南
 
-[构建与启动](../README.md#快速启动) · [测试中心](#测试中心) · [专项实验](STUDIO.md#t10t13-专项实验与回放) · [回放案例](cases/README.md)
+[构建与启动](../README.md#快速启动) · [测试中心](#测试中心) · [T10–T14 核心实验与回放](STUDIO.md#t10t14-核心实验与回放) · [回放案例](cases/README.md)
 
 ## 在途急件管理
 

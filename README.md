@@ -6,6 +6,18 @@ ImageNexus 将多名用户提交的图片拆成图块，分派给多个工作进
 
 [快速启动](#快速启动) · [测试与回放](#测试与回放) · [18 个实测案例](course/cases/README.md) · [部署与命令行](course/README.md) · [系统架构](#系统架构) · [历史验收核对表](course/REVIEW_941e101d.md)
 
+## 第一次看这个项目
+
+这是基于 CGRU/Afanasy 的操作系统课程项目。课程工作台与实验在 [course/](course/)，原生调度、图块计算和存储扩展在 [afanasy/src/image_lab/](afanasy/src/image_lab/)。首次体验建议先区分两类故障。
+
+| 想验证什么 | 从哪里看 | 如何判断 |
+| --- | --- | --- |
+| 工作进程退出后能否继续计算 | [案例目录](course/cases/README.md) 中的 T07「故障与恢复」 | 追踪同一图块的进程号和尝试号，看它如何重新派发，再核对成品 |
+| 调度服务器中断后能恢复多少进度 | [T13「服务器崩溃续跑」](course/README.md#服务器崩溃续跑) | 对照计算中、提交确认前和拼图前的中断，区分保留块与重算块 |
+| 恢复后像素是否仍然正确 | [独立校验实现](course/output_check.py) | 用原图和算子复算，对照 `verified` 和 `wrong_pixels`。回放里的 JPEG 预览只用于浏览 |
+
+已有实例可直接打开「测试中心 → 历史回放」查看两组案例。想在自己的机器复测，请从[快速启动](#快速启动)开始。记录比较结果时，一并保留数据集、算子、网格、实际在线执行端数和运行轮次。不同机器上的回放耗时不能直接用来挑选本机参数。
+
 ## 三个技术亮点
 
 - **自定义策略**。管理员在「设置 → 服务器资源」导入规则，按可用执行端、CPU、图片尺寸和竞争作业数量选择调度与分块方法。
@@ -83,6 +95,13 @@ T10–T14 在「配置并运行」中设置核心参数，默认各跑三轮。�
 CPU 是默认计算路径。高斯和 Sobel 另有可选 CUDA 实验，支持在常驻进程中复用上下文与显存缓冲。[查看 GPU 与 CPU 对照](course/P3_CONTROL.md)
 
 ## 快速启动
+
+首次获取代码可在 Linux 终端执行以下命令。已有本仓库工作区时，直接进入仓库根目录。
+
+```bash
+git clone --branch main https://github.com/chenwudao/afanasy-image-lab.git
+cd afanasy-image-lab
+```
 
 ### 1. 构建 Linux 程序
 
@@ -254,6 +273,14 @@ flowchart TD
 
 
 </details>
+
+### 按一张图片追踪源码
+
+从[启动入口](course/console_cluster.py)查看演示实例如何配置，再按一次作业的处理顺序阅读。
+
+1. [作业提交](course/image_job.py) 接收图片与算子，[调度策略](afanasy/src/image_lab/dispatch_policy.h) 决定下一块的选择规则。
+2. [工作进程](afanasy/src/image_lab/worker.cpp) 处理图块，[图块存储](afanasy/src/image_lab/tile_store.cpp) 记录尝试、提交和拼图。
+3. [逐像素核对](course/output_check.py) 检查实际成品。[案例与回放](course/replays.py) 负责报告收录、预览打包和读取。
 
 ## 使用边界与来源
 
